@@ -11,6 +11,7 @@
     <InternalsVisibleTo Include="Themia.Pdf.Typst.Spike.Tests" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="../../src/neutral/Themia.Pdf/Themia.Pdf.csproj" />
     <ProjectReference Include="../../src/neutral/Themia.ETax/Themia.ETax.csproj" />
   </ItemGroup>
   <ItemGroup>

@@ -67,9 +67,6 @@
 
 #let cell-h = 5.6mm
 
-// Chromium wraps with overflow-wrap: anywhere; typst has no such switch, so a run of 30+ non-Thai chars gets a zero-width space. Thai runs are left to typst's own word segmentation (a 90x U+0E01 run does not wrap).
-#let wrap-long(s) = s.replace(regex("[^\\s\\u{0E00}-\\u{0E7F}]{30}"), m => m.text + "\u{200B}")
-
 #let money-cell(v) = align(right + horizon, if some(v) { v } else { [] })
 
 #let items-table(pg) = {
@@ -82,7 +79,7 @@
   for r in pg.rows {
     rows += (
       table.cell(align: center + horizon, block(height: cell-h, align(horizon + center, r.number))),
-      table.cell(align: left + horizon, inset: (x: 1.5mm, y: 0.8mm), wrap-long(r.description)),
+      table.cell(align: left + horizon, inset: (x: 1.5mm, y: 0.8mm), r.description),
       money-cell(r.quantity),
       money-cell(r.unitPrice),
       money-cell(r.amount),

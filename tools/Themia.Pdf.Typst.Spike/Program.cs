@@ -30,6 +30,9 @@ switch (command)
         }
 
         return 0;
+    case "bench":
+        // bench <typst|chromium> <case> <outDir> [runs] [parallel]
+        return await Bench.RunAsync(args[1], args[2], int.Parse(args.ElementAtOrDefault(4) ?? "200"), int.Parse(args.ElementAtOrDefault(5) ?? "1"), args[3]);
     case "dump":
         // main.typ + data.json for one case, so the template can be iterated on with the typst CLI by hand.
         var doc = TaxInvoiceTypst.Build(Cases.Get(which));
