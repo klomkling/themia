@@ -11,6 +11,8 @@
     <InternalsVisibleTo Include="Themia.ETax.IntegrationTests" />
     <!-- The withholding certificate renderer prints through the same fonts, number/date formatting, print options and PDF normaliser. -->
     <InternalsVisibleTo Include="Themia.ETax.Withholding" />
+    <!-- The Typst spike builds its data from the same paged model the Handlebars template reads. -->
+    <InternalsVisibleTo Include="Themia.Pdf.Typst.Spike" />
   </ItemGroup>
   <ItemGroup>
     <!-- Sarabun (SIL OFL 1.1): Thai + basic Latin + Latin Extended. The licence text must travel with the font. -->

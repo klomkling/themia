@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- Spike: nothing here ships. release.yml packs every packable project, so this must stay false. -->
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Themia.Pdf.Typst.Spike.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/neutral/Themia.ETax/Themia.ETax.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Templates/tax-document.v6.typ" LogicalName="tax-document.v6.typ" />
+    <!-- The same Sarabun files Themia.ETax embeds for Chromium, so both engines print the same glyphs. -->
+    <Content Include="../../src/neutral/Themia.ETax/Fonts/Sarabun-Regular.ttf" Link="fonts/Sarabun-Regular.ttf" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../src/neutral/Themia.ETax/Fonts/Sarabun-Bold.ttf" Link="fonts/Sarabun-Bold.ttf" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
