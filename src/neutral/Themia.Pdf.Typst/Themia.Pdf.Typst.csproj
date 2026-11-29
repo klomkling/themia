@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <RootNamespace>Themia.Pdf.Typst</RootNamespace>
+    <PackageId>Themia.Pdf.Typst</PackageId>
+    <Description>Themia neutral Typst PDF renderer — runs the pinned typst CLI out of process with Sarabun bundled, byte-deterministic for a given input. Stateless; no tenant or database dependency, and no Chromium.</Description>
+    <PackageTags>themia;pdf;typst;rendering</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Options" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The font bytes are part of the render fingerprint (TypstRenderResult.RendererVersion). -->
+    <EmbeddedResource Include="Fonts/*.ttf" LogicalName="fonts/%(Filename)%(Extension)" />
+    <None Include="Fonts/OFL.txt" Pack="true" PackagePath="" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+</Project>

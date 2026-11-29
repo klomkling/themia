@@ -1,0 +1,37 @@
+#nullable enable
+Themia.Pdf.Typst.ITypstPdfRenderer
+Themia.Pdf.Typst.ITypstPdfRenderer.RenderAsync(Themia.Pdf.Typst.TypstDocument! document, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.Pdf.Typst.TypstRenderResult!>!
+Themia.Pdf.Typst.ThemiaTypstOptions
+Themia.Pdf.Typst.ThemiaTypstOptions.ExecutablePath.get -> string!
+Themia.Pdf.Typst.ThemiaTypstOptions.ExecutablePath.set -> void
+Themia.Pdf.Typst.ThemiaTypstOptions.ExpectedVersion.get -> string!
+Themia.Pdf.Typst.ThemiaTypstOptions.ExpectedVersion.set -> void
+Themia.Pdf.Typst.ThemiaTypstOptions.MaxConcurrency.get -> int
+Themia.Pdf.Typst.ThemiaTypstOptions.MaxConcurrency.set -> void
+Themia.Pdf.Typst.ThemiaTypstOptions.MaxPdfBytes.get -> long
+Themia.Pdf.Typst.ThemiaTypstOptions.MaxPdfBytes.set -> void
+Themia.Pdf.Typst.ThemiaTypstOptions.ThemiaTypstOptions() -> void
+Themia.Pdf.Typst.ThemiaTypstOptions.Timeout.get -> System.TimeSpan
+Themia.Pdf.Typst.ThemiaTypstOptions.Timeout.set -> void
+Themia.Pdf.Typst.ThemiaTypstServiceCollectionExtensions
+Themia.Pdf.Typst.TypstCompileException
+Themia.Pdf.Typst.TypstCompileException.ExitCode.get -> int
+Themia.Pdf.Typst.TypstCompileException.Kind.get -> string!
+Themia.Pdf.Typst.TypstCompileException.TypstCompileException(int exitCode, string! kind) -> void
+Themia.Pdf.Typst.TypstDocument
+Themia.Pdf.Typst.TypstDocument.CreationTimestampUtc.get -> System.DateTimeOffset
+Themia.Pdf.Typst.TypstDocument.CreationTimestampUtc.init -> void
+Themia.Pdf.Typst.TypstDocument.DataJson.get -> string!
+Themia.Pdf.Typst.TypstDocument.DataJson.init -> void
+Themia.Pdf.Typst.TypstDocument.Files.get -> System.Collections.Generic.IReadOnlyDictionary<string!, byte[]!>?
+Themia.Pdf.Typst.TypstDocument.Files.init -> void
+Themia.Pdf.Typst.TypstDocument.MainSource.get -> string!
+Themia.Pdf.Typst.TypstDocument.MainSource.init -> void
+Themia.Pdf.Typst.TypstDocument.TypstDocument(string! MainSource, string! DataJson, System.DateTimeOffset CreationTimestampUtc, System.Collections.Generic.IReadOnlyDictionary<string!, byte[]!>? Files = null) -> void
+Themia.Pdf.Typst.TypstRenderResult
+Themia.Pdf.Typst.TypstRenderResult.Pdf.get -> byte[]!
+Themia.Pdf.Typst.TypstRenderResult.Pdf.init -> void
+Themia.Pdf.Typst.TypstRenderResult.RendererVersion.get -> string!
+Themia.Pdf.Typst.TypstRenderResult.RendererVersion.init -> void
+Themia.Pdf.Typst.TypstRenderResult.TypstRenderResult(byte[]! Pdf, string! RendererVersion) -> void
+static Themia.Pdf.Typst.ThemiaTypstServiceCollectionExtensions.AddThemiaTypst(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Themia.Pdf.Typst.ThemiaTypstOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
