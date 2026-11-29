@@ -123,7 +123,7 @@ public sealed class TypstPdfRendererTests
     public async Task RenderAsync_ShouldKillWholeProcessTreeAndRemoveTempDir_WhenItTimesOut()
     {
         using var fake = FakeTypst.Writing("/bin/sleep 60 &\necho \"child=$!\" >> \"$log\"\nwait");
-        using var renderer = FakeTypst.Renderer(fake.Options(timeout: TimeSpan.FromSeconds(1)));
+        using var renderer = FakeTypst.Renderer(fake.Options(timeout: TimeSpan.FromSeconds(5)));
 
         await Assert.ThrowsAsync<TimeoutException>(() => renderer.RenderAsync(Doc()));
 
@@ -135,9 +135,14 @@ public sealed class TypstPdfRendererTests
     {
         using var fake = FakeTypst.Writing("/bin/sleep 60 &\necho \"child=$!\" >> \"$log\"\nwait");
         using var renderer = FakeTypst.Renderer(fake.Options());
-        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(1));
+        using var cts = new CancellationTokenSource();
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => renderer.RenderAsync(Doc(), cts.Token));
+        var render = renderer.RenderAsync(Doc(), cts.Token);
+        // Cancel only once the script has started its grandchild, or the kill has nothing to assert on under load.
+        await WaitForChildAsync(fake);
+        await cts.CancelAsync();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => render);
 
         AssertTreeGoneAndDirRemoved(fake);
     }
@@ -208,6 +213,14 @@ public sealed class TypstPdfRendererTests
         var starts = fake.Lines("start=").Select(long.Parse).Order().ToArray();
         var ends = fake.Lines("end=").Select(long.Parse).Order().ToArray();
         Assert.True(starts[1] >= ends[0], "the second render started before the first one ended");
+    }
+
+    private static async Task WaitForChildAsync(FakeTypst fake)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(10);
+        while (fake.Lines("child=").Count == 0 && DateTime.UtcNow < deadline)
+            await Task.Delay(20);
+        Assert.NotEmpty(fake.Lines("child="));
     }
 
     private static void AssertTreeGoneAndDirRemoved(FakeTypst fake)
