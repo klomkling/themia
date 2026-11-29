@@ -1,0 +1,78 @@
+# Typst PDF (`Themia.Pdf.Typst`)
+
+Renders a Typst document to PDF by running the pinned `typst` CLI out of process. It is a separate interface
+(`ITypstPdfRenderer`); `IPdfRenderer` and the Chromium path are untouched.
+
+```csharp
+services.AddThemiaTypst(o => o.ExecutablePath = "/usr/local/bin/typst");
+
+var result = await renderer.RenderAsync(new TypstDocument(
+    MainSource: mainTyp, DataJson: dataJson, CreationTimestampUtc: issuedAtUtc), ct);
+// result.Pdf, result.RendererVersion  ("typst 0.15.1 (9dfd3a08)|fonts 9c1ced58e04c|contract 1")
+```
+
+Options are validated on start: the binary must exist, and `--version` must equal `ExpectedVersion` exactly
+(default `typst 0.15.1 (9dfd3a08)`), checked on the first render.
+
+## Determinism
+
+An issued document must re-render byte-identical. The same typst build, the bundled Sarabun fonts, the same module
+version, the same data and the same `CreationTimestampUtc` give the same bytes. On a re-render pass the **original
+issue instant**, not "now". `RendererVersion` records the typst build, a hash of the fonts and the renderer contract;
+store it with the document hash. Modules are not part of it: a template pins a module version by its import path.
+
+Do not run `TaxDocumentPdfNormaliser` on Typst output.
+
+## Shared modules
+
+Embedded in the package and written into every render at `/themia/<name>/v<N>/`:
+
+| Import | Provides |
+| --- | --- |
+| `/themia/th/v1/th.typ` | `th-setup` (Sarabun, Thai text), `rule`, `en`, `bold`, `some`, `tick` |
+| `/themia/tax/v1/tax.typ` | `tax-document(data)`, plus `head`, `items-table`, `summary`, `payment-row`, `foot` |
+
+```typst
+#import "/themia/tax/v1/tax.typ": tax-document
+#tax-document(json("data.json"))
+```
+
+The data contract is in the header of each module. Money, quantities, dates and the amount in words arrive as final
+display strings (dates as Asia/Bangkok text): Typst reads JSON numbers as float, so the modules never calculate.
+Paging (rows per page, carried and brought-forward sums) is done by the caller. Baht-in-words stays in C#
+(`ThaiBahtText` in `Themia.ETax`).
+
+### Versioning rule
+
+A released `vN` is **immutable**. A change, however small, is a new `vN+1`; the app moves its template to it by
+changing the import path. `typst-assets.manifest` lists the SHA-256 of every module and font; CI fails a PR that
+changes or removes a manifest line, and a test fails if the manifest disagrees with the embedded files.
+The byte pins in `RealTypstTests` run against the real binary in CI.
+
+Modules do not import packages (`@preview`), `eval` or `read`.
+
+## Runtime image
+
+No sidecar and no font install: the package carries Sarabun. Example for `docker/api-runtime.Dockerfile`:
+
+```dockerfile
+ARG TARGETARCH
+RUN case "$TARGETARCH" in \
+      amd64) T=x86_64;  SHA=a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded33118c ;; \
+      arm64) T=aarch64; SHA=5aa8d74a3d906e60ea12a66ac2f37f8eef1b14cbad7182a745e393a10c23dcee ;; \
+    esac \
+ && curl -fsSL -o /tmp/typst.tar.xz "https://github.com/typst/typst/releases/download/v0.15.1/typst-${T}-unknown-linux-musl.tar.xz" \
+ && echo "${SHA}  /tmp/typst.tar.xz" | sha256sum -c - \
+ && tar -xJf /tmp/typst.tar.xz -C /usr/local/bin --strip-components=1 typst-${T}-unknown-linux-musl/typst \
+ && rm /tmp/typst.tar.xz \
+ && typst --version   # typst 0.15.1 (9dfd3a08)
+```
+
+`curl` and `xz-utils` are needed at build time only. typst 0.15.1 publishes no checksum file, so the SHA-256 above is
+pinned here; bumping typst changes `RendererVersion` and needs the byte pins re-checked.
+
+## Known gap
+
+An unbreakable run of Thai (about 90 characters with no space) does not wrap: Typst has no overflow-wrap, so the
+text runs past the cell. Thai prose with spaces or word-break opportunities wraps normally. A caller that can receive
+such a value (a free-text name) could insert U+200B at a sensible point before rendering (not tested here).
