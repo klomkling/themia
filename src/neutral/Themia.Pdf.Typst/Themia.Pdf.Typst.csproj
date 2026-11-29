@@ -16,6 +16,8 @@
   <ItemGroup>
     <!-- The font bytes are part of the render fingerprint (TypstRenderResult.RendererVersion). -->
     <EmbeddedResource Include="Fonts/*.ttf" LogicalName="fonts/%(Filename)%(Extension)" />
+    <!-- Released module versions are immutable; see typst-assets.manifest and the CI append-only check. -->
+    <EmbeddedResource Include="Modules/**/*.typ" LogicalName="modules/$([System.String]::Copy('%(RecursiveDir)').Replace('\','/'))%(Filename)%(Extension)" />
     <None Include="Fonts/OFL.txt" Pack="true" PackagePath="" />
   </ItemGroup>
 

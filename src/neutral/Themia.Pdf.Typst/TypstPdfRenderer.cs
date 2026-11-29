@@ -78,6 +78,12 @@ internal sealed partial class TypstPdfRenderer : ITypstPdfRenderer, IDisposable
         var fonts = Directory.CreateDirectory(Path.Combine(dir, FontDir)).FullName;
         foreach (var (name, bytes) in TypstFonts.All)
             await File.WriteAllBytesAsync(Path.Combine(fonts, name), bytes, ct).ConfigureAwait(false);
+        foreach (var (path, bytes) in TypstModules.All)
+        {
+            var target = Path.Combine(dir, ModuleDir, path);
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            await File.WriteAllBytesAsync(target, bytes, ct).ConfigureAwait(false);
+        }
         var outPath = Path.Combine(dir, OutFile);
         string[] args =
         [

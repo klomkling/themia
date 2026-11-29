@@ -19,6 +19,10 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Fixtures/*.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../src/neutral/Themia.Pdf.Typst/typst-assets.manifest" Link="typst-assets.manifest" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup>
