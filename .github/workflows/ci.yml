@@ -190,18 +190,78 @@ jobs:
   # failing shard still blocks merge, and future job renames won't silently re-break the required check.
   build-test:
     name: Build & Test
-    needs: [build, test]
+    needs: [build, test, typst-pdf]
     if: ${{ always() && github.event.pull_request.draft != true }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Require build + all test shards to have succeeded
         run: |
-          echo "build=${{ needs.build.result }}  test=${{ needs.test.result }}"
-          if [ "${{ needs.build.result }}" != "success" ] || [ "${{ needs.test.result }}" != "success" ]; then
-            echo "::error::Build & Test gate not satisfied (build=${{ needs.build.result }}, test=${{ needs.test.result }})."
+          echo "build=${{ needs.build.result }}  test=${{ needs.test.result }}  typst-pdf=${{ needs.typst-pdf.result }}"
+          if [ "${{ needs.build.result }}" != "success" ] || [ "${{ needs.test.result }}" != "success" ] || [ "${{ needs.typst-pdf.result }}" != "success" ]; then
+            echo "::error::Build & Test gate not satisfied (build=${{ needs.build.result }}, test=${{ needs.test.result }}, typst-pdf=${{ needs.typst-pdf.result }})."
             exit 1
           fi
+
+  typst-pdf:
+    name: Typst PDF byte pins (real typst)
+    if: ${{ github.event.pull_request.draft != true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # typst 0.15.1 publishes no checksum file, so the SHA-256 is pinned here. Bumping typst is a new
+      # RendererVersion: re-pin the byte tests in the same PR.
+      TYPST_URL: https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-unknown-linux-musl.tar.xz
+      TYPST_SHA256: a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded33118c
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Typst assets manifest is append-only
+        # A released module version or font is immutable: an issued tax document re-renders byte-identical only
+        # while the file it was rendered with is unchanged. A changed or removed manifest line fails; a new vN adds a line.
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          # The diff goes to a file first so a git failure fails the step instead of reading as "no changes".
+          git diff "origin/$BASE_REF...HEAD" -- src/neutral/Themia.Pdf.Typst/typst-assets.manifest > manifest.diff
+          changed=$(grep -E '^-[^-]' manifest.diff || true)
+          if [ -n "$changed" ]; then
+            echo "::error::typst-assets.manifest lines were changed or removed. Add a new module version (vN+1) instead of editing a released one."
+            echo "$changed"
+            exit 1
+          fi
+
+      - name: Download pinned typst
+        run: |
+          curl -fsSL -o typst.tar.xz "$TYPST_URL"
+          echo "$TYPST_SHA256  typst.tar.xz" | sha256sum -c -
+          mkdir typst-bin
+          tar -xJf typst.tar.xz -C typst-bin --strip-components=1
+          ./typst-bin/typst --version
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', '**/Directory.Packages.props') }}
+          restore-keys: ${{ runner.os }}-nuget-
+
+      - name: Byte-pin tests against real typst
+        # THEMIA_REQUIRE_TYPST=1: a missing binary fails the test instead of skipping it.
+        env:
+          TYPST_PATH: ${{ github.workspace }}/typst-bin/typst
+          THEMIA_REQUIRE_TYPST: "1"
+        run: dotnet test tests/Themia.Pdf.Typst.Tests --filter "Category=Integration" --nologo
 
   analyzer-flow:
     name: Analyzer flow (adopter smoke test)
