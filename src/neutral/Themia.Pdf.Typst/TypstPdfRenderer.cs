@@ -184,18 +184,23 @@ internal sealed partial class TypstPdfRenderer : ITypstPdfRenderer, IDisposable
         }
         catch (OperationCanceledException)
         {
-            await KillAndReapAsync(process, stdout, stderr).ConfigureAwait(false);
+            var reaped = await KillAndReapAsync(process, stdout, stderr).ConfigureAwait(false);
+            // The caller's cancellation wins over a stuck process: it must not be masked by a TimeoutException.
             if (ct.IsCancellationRequested)
                 throw;
-            throw new TimeoutException($"typst did not finish within {_options.Timeout}.");
+            throw new TimeoutException(reaped
+                ? $"typst did not finish within {_options.Timeout}."
+                : $"typst did not finish within {_options.Timeout} and was still running after the kill.");
         }
 
-        var err = await stderr.ConfigureAwait(false);
-        var output = await stdout.ConfigureAwait(false);
+        // A grandchild holding a pipe open must not hang the call while it holds a concurrency slot.
+        var err = await stderr.WaitAsync(KillGrace).ConfigureAwait(false);
+        var output = await stdout.WaitAsync(KillGrace).ConfigureAwait(false);
         return new RunResult(process.ExitCode, output, FirstKind(err), !string.IsNullOrWhiteSpace(err));
     }
 
-    private async Task KillAndReapAsync(Process process, Task<string> stdout, Task<string> stderr)
+    // Returns false when typst, or a child of it, is still running after the grace period.
+    private async Task<bool> KillAndReapAsync(Process process, Task<string> stdout, Task<string> stderr)
     {
         try
         {
@@ -205,16 +210,23 @@ internal sealed partial class TypstPdfRenderer : ITypstPdfRenderer, IDisposable
         {
             // Already exited.
         }
+        catch (Exception e) when (e is AggregateException or System.ComponentModel.Win32Exception)
+        {
+            // Part of the tree could not be killed: still try to reap, so the original cancel or timeout is reported.
+            _logger.LogWarning(e, "Could not kill the whole typst process tree.");
+        }
 
         using var grace = new CancellationTokenSource(KillGrace);
         try
         {
             await process.WaitForExitAsync(grace.Token).ConfigureAwait(false);
             await Task.WhenAll(stdout, stderr).WaitAsync(KillGrace).ConfigureAwait(false);
+            return true;
         }
         catch (Exception e) when (e is OperationCanceledException or TimeoutException)
         {
-            throw new TimeoutException("typst (or a child of it) was still running after the kill.", e);
+            _logger.LogWarning("typst (or a child of it) was still running {Grace} after the kill.", KillGrace);
+            return false;
         }
     }
 

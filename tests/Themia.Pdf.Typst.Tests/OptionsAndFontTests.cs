@@ -6,7 +6,6 @@ namespace Themia.Pdf.Typst.Tests;
 public sealed class OptionsAndFontTests
 {
     // Changing the bundled font files changes every PDF, so this pin makes that a deliberate edit.
-    // The same line is checked by CI to be append-only against the base branch.
     private const string PinnedFontHashPrefix = "9c1ced58e04c";
 
     private static ValidateOptionsResult Validate(Action<ThemiaTypstOptions> change)
