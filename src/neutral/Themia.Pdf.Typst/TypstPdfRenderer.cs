@@ -19,7 +19,7 @@ internal sealed partial class TypstPdfRenderer : ITypstPdfRenderer, IDisposable
     // Bump when the arguments or the root layout change: it is part of RendererVersion.
     private const int Contract = 1;
     private static readonly TimeSpan KillGrace = TimeSpan.FromSeconds(5);
-    private const int StderrCapBytes = 16 * 1024;
+    private const int StderrCapChars = 16 * 1024;
     private static readonly byte[] PdfMagic = "%PDF-"u8.ToArray();
 
     private readonly ThemiaTypstOptions _options;
@@ -98,8 +98,10 @@ internal sealed partial class TypstPdfRenderer : ITypstPdfRenderer, IDisposable
 
         // Templates are fixed, so a warning is environment drift (a missing font prints one and still writes a PDF
         // without the glyphs). Failing here keeps such a PDF from becoming stored hash evidence.
-        if (run.HasWarning)
-            throw new TypstCompileException(run.ExitCode, "warning");
+        // A clean run prints nothing, so any stderr at all counts: a warning without a source span has no
+        // "file:line:col:" prefix and would slip past the diagnostic regex.
+        if (run.HasStderr)
+            throw new TypstCompileException(run.ExitCode, run.FirstDiagnosticKind == "unknown" ? "warning" : run.FirstDiagnosticKind);
 
         var pdf = ReadPdf(outPath);
         return new TypstRenderResult(pdf, $"{version}|fonts {TypstFonts.HashPrefix}|contract {Contract}");
@@ -190,7 +192,7 @@ internal sealed partial class TypstPdfRenderer : ITypstPdfRenderer, IDisposable
 
         var err = await stderr.ConfigureAwait(false);
         var output = await stdout.ConfigureAwait(false);
-        return new RunResult(process.ExitCode, output, FirstKind(err), HasWarning(err));
+        return new RunResult(process.ExitCode, output, FirstKind(err), !string.IsNullOrWhiteSpace(err));
     }
 
     private async Task KillAndReapAsync(Process process, Task<string> stdout, Task<string> stderr)
@@ -224,8 +226,8 @@ internal sealed partial class TypstPdfRenderer : ITypstPdfRenderer, IDisposable
         int read;
         while ((read = await reader.ReadAsync(buffer).ConfigureAwait(false)) > 0)
         {
-            if (kept.Length < StderrCapBytes)
-                kept.Append(buffer, 0, Math.Min(read, StderrCapBytes - kept.Length));
+            if (kept.Length < StderrCapChars)
+                kept.Append(buffer, 0, Math.Min(read, StderrCapChars - kept.Length));
         }
 
         return kept.ToString();
@@ -234,9 +236,6 @@ internal sealed partial class TypstPdfRenderer : ITypstPdfRenderer, IDisposable
     // The short diagnostic format is "file:line:col: error: message". The message quotes the document, so only the kind is kept.
     private static string FirstKind(string stderr) =>
         DiagnosticRegex().Match(stderr) is { Success: true } m ? m.Groups[1].Value : "unknown";
-
-    private static bool HasWarning(string stderr) =>
-        DiagnosticRegex().Matches(stderr).Any(m => m.Groups[1].Value == "warning");
 
     // A failed delete must not replace the render's own exception; a leaked temp dir is logged instead.
     private void DeleteQuietly(DirectoryInfo dir)
@@ -251,20 +250,26 @@ internal sealed partial class TypstPdfRenderer : ITypstPdfRenderer, IDisposable
         }
     }
 
-    [GeneratedRegex(@"^[^:\r\n]+:\d+:\d+: (error|warning)\b", RegexOptions.Multiline)]
+    [GeneratedRegex(@"^(?:[^:\r\n]+:\d+:\d+: )?(error|warning)\b", RegexOptions.Multiline)]
     private static partial Regex DiagnosticRegex();
+
+    // Case-insensitive: on a case-insensitive file system MAIN.TYP would overwrite main.typ.
+    private static bool IsReserved(string name) =>
+        new[] { MainFile, DataFile, OutFile, PackageDir, FontDir, ModuleDir }
+            .Any(r => string.Equals(r, name, StringComparison.OrdinalIgnoreCase));
 
     private static void ValidateFileNames(IReadOnlyDictionary<string, byte[]>? files)
     {
         foreach (var name in (IEnumerable<string>?)files?.Keys ?? [])
         {
-            if (name is MainFile or DataFile or OutFile or PackageDir or FontDir or ModuleDir
+            if (IsReserved(name)
                 || name.Length == 0
+                || name is "." or ".."
                 || name != Path.GetFileName(name)
                 || name.Contains(".."))
                 throw new ArgumentException($"'{name}' is not a plain file name that may sit next to main.typ.", nameof(files));
         }
     }
 
-    private sealed record RunResult(int ExitCode, string Stdout, string FirstDiagnosticKind, bool HasWarning);
+    private sealed record RunResult(int ExitCode, string Stdout, string FirstDiagnosticKind, bool HasStderr);
 }

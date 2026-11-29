@@ -95,6 +95,17 @@ public sealed class TypstPdfRendererTests
         Assert.DoesNotContain("unknown font family", ex.Message);
     }
 
+    [Fact]
+    public async Task RenderAsync_ShouldThrow_WhenTypstWarnsWithoutASourceSpan()
+    {
+        using var fake = FakeTypst.Writing("echo 'warning: something detached' >&2; printf '%%PDF-1.7\\n' > \"$out\"");
+        using var renderer = FakeTypst.Renderer(fake.Options());
+
+        var ex = await Assert.ThrowsAsync<TypstCompileException>(() => renderer.RenderAsync(Doc()));
+
+        Assert.Equal("warning", ex.Kind);
+    }
+
     [Theory]
     [InlineData("exit 0", "wrote no PDF")]
     [InlineData("printf 'not a pdf' > \"$out\"", "does not start with %PDF-")]
@@ -161,6 +172,8 @@ public sealed class TypstPdfRendererTests
     [InlineData("pkg")]
     [InlineData("themia")]
     [InlineData("fonts")]
+    [InlineData("MAIN.TYP")]
+    [InlineData(".")]
     public async Task RenderAsync_ShouldRejectFileNames_ThatAreNotPlainNames(string name)
     {
         using var fake = FakeTypst.Succeeding();
