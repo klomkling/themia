@@ -27,6 +27,10 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+### Fixed
+
+- **`Themia.Content.AspNetCore`: the public page endpoint no longer returns the editor id (coord #0252).** `GET {prefix}/{slug}` served the stored `ContentPage` to anonymous callers, including `updatedBy` (the id of the admin who last saved), `isPublished` and `createdAt`. It now returns `slug`, `language`, `title`, `markdown`, `currentVersion` and `updatedAt` only; the admin routes are unchanged. A client that read `isPublished` or `createdAt` from the public route must read them from the admin route instead. Apps that mount `MapThemiaContentPublicEndpoints` should bump.
+
 ## [0.72.0] - 2026-11-27
 
 ### Added
