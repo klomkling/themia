@@ -222,8 +222,12 @@ jobs:
         # A released module version or font is immutable: an issued tax document re-renders byte-identical only
         # while the file it was rendered with is unchanged. A changed or removed manifest line fails; a new vN adds a line.
         if: ${{ github.event_name == 'pull_request' }}
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          changed=$(git diff "origin/${{ github.base_ref }}...HEAD" -- src/neutral/Themia.Pdf.Typst/typst-assets.manifest | grep -E '^-[^-]' || true)
+          # The diff goes to a file first so a git failure fails the step instead of reading as "no changes".
+          git diff "origin/$BASE_REF...HEAD" -- src/neutral/Themia.Pdf.Typst/typst-assets.manifest > manifest.diff
+          changed=$(grep -E '^-[^-]' manifest.diff || true)
           if [ -n "$changed" ]; then
             echo "::error::typst-assets.manifest lines were changed or removed. Add a new module version (vN+1) instead of editing a released one."
             echo "$changed"
