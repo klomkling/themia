@@ -22,6 +22,19 @@ public class ContentPublicEndpointTests
     }
 
     [Fact]
+    public async Task Get_ShouldReturnOnlyTheReaderFields_WhenPublished()
+    {
+        var service = new FakeContentPageService { Page = FakeContentPageService.SamplePage() };
+        var client = await ContentTestServer.StartAsync(service, e => e.MapThemiaContentPublicEndpoints("/api/v1/pages"));
+
+        var response = await client.GetAsync("/api/v1/pages/terms?lang=en");
+
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var members = json.RootElement.GetProperty("data").EnumerateObject().Select(p => p.Name).Order().ToArray();
+        Assert.Equal(["currentVersion", "language", "markdown", "slug", "title", "updatedAt"], members);
+    }
+
+    [Fact]
     public async Task Get_ShouldPassNoLanguage_WhenTheQueryHasNone()
     {
         var service = new FakeContentPageService { Page = FakeContentPageService.SamplePage() };

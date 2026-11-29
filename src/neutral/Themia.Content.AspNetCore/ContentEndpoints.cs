@@ -18,7 +18,7 @@ public static class ContentEndpoints
     private const string LoggerCategory = "Themia.Content.AspNetCore";
 
     /// <summary>Maps <c>GET {prefix}/{slug}?lang=</c>: the published page in the requested language, else the fallback
-    /// language, else 404. No authorization. Caching is the consumer's decision.</summary>
+    /// language, else 404. No authorization, so the body is a <see cref="PublicContentPage"/>: no editor id, no publish flag. Caching is the consumer's decision.</summary>
     /// <param name="endpoints">The endpoint route builder.</param>
     /// <param name="prefix">The route prefix, including any API version segment (for example <c>/api/v1/pages</c>).</param>
     /// <returns>The route group, for further configuration.</returns>
@@ -31,7 +31,7 @@ public static class ContentEndpoints
         group.MapGet("{slug}", async (string slug, string? lang, IContentPageService service, CancellationToken ct) =>
         {
             var page = await service.GetPublishedAsync(slug, lang, ct).ConfigureAwait(false);
-            return page is null ? ContentHttpResults.NotFound() : ContentHttpResults.Data(page);
+            return page is null ? ContentHttpResults.NotFound() : ContentHttpResults.Data(PublicContentPage.From(page));
         });
         return group;
     }
