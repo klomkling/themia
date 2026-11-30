@@ -255,7 +255,7 @@ public sealed class ResetStoreTests(PostgresFixture fixture)
     }
 
     // The grants the runbook tells a DBA to give the operator role. Keep this list and the runbook in step.
-    private const string RunbookGrants = """
+    internal const string RunbookGrants = """
         GRANT USAGE ON SCHEMA public TO {0};
         GRANT EXECUTE ON FUNCTION second_factor_break_glass_reset(text, text, text) TO {0};
         GRANT EXECUTE ON FUNCTION second_factor_reset_user(text, text, text, text, text, timestamptz) TO {0};

@@ -9,3 +9,7 @@ override Themia.SecondFactor.PostgreSql.Migrations.SecondFactorResetMigration.Do
 override Themia.SecondFactor.PostgreSql.Migrations.SecondFactorResetMigration.Up() -> void
 Themia.SecondFactor.PostgreSql.Migrations.SecondFactorResetMigration
 Themia.SecondFactor.PostgreSql.Migrations.SecondFactorResetMigration.SecondFactorResetMigration() -> void
+override Themia.SecondFactor.PostgreSql.Migrations.SecondFactorResetSearchPathMigration.Down() -> void
+override Themia.SecondFactor.PostgreSql.Migrations.SecondFactorResetSearchPathMigration.Up() -> void
+Themia.SecondFactor.PostgreSql.Migrations.SecondFactorResetSearchPathMigration
+Themia.SecondFactor.PostgreSql.Migrations.SecondFactorResetSearchPathMigration.SecondFactorResetSearchPathMigration() -> void
