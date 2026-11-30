@@ -27,6 +27,10 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+### Fixed
+
+- **`Themia.SecondFactor.PostgreSql`: the break-glass reset functions can no longer be pointed at the caller's own tables (coord #0253).** `second_factor_reset_user` and `second_factor_break_glass_reset` kept the migration session's `search_path` (`SET search_path FROM CURRENT`), which never named `pg_temp` and usually held `"$user"`. A caller with only EXECUTE could create a temp table (or a schema named after their role) called `second_factor_audit`, and the function wrote the audit row there: a factor wipe with no audit trail. New migration `202611300001` runs `ALTER FUNCTION ... SET search_path = pg_catalog, <schema of the real tables>, pg_temp` on both. The schema is read from the catalog, not configuration, so apps that migrate into a non-`public` schema (for example `identity`) keep working. `ALTER` keeps each function's identity, owner and grants (no second copy). Chosen over re-creating the bodies with schema-qualified names so the plpgsql is not copied into a format string; with `pg_catalog` first and `pg_temp` last the unqualified table names can only resolve to the real schema. Upgrade: nothing to do beyond running the migration; it must run as the function owner and fails loudly if the tables or functions are not found. Runbook: a `SECURITY DEFINER` wrapper must call `second_factor_break_glass_reset` (actor `db:<session_user>`) or derive the actor, never pass a caller-supplied actor to `second_factor_reset_user`.
+
 ## [0.72.1] - 2026-11-29
 
 ### Fixed

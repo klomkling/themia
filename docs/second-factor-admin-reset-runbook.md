@@ -34,6 +34,15 @@ SELECT second_factor_break_glass_reset('<tenant-id>', '<user-id>', 'ticket 1234:
 
 The audit actor is `db:<session_user>`. A blank reason raises. **Do not put personal data in the reason.**
 
+### Wrapping the functions (SECURITY DEFINER)
+
+`second_factor_reset_user` takes the audit actor from its caller (the in-app admin reset passes the staff member). Anyone who can call it can write any actor. With invoker rights that adds nothing, since the caller already needs INSERT on `second_factor_audit`. A `SECURITY DEFINER` wrapper changes that: its callers hold no table grants, so the wrapper decides what the audit says.
+
+- A definer wrapper calls `second_factor_break_glass_reset`, which records `db:<session_user>` (the real login, even under `SECURITY DEFINER`), or derives the actor itself.
+- It never passes a caller-supplied actor to `second_factor_reset_user`, and never grants EXECUTE on `second_factor_reset_user` to the wrapper's callers.
+
+Both functions pin `search_path` to `pg_catalog`, the schema the tables were migrated into, then `pg_temp`, so a caller's temp table or a schema named after the caller cannot take the audit row or the wipe.
+
 ### Then revoke the user's sessions (same procedure, do not skip)
 
 The SQL path cannot reach the application's token store. Revoke the user's refresh tokens right after, with the application's own tooling (an admin endpoint that calls `IRefreshTokenService.RevokeAllForUserAsync(userId)`), or directly:
