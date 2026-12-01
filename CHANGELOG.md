@@ -27,6 +27,18 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+### Added
+
+- **`Themia.Modules.Identity`: `IRefreshTokenService.RevokeAllInScopeAsync` (coord #0254).** One call that ends every live
+  refresh-token session of one scope, for incident response. `RevokeAllRequest` names an explicit `RevokeScope`
+  (`CurrentTenant` or `Platform`; there is no "all tenants" value), a `Reason`, the requester, optional `ExceptUserIds` and an
+  optional `StampRotation.Rotate` that also rotates the security stamps so access tokens die within the stamp-cache window.
+  Works in pages of at most 500 users, each page committed on its own, so it is resumable and idempotent after a failure;
+  returns `RevokeAllResult(SessionsRevoked, StampsRotated)` and raises `IIdentityEventObserver.OnSessionsRevokedInScopeAsync`.
+  Must not be called inside an open transaction. The default interface method throws `NotSupportedException`, so custom
+  `IRefreshTokenService` implementations keep compiling. `RefreshTokenService` gains a constructor taking `ITenantContext`,
+  the observers and the stamp `IMemoryCache`; the old constructor stays, and DI uses the new one.
+
 ## [0.72.2] - 2026-11-30
 
 ### Fixed

@@ -778,3 +778,28 @@ Themia.Modules.Identity.Abstractions.IPlatformUserReader.FindPlatformUserByIdAsy
 Themia.Modules.Identity.Abstractions.Authentication.IExternalLoginLinkService.LinkReplacingHolderAsync(System.Guid userId, Themia.Modules.Identity.Abstractions.Authentication.ExternalIdentity identity, System.Guid expectedHolderId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginLinkResult>!
 Themia.Modules.Identity.Abstractions.Authentication.IProofAuthTokenIssuer
 Themia.Modules.Identity.Abstractions.Authentication.IProofAuthTokenIssuer.CompleteSessionAsync(System.Guid userId, string! ticket, Themia.Modules.Identity.Abstractions.Authentication.SecondFactorStage expectedStage, Themia.Modules.Identity.Abstractions.Authentication.SessionRequest! request, Themia.Modules.Identity.Abstractions.Authentication.SessionProofSnapshot! proof, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.Modules.Identity.Abstractions.Authentication.IssueResult>!
+Themia.Modules.Identity.Abstractions.Authentication.RevokeScope
+Themia.Modules.Identity.Abstractions.Authentication.RevokeScope.CurrentTenant = 1 -> Themia.Modules.Identity.Abstractions.Authentication.RevokeScope
+Themia.Modules.Identity.Abstractions.Authentication.RevokeScope.Platform = 2 -> Themia.Modules.Identity.Abstractions.Authentication.RevokeScope
+Themia.Modules.Identity.Abstractions.Authentication.StampRotation
+Themia.Modules.Identity.Abstractions.Authentication.StampRotation.None = 0 -> Themia.Modules.Identity.Abstractions.Authentication.StampRotation
+Themia.Modules.Identity.Abstractions.Authentication.StampRotation.Rotate = 1 -> Themia.Modules.Identity.Abstractions.Authentication.StampRotation
+Themia.Modules.Identity.Abstractions.Authentication.RevokeAllRequest
+Themia.Modules.Identity.Abstractions.Authentication.RevokeAllRequest.Reason.get -> string!
+Themia.Modules.Identity.Abstractions.Authentication.RevokeAllRequest.Reason.init -> void
+Themia.Modules.Identity.Abstractions.Authentication.RevokeAllRequest.RequestedBy.get -> System.Guid
+Themia.Modules.Identity.Abstractions.Authentication.RevokeAllRequest.RequestedBy.init -> void
+Themia.Modules.Identity.Abstractions.Authentication.RevokeAllRequest.Scope.get -> Themia.Modules.Identity.Abstractions.Authentication.RevokeScope
+Themia.Modules.Identity.Abstractions.Authentication.RevokeAllRequest.Scope.init -> void
+Themia.Modules.Identity.Abstractions.Authentication.RevokeAllRequest.ExceptUserIds.get -> System.Collections.Generic.IReadOnlyCollection<System.Guid>!
+Themia.Modules.Identity.Abstractions.Authentication.RevokeAllRequest.ExceptUserIds.init -> void
+Themia.Modules.Identity.Abstractions.Authentication.RevokeAllRequest.StampRotation.get -> Themia.Modules.Identity.Abstractions.Authentication.StampRotation
+Themia.Modules.Identity.Abstractions.Authentication.RevokeAllRequest.StampRotation.init -> void
+Themia.Modules.Identity.Abstractions.Authentication.RevokeAllResult
+Themia.Modules.Identity.Abstractions.Authentication.RevokeAllResult.RevokeAllResult(int SessionsRevoked, int StampsRotated) -> void
+Themia.Modules.Identity.Abstractions.Authentication.RevokeAllResult.SessionsRevoked.get -> int
+Themia.Modules.Identity.Abstractions.Authentication.RevokeAllResult.SessionsRevoked.init -> void
+Themia.Modules.Identity.Abstractions.Authentication.RevokeAllResult.StampsRotated.get -> int
+Themia.Modules.Identity.Abstractions.Authentication.RevokeAllResult.StampsRotated.init -> void
+Themia.Modules.Identity.Abstractions.Authentication.IRefreshTokenService.RevokeAllInScopeAsync(Themia.Modules.Identity.Abstractions.Authentication.RevokeAllRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.Modules.Identity.Abstractions.Authentication.RevokeAllResult!>!
+Themia.Modules.Identity.Abstractions.Authentication.IIdentityEventObserver.OnSessionsRevokedInScopeAsync(Themia.Modules.Identity.Abstractions.Authentication.RevokeAllRequest! request, Themia.Modules.Identity.Abstractions.Authentication.RevokeAllResult! result, bool completed, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!

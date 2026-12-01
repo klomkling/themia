@@ -1,6 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
+using Themia.Framework.Core.Abstractions.Tenancy;
 using Themia.Framework.Data.Abstractions.Exceptions;
 using Themia.Framework.Data.Abstractions.Repositories;
 using Themia.Framework.Data.Abstractions.Specifications;
@@ -18,7 +20,7 @@ namespace Themia.Modules.Identity.Services;
 /// can never be rotated, revoked, or accepted (its row may be read by hash, but is rejected once the
 /// owner fails to resolve in scope). Rotation chains a family; replaying a consumed/revoked token
 /// revokes the family.</summary>
-public sealed class RefreshTokenService : IRefreshTokenService, ISessionRevoker
+public sealed partial class RefreshTokenService : IRefreshTokenService, ISessionRevoker
 {
     private const int MaxUpdatePasses = 5;
 
@@ -30,8 +32,11 @@ public sealed class RefreshTokenService : IRefreshTokenService, ISessionRevoker
     private readonly TimeProvider timeProvider;
     private readonly IdentityModuleOptions options;
     private readonly ILogger<RefreshTokenService> logger;
+    private readonly ITenantContext? tenantContext;
+    private readonly IIdentityEventObserver[] observers;
+    private readonly IMemoryCache? stampCache;
 
-    /// <summary>Creates the service.</summary>
+    /// <summary>Creates the service without the pieces <see cref="RevokeAllInScopeAsync"/> needs; that method then throws.</summary>
     public RefreshTokenService(
         IRepository<User, Guid> users,
         IRepository<RefreshToken, Guid> tokens,
@@ -39,7 +44,32 @@ public sealed class RefreshTokenService : IRefreshTokenService, ISessionRevoker
         TimeProvider timeProvider,
         IdentityModuleOptions options,
         ILogger<RefreshTokenService> logger)
+        : this(users, tokens, unitOfWork, timeProvider, options, logger, null, [], null)
     {
+    }
+
+    /// <summary>Creates the service.</summary>
+    /// <param name="users">The user repository.</param>
+    /// <param name="tokens">The refresh-token repository.</param>
+    /// <param name="unitOfWork">The unit of work.</param>
+    /// <param name="timeProvider">The clock.</param>
+    /// <param name="options">The module options.</param>
+    /// <param name="logger">The logger.</param>
+    /// <param name="tenantContext">The ambient tenant, checked against the scope of <see cref="RevokeAllInScopeAsync"/>.</param>
+    /// <param name="observers">The observers told when a bulk revoke ends.</param>
+    /// <param name="stampCache">The cache the stamp validator uses, evicted for each user whose stamp rotates; may be null.</param>
+    public RefreshTokenService(
+        IRepository<User, Guid> users,
+        IRepository<RefreshToken, Guid> tokens,
+        IUnitOfWork unitOfWork,
+        TimeProvider timeProvider,
+        IdentityModuleOptions options,
+        ILogger<RefreshTokenService> logger,
+        ITenantContext? tenantContext,
+        IEnumerable<IIdentityEventObserver> observers,
+        IMemoryCache? stampCache)
+    {
+        ArgumentNullException.ThrowIfNull(observers);
         ArgumentNullException.ThrowIfNull(users);
         ArgumentNullException.ThrowIfNull(tokens);
         ArgumentNullException.ThrowIfNull(unitOfWork);
@@ -52,6 +82,9 @@ public sealed class RefreshTokenService : IRefreshTokenService, ISessionRevoker
         this.timeProvider = timeProvider;
         this.options = options;
         this.logger = logger;
+        this.tenantContext = tenantContext;
+        this.observers = observers as IIdentityEventObserver[] ?? observers.ToArray();
+        this.stampCache = stampCache;
     }
 
     /// <inheritdoc />
