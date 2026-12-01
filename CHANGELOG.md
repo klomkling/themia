@@ -27,6 +27,8 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+## [0.72.3] - 2026-12-01
+
 ### Added
 
 - **`Themia.Modules.Identity`: `IRefreshTokenService.RevokeAllInScopeAsync` (coord #0254).** One call that ends every live
