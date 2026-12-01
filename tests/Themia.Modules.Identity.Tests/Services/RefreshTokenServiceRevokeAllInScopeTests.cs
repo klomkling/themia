@@ -270,7 +270,7 @@ public class RefreshTokenServiceRevokeAllInScopeTests
         Assert.Equal(revokedAfterFailure, partial.Result.SessionsRevoked);
 
         lastTokens.BeforeUpdateWhere = null;
-        await sut.RevokeAllInScopeAsync(Request(RevokeScope.CurrentTenant));
+        var resumed = await sut.RevokeAllInScopeAsync(Request(RevokeScope.CurrentTenant));
 
         Assert.Equal(total - revokedAfterFailure, resumed.SessionsRevoked);
         Assert.DoesNotContain(tokens, t => t.RevokedAt is null);
