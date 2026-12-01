@@ -83,6 +83,11 @@ public sealed partial class RefreshTokenService
             throw new ArgumentException($"A reason of 1 to {MaxRevokeAllReasonLength} characters is required.", nameof(request));
         }
 
+        if (request.ExceptUserIds is null)
+        {
+            throw new ArgumentException("ExceptUserIds must not be null; use an empty collection.", nameof(request));
+        }
+
         if (request.RequestedBy == Guid.Empty)
         {
             throw new ArgumentException("RequestedBy is required.", nameof(request));
@@ -94,7 +99,7 @@ public sealed partial class RefreshTokenService
         }
 
         var ambient = (tenantContext
-            ?? throw new InvalidOperationException("This RefreshTokenService was built without a tenant context; use the DI constructor."))
+            ?? throw new InvalidOperationException("RevokeAllInScopeAsync needs an ITenantContext; register one (Themia.MultiTenancy) so DI selects the full RefreshTokenService constructor."))
             .CurrentTenantId;
         return request.Scope switch
         {

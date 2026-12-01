@@ -193,6 +193,8 @@ public class RefreshTokenServiceRevokeAllInScopeTests
         await Assert.ThrowsAsync<ArgumentException>(() =>
             sut.RevokeAllInScopeAsync(Request(RevokeScope.CurrentTenant) with { RequestedBy = Guid.Empty }));
         await Assert.ThrowsAsync<ArgumentException>(() => sut.RevokeAllInScopeAsync(Request((RevokeScope)0)));
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            sut.RevokeAllInScopeAsync(Request(RevokeScope.CurrentTenant) with { ExceptUserIds = null! }));
     }
 
     [Fact]
