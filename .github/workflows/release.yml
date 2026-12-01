@@ -20,7 +20,9 @@ jobs:
   # timeout-minutes (coord #0136): ~3x the longest successful publish in the last 40 runs (9.4 min).
   # Killing a publish half-way is safe to re-run: the tag step skips an existing tag, nuget push uses
   # --skip-duplicate, and the GitHub Release step is idempotent. The wait for the `nuget` environment's
-  # approval happens before the job starts, so it does not count against this.
+  # approval happens before the job starts, so it does not count against this. The publish job gets 60 min
+  # (a 9.4 min publish plus up to three hung pushes at the 15 min client timeout), which also stays within
+  # the ~1h life of the OIDC-minted NuGet key.
   check:
     name: Check version & tag
     runs-on: ubuntu-latest
@@ -103,7 +105,7 @@ jobs:
     needs: check
     if: needs.check.outputs.should_release == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     environment: nuget
     permissions:
       contents: write    # push the release tag, create the GitHub Release
@@ -184,10 +186,26 @@ jobs:
             echo "::error::NuGet OIDC login returned no key. Verify the Trusted Publishing policy on nuget.org and that the NUGET_USER repository variable is set."
             exit 1
           fi
-          dotnet nuget push "./artifacts/*.nupkg" \
-            --api-key "${NUGET_API_KEY}" \
-            --source https://api.nuget.org/v3/index.json \
-            --skip-duplicate
+          # One push per package, with a 15-minute client timeout and up to 3 attempts: the symbol-package
+          # (.snupkg) upload to nuget.org has hung past the 300 s default (0.72.3, two attempts). A retry is safe
+          # because --skip-duplicate skips what is already on nuget.org and still uploads the missing .snupkg.
+          for package in ./artifacts/*.nupkg; do
+            for attempt in 1 2 3; do
+              if dotnet nuget push "${package}" \
+                --api-key "${NUGET_API_KEY}" \
+                --source https://api.nuget.org/v3/index.json \
+                --skip-duplicate \
+                --timeout 900; then
+                break
+              fi
+              if [ "${attempt}" -eq 3 ]; then
+                echo "::error::Pushing ${package} failed after 3 attempts."
+                exit 1
+              fi
+              echo "::warning::Push of ${package} failed (attempt ${attempt}/3); retrying."
+              sleep 15
+            done
+          done
 
       - name: Create and push tag (skip if exists)
         env:
