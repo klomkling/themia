@@ -274,7 +274,17 @@ internal sealed class LiveRefreshSessionHeadsByUsersSpec : Specification<Refresh
 /// page can never include another tenant's user.</summary>
 internal sealed class UsersInRevokeScopeSpec : Specification<User>
 {
+    /// <summary>The whole scope, unpaged: used only to count it before and after a run.</summary>
+    public UsersInRevokeScopeSpec(TenantId? tenantId) => Scope(tenantId);
+
     public UsersInRevokeScopeSpec(TenantId? tenantId, int skip, int take)
+    {
+        Scope(tenantId);
+        OrderBy(u => u.Id);
+        Page(skip, take);
+    }
+
+    private void Scope(TenantId? tenantId)
     {
         if (tenantId is { } tenant)
         {
@@ -285,9 +295,6 @@ internal sealed class UsersInRevokeScopeSpec : Specification<User>
             Where(u => u.TenantId == null);
             WithoutTenantFilter();
         }
-
-        OrderBy(u => u.Id);
-        Page(skip, take);
     }
 }
 

@@ -275,6 +275,35 @@ public class RefreshTokenServiceRevokeAllInScopeTests
     }
 
     [Fact]
+    public async Task RevokeAllInScope_ShouldFailClosed_WhenAUserLeavesTheScopeMidRun()
+    {
+        var all = Enumerable.Range(0, 1_203).Select(_ => AddUser(Acme)).ToList();
+        foreach (var u in all)
+        {
+            tokens.Add(LiveToken(u));
+        }
+
+        var sut = Service(Acme);
+        var updates = 0;
+        lastTokens!.BeforeUpdateWhere = _ =>
+        {
+            if (++updates == 3)
+            {
+                users.RemoveAt(0); // offset paging would now skip a neighbour of the next page
+            }
+        };
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => sut.RevokeAllInScopeAsync(Request(RevokeScope.CurrentTenant)));
+
+        Assert.False(Assert.Single(observer.Events).Completed);
+
+        lastTokens.BeforeUpdateWhere = null;
+        var resumed = await sut.RevokeAllInScopeAsync(Request(RevokeScope.CurrentTenant));
+        Assert.DoesNotContain(tokens.Where(t => users.Any(u => u.Id == t.UserId)), t => t.RevokedAt is null);
+        Assert.True(resumed.SessionsRevoked >= 0);
+    }
+
+    [Fact]
     public async Task RevokeAllInScope_ShouldPropagateCancellationUnwrapped_AfterRaisingThePartialEvent()
     {
         AddUser(Acme);

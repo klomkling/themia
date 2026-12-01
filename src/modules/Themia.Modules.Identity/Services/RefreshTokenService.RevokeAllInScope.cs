@@ -24,6 +24,7 @@ public sealed partial class RefreshTokenService
         var stamps = 0;
         try
         {
+            var usersBefore = await users.CountAsync(new UsersInRevokeScopeSpec(scopeTenant), cancellationToken).ConfigureAwait(false);
             for (var skip = 0; ; skip += RevokeAllPageSize)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -46,6 +47,16 @@ public sealed partial class RefreshTokenService
                 {
                     break;
                 }
+            }
+
+            // Offset paging shifts when a user is deleted or moved mid-run and a neighbour is then skipped. Keyset paging is not
+            // available on the Dapper peer (no Guid comparison in its translator), so fail closed instead: a changed count
+            // means the run may have missed someone. Re-running is safe (idempotent) and finishes the job.
+            var usersAfter = await users.CountAsync(new UsersInRevokeScopeSpec(scopeTenant), cancellationToken).ConfigureAwait(false);
+            if (usersAfter != usersBefore)
+            {
+                throw new InvalidOperationException(
+                    $"The number of users in scope changed during the run ({usersBefore} to {usersAfter}); some may have been skipped. Call again to finish.");
             }
         }
         catch (Exception)

@@ -138,6 +138,10 @@ public interface IRefreshTokenService
     /// <exception cref="InvalidOperationException">The ambient tenant does not match <see cref="RevokeAllRequest.Scope"/>.</exception>
     /// <remarks>
     /// <para>
+    /// <b>Performs no caller authorization</b>: the adopter must gate the endpoint that exposes it. <see cref="RevokeScope.Platform"/>
+    /// ends every platform user's session, platform administrators included.
+    /// </para>
+    /// <para>
     /// Works in pages of at most 500 users (the users are read in scope, so a token of another tenant is never named), each page
     /// committed on its own: revoke, then rotate stamps if asked, then evict the stamp cache. It is resumable and idempotent. When a
     /// page fails, the earlier pages stay revoked; call it again to finish (an already-ended session is not touched twice, and a
@@ -146,7 +150,7 @@ public interface IRefreshTokenService
     /// </para>
     /// <para>
     /// <b>Must not be called inside an open transaction</b>: a transaction would roll back the earlier pages on a later failure and
-    /// hold row locks on every user and token for the whole run. Commit your own audit row first. Users created while it runs may
+    /// hold row locks on every user and token for the whole run. Commit your own audit row first. If the number of users in scope changes during the run (a user deleted or moved), it throws <see cref="InvalidOperationException"/> after the pages done, because paging may have skipped someone; call it again. Users created while it runs may
     /// not be covered. The default implementation throws <see cref="NotSupportedException"/>, so a custom implementation written
     /// before this method existed keeps compiling and fails loudly instead of ending nothing.
     /// </para>
