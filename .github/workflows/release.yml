@@ -186,10 +186,12 @@ jobs:
             echo "::error::NuGet OIDC login returned no key. Verify the Trusted Publishing policy on nuget.org and that the NUGET_USER repository variable is set."
             exit 1
           fi
-          # One push per package, with a 15-minute client timeout and up to 3 attempts: the symbol-package
-          # (.snupkg) upload to nuget.org has hung past the 300 s default (0.72.3, two attempts). A retry is safe
-          # because --skip-duplicate skips what is already on nuget.org and still uploads the missing .snupkg.
-          for package in ./artifacts/*.nupkg; do
+          # One push per file, with a 15-minute client timeout and up to 3 attempts: the symbol-package
+          # (.snupkg) upload to nuget.org has hung past the 300 s default (0.72.3, two attempts). Pushing a .nupkg
+          # also uploads its .snupkg, but only when the .nupkg itself was accepted: on a retry the .nupkg returns 409,
+          # --skip-duplicate skips it, and its .snupkg is then NOT pushed. So each .snupkg is also pushed on its own
+          # (a 409 there is skipped too), which is what finishes a half-done symbol upload.
+          for package in ./artifacts/*.nupkg ./artifacts/*.snupkg; do
             for attempt in 1 2 3; do
               if dotnet nuget push "${package}" \
                 --api-key "${NUGET_API_KEY}" \
