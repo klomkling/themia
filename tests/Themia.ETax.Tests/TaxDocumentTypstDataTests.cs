@@ -109,6 +109,22 @@ public class TaxDocumentTypstDataTests
     }
 
     [Fact]
+    public void ForTaxV1_ShouldThrow_WhenKindIsNotDefined() =>
+        AssertUnsupported(Receipt() with { Kind = (TaxDocumentKind)99 }, "kind, form or marker");
+
+    [Fact]
+    public void ForTaxV1_ShouldThrow_WhenFormIsNotDefined() =>
+        AssertUnsupported(Receipt() with { Form = (TaxDocumentForm)99 }, "kind, form or marker");
+
+    [Fact]
+    public void ForTaxV1_ShouldThrow_WhenMarkerIsNotDefined()
+    {
+        var ex = Assert.Throws<NotSupportedException>(() => TaxDocumentTypstData.ForTaxV1(Receipt(), (TaxDocumentMarker)99));
+
+        Assert.Contains("kind, form or marker", ex.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public void ToString_ShouldNotPrintBuyerData_WhenFormatted()
     {
         var data = TaxDocumentTypstData.ForTaxV1(Receipt());
