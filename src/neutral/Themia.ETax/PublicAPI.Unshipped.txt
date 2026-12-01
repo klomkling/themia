@@ -459,3 +459,4 @@ Themia.ETax.TaxDocumentTypstData.DataJson.get -> string!
 Themia.ETax.TaxDocumentTypstData.DataJson.init -> void
 Themia.ETax.TaxDocumentTypstData.TaxDocumentTypstData(string! DataJson, System.DateTimeOffset CreationTimestampUtc) -> void
 static Themia.ETax.TaxDocumentTypstData.ForTaxV1(Themia.ETax.TaxDocumentSnapshot! snapshot, Themia.ETax.TaxDocumentMarker marker = Themia.ETax.TaxDocumentMarker.Original) -> Themia.ETax.TaxDocumentTypstData!
+static Themia.ETax.TaxDocumentTypstData.ForTaxV2(Themia.ETax.TaxDocumentSnapshot! snapshot, Themia.ETax.TaxDocumentMarker marker = Themia.ETax.TaxDocumentMarker.Original) -> Themia.ETax.TaxDocumentTypstData!

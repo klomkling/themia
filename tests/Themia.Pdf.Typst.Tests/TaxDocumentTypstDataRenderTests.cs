@@ -10,7 +10,7 @@ namespace Themia.Pdf.Typst.Tests;
 /// </summary>
 public sealed class TaxDocumentTypstDataRenderTests
 {
-    private const string PinnedVersion = "typst 0.15.1 (9dfd3a08)";
+    internal const string PinnedVersion = "typst 0.15.1 (9dfd3a08)";
     private const string Main = """
         #import "/themia/tax/v1/tax.typ": tax-document
         #tax-document(json("data.json"))
@@ -57,14 +57,14 @@ public sealed class TaxDocumentTypstDataRenderTests
         Assert.NotEmpty(result.Pdf);
     }
 
-    private static TypstPdfRenderer CreateRenderer(string typst) => new(
+    internal static TypstPdfRenderer CreateRenderer(string typst) => new(
         Microsoft.Extensions.Options.Options.Create(new ThemiaTypstOptions { ExecutablePath = typst, ExpectedVersion = PinnedVersion }),
         NullLogger<TypstPdfRenderer>.Instance);
 
-    private static Task<string> ReadFixture(string name) => File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", name));
+    internal static Task<string> ReadFixture(string name) => File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", name));
 
     // The same synthetic invoice the fixtures were generated from (tools/Themia.Pdf.Typst.Spike Cases "one-line" / "forty-lines").
-    private static TaxDocumentSnapshot Invoice(int lineCount)
+    internal static TaxDocumentSnapshot Invoice(int lineCount)
     {
         var lines = lineCount == 1
             ? [Line("Boost package", 100_000, 1)]
@@ -91,7 +91,7 @@ public sealed class TaxDocumentTypstDataRenderTests
         };
     }
 
-    private static TaxDocumentLine Line(string description, long unitPriceSatang, int quantity) => new()
+    internal static TaxDocumentLine Line(string description, long unitPriceSatang, int quantity) => new()
     {
         Description = description,
         Quantity = quantity,
