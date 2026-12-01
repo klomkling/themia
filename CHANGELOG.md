@@ -27,6 +27,13 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+### Added
+
+- `Themia.ETax`: `TaxDocumentTypstData.ForTaxV1(snapshot, marker)` builds the `data.json` and creation timestamp for the
+  `Themia.Pdf.Typst` module `tax/v1` from a `TaxDocumentSnapshot`, so apps share one deterministic mapping. It throws
+  `NotSupportedException` for credit/debit notes, the abbreviated form, a logo, a replacement reference and the
+  cancelled marker, which `tax/v1` cannot print.
+
 ## [0.72.3] - 2026-12-01
 
 ### Added

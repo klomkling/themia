@@ -27,5 +27,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/neutral/Themia.Pdf.Typst/Themia.Pdf.Typst.csproj" />
+    <ProjectReference Include="../../src/neutral/Themia.ETax/Themia.ETax.csproj" />
   </ItemGroup>
 </Project>
