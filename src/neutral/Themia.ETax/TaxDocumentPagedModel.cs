@@ -3,6 +3,7 @@ using System.Globalization;
 namespace Themia.ETax;
 
 /// <summary>The data the paged template (versions "4" A4 portrait and "5" A5 landscape) prints: one entry per page, split by <see cref="TaxDocumentPageLayout"/>.</summary>
+/// <remarks>The A4 portrait output is frozen by <see cref="TaxDocumentTypstData.ForTaxV1"/>: issued documents re-render from it byte for byte, so a change that alters it needs a <c>tax/v2</c> builder.</remarks>
 internal static class TaxDocumentPagedModel
 {
 

@@ -42,6 +42,22 @@ display strings (dates as Asia/Bangkok text): Typst reads JSON numbers as float,
 Paging (rows per page, carried and brought-forward sums) is done by the caller. Baht-in-words stays in C#
 (`ThaiBahtText` in `Themia.ETax`).
 
+### Building the data from a snapshot
+
+`Themia.ETax` owns the mapping, so apps do not hand-build `data.json`:
+
+```csharp
+var data = TaxDocumentTypstData.ForTaxV1(snapshot);            // TaxDocumentMarker.Original by default
+var result = await renderer.RenderAsync(new TypstDocument(main, data.DataJson, data.CreationTimestampUtc), ct);
+```
+
+`ForTaxV1` is frozen to `tax/v1` (A4 portrait, full receipt / tax invoice) and is deterministic: the creation
+timestamp is the issue date at 00:00 UTC, the same instant the Handlebars path writes. A receipt with no `Payment`
+prints the payment row with empty boxes. It throws `NotSupportedException` for input `tax/v1` cannot print, rather
+than render a document that differs from the issued one: credit and debit notes, the abbreviated form, a snapshot
+with a logo or a replacement reference, and `TaxDocumentMarker.CancelledCopy` (no cancelled mark in `v1`).
+Those need a later module version.
+
 ### Versioning rule
 
 A released `vN` is **immutable**. A change, however small, is a new `vN+1`; the app moves its template to it by

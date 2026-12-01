@@ -39,7 +39,7 @@ public sealed class RealTypstTests
         Assert.Equal(expectedSha256, Convert.ToHexString(SHA256.HashData(first.Pdf)).ToLowerInvariant());
     }
 
-    private static bool TryGetTypst(out string path)
+    internal static bool TryGetTypst(out string path)
     {
         path = Environment.GetEnvironmentVariable("TYPST_PATH") ?? "";
         if (File.Exists(path))
