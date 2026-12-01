@@ -150,8 +150,9 @@ public interface IRefreshTokenService
     /// </para>
     /// <para>
     /// <b>Must not be called inside an open transaction</b>: a transaction would roll back the earlier pages on a later failure and
-    /// hold row locks on every user and token for the whole run. Commit your own audit row first. If the number of users in scope changes during the run (a user deleted or moved), it throws <see cref="InvalidOperationException"/> after the pages done, because paging may have skipped someone; call it again. Users created while it runs may
-    /// not be covered. The default implementation throws <see cref="NotSupportedException"/>, so a custom implementation written
+    /// hold row locks on every user and token for the whole run. Commit your own audit row first. If the number of users in scope changes during the run (a user deleted or moved), it throws <see cref="InvalidOperationException"/> after the pages done, because paging may have skipped someone; call it again. The check compares user counts, so one user
+    /// deleted and another created during the run is not detected, and a user created behind the cursor is not covered. Users in
+    /// <see cref="RevokeAllRequest.ExceptUserIds"/> also keep their stamps. The default implementation throws <see cref="NotSupportedException"/>, so a custom implementation written
     /// before this method existed keeps compiling and fails loudly instead of ending nothing.
     /// </para>
     /// </remarks>
