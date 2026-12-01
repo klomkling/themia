@@ -173,6 +173,17 @@ public interface IIdentityEventObserver
     Task OnLogoutAsync(Guid? userId, bool allSessions, CancellationToken cancellationToken = default) =>
         Task.CompletedTask;
 
+    /// <summary>Raised once per <see cref="IRefreshTokenService.RevokeAllInScopeAsync"/> call: after the last page, or, when a page
+    /// failed or the call was cancelled, with the totals so far just before the failure propagates. An observer that throws never
+    /// fails the revoke.</summary>
+    /// <param name="request">The request, including the reason and the requester.</param>
+    /// <param name="result">The totals over the pages processed.</param>
+    /// <param name="completed"><see langword="false"/> when the run stopped early.</param>
+    /// <param name="cancellationToken">A cancellation token.</param>
+    Task OnSessionsRevokedInScopeAsync(
+        RevokeAllRequest request, RevokeAllResult result, bool completed, CancellationToken cancellationToken = default) =>
+        Task.CompletedTask;
+
     /// <summary>Raised when an account is locked out after too many failed password attempts.</summary>
     /// <param name="userId">The locked-out user.</param>
     /// <param name="lockoutEnd">When the lockout expires.</param>

@@ -254,6 +254,50 @@ internal sealed class ActiveRefreshTokensByUserSpec : Specification<RefreshToken
         Where(t => t.UserId == userId && t.RevokedAt == null && t.ExpiresAt > now);
 }
 
+/// <summary>The non-expired, non-revoked tokens of a page of users (the ids come from a read in scope), for the bulk revoke.</summary>
+internal sealed class ActiveRefreshTokensByUsersSpec : Specification<RefreshToken>
+{
+    public ActiveRefreshTokensByUsersSpec(IReadOnlyCollection<Guid> userIds, DateTimeOffset now) =>
+        Where(t => userIds.Contains(t.UserId) && t.RevokedAt == null && t.ExpiresAt > now);
+}
+
+/// <summary>The live session heads of a page of users: tokens neither consumed, revoked nor expired. One per live session, so its
+/// count is the number of sessions (a rotation consumes the parent, leaving the successor as the head).</summary>
+internal sealed class LiveRefreshSessionHeadsByUsersSpec : Specification<RefreshToken>
+{
+    public LiveRefreshSessionHeadsByUsersSpec(IReadOnlyCollection<Guid> userIds, DateTimeOffset now) =>
+        Where(t => userIds.Contains(t.UserId) && t.RevokedAt == null && t.ConsumedAt == null && t.ExpiresAt > now);
+}
+
+/// <summary>One page of the users of exactly one scope, ordered by id so offsets stay stable while the pages are written: the
+/// tenant's users, or the genuine platform users. The tenant is named in the predicate as well as in the ambient filter, so the
+/// page can never include another tenant's user.</summary>
+internal sealed class UsersInRevokeScopeSpec : Specification<User>
+{
+    /// <summary>The whole scope, unpaged: used only to count it before and after a run.</summary>
+    public UsersInRevokeScopeSpec(TenantId? tenantId) => Scope(tenantId);
+
+    public UsersInRevokeScopeSpec(TenantId? tenantId, int skip, int take)
+    {
+        Scope(tenantId);
+        OrderBy(u => u.Id);
+        Page(skip, take);
+    }
+
+    private void Scope(TenantId? tenantId)
+    {
+        if (tenantId is { } tenant)
+        {
+            Where(u => u.TenantId == tenant);
+        }
+        else
+        {
+            Where(u => u.TenantId == null);
+            WithoutTenantFilter();
+        }
+    }
+}
+
 /// <summary>A user's non-expired, non-revoked tokens in one family: proof the family is a live session of that user.</summary>
 internal sealed class ActiveRefreshTokensByUserAndFamilySpec : Specification<RefreshToken>
 {

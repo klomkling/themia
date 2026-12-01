@@ -130,6 +130,35 @@ public interface IRefreshTokenService
     /// </remarks>
     Task<int> RevokeAllForUserAsync(Guid userId, CancellationToken cancellationToken = default);
 
+    /// <summary>Ends every live session of every user in one scope, for incident response ("sign everyone out").</summary>
+    /// <param name="request">Who is covered, who is spared, and whether access tokens are cut too.</param>
+    /// <param name="cancellationToken">A cancellation token, honoured between pages; a page already started is finished.</param>
+    /// <returns>The totals over all pages.</returns>
+    /// <exception cref="ArgumentException">The request is invalid (blank or over-long reason, empty requester, undefined enum).</exception>
+    /// <exception cref="InvalidOperationException">The ambient tenant does not match <see cref="RevokeAllRequest.Scope"/>.</exception>
+    /// <remarks>
+    /// <para>
+    /// <b>Performs no caller authorization</b>: the adopter must gate the endpoint that exposes it. <see cref="RevokeScope.Platform"/>
+    /// ends every platform user's session, platform administrators included.
+    /// </para>
+    /// <para>
+    /// Works in pages of at most 500 users (the users are read in scope, so a token of another tenant is never named), each page
+    /// committed on its own: revoke, then rotate stamps if asked, then evict the stamp cache. It is resumable and idempotent. When a
+    /// page fails, the earlier pages stay revoked; call it again to finish (an already-ended session is not touched twice, and a
+    /// session opened since is ended too). The failure propagates as it is (cancellation as <see cref="OperationCanceledException"/>),
+    /// after one <see cref="IIdentityEventObserver.OnSessionsRevokedInScopeAsync"/> carrying the partial counts.
+    /// </para>
+    /// <para>
+    /// <b>Must not be called inside an open transaction</b>: a transaction would roll back the earlier pages on a later failure and
+    /// hold row locks on every user and token for the whole run. Commit your own audit row first. If the number of users in scope changes during the run (a user deleted or moved), it throws <see cref="InvalidOperationException"/> after the pages done, because paging may have skipped someone; call it again. The check compares user counts, so one user
+    /// deleted and another created during the run is not detected, and a user created behind the cursor is not covered. Users in
+    /// <see cref="RevokeAllRequest.ExceptUserIds"/> also keep their stamps. The default implementation throws <see cref="NotSupportedException"/>, so a custom implementation written
+    /// before this method existed keeps compiling and fails loudly instead of ending nothing.
+    /// </para>
+    /// </remarks>
+    Task<RevokeAllResult> RevokeAllInScopeAsync(RevokeAllRequest request, CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException($"{GetType().Name} does not implement {nameof(RevokeAllInScopeAsync)}.");
+
     /// <summary>Whether <paramref name="familyId"/> is a live session of <paramref name="userId"/>: a refresh family with a token that
     /// is neither revoked nor expired, for that user, in the caller's tenant scope.</summary>
     /// <param name="userId">The owning user (must resolve in scope).</param>

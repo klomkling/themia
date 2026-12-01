@@ -49,7 +49,25 @@ internal sealed class FakeRepository<T>(List<T> store, Func<T, Guid> idSelector)
     public Task<IReadOnlyList<T>> ListAsync(ISpecification<T> specification, CancellationToken cancellationToken = default)
     {
         if (HonourCancellationForReads?.Invoke(specification) == true) cancellationToken.ThrowIfCancellationRequested();
-        return Task.FromResult<IReadOnlyList<T>>(Query(specification).ToList());
+        return Task.FromResult<IReadOnlyList<T>>(Page(Query(specification), specification).ToList());
+    }
+
+    // Like the real repos: the spec's first ordering, then Skip/Take. Without it a paged read would return every row on each page.
+    private static IEnumerable<T> Page(IEnumerable<T> rows, ISpecification<T> specification)
+    {
+        if (specification.OrderBy.Count > 0)
+        {
+            var order = specification.OrderBy[0];
+            var key = order.KeySelector.Compile();
+            rows = order.Descending ? rows.OrderByDescending(key) : rows.OrderBy(key);
+        }
+
+        if (specification.Skip is { } skip)
+        {
+            rows = rows.Skip(skip);
+        }
+
+        return specification.Take is { } take ? rows.Take(take) : rows;
     }
 
     public Task<long> CountAsync(ISpecification<T> specification, CancellationToken cancellationToken = default) =>

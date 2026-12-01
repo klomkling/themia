@@ -524,6 +524,59 @@ public abstract class IdentityStoreConformanceTests
         Assert.Equal(TokenValidationOutcome.AlreadyConsumed, (await s.TokenValidator.ValidateAsync(TokenPurpose.PasswordReset, raw)).Outcome);
     }
 
+    [Fact] // coord #0254: scope isolation, rotation, and an except list far beyond SQL Server's 2,100-parameter cap
+    public async Task Revoke_all_in_scope_ends_only_the_scope_and_copes_with_a_huge_except_list()
+    {
+        await ResetAsync();
+        var request = (Guid[] except) => new RevokeAllRequest
+        {
+            Reason = "incident", RequestedBy = Guid.NewGuid(), Scope = RevokeScope.CurrentTenant,
+            ExceptUserIds = except, StampRotation = StampRotation.Rotate,
+        };
+        Guid spared, hit;
+        string hitRaw, sparedRaw, otherTenantRaw, platformRaw;
+        await using (var acme = NewScope(new TenantId("acme")))
+        {
+            spared = (await acme.Users.CreateAsync("spared", "pw")).UserId!.Value;
+            hit = (await acme.Users.CreateAsync("hit", "pw")).UserId!.Value;
+            sparedRaw = (await acme.RefreshTokens.IssueAsync(spared)).RawToken;
+            hitRaw = (await acme.RefreshTokens.IssueAsync(hit)).RawToken;
+        }
+
+        await using (var beta = NewScope(new TenantId("beta")))
+        {
+            var u = (await beta.Users.CreateAsync("beta-user", "pw")).UserId!.Value;
+            otherTenantRaw = (await beta.RefreshTokens.IssueAsync(u)).RawToken;
+        }
+
+        await using (var platform = NewScope(tenant: null))
+        {
+            var u = (await platform.Users.CreateAsync("platform-user", "pw")).UserId!.Value;
+            platformRaw = (await platform.RefreshTokens.IssueAsync(u)).RawToken;
+        }
+
+        var except = Enumerable.Range(0, 2_300).Select(_ => Guid.NewGuid()).Append(spared).ToArray();
+        await using (var acme = NewScope(new TenantId("acme")))
+        {
+            var result = await acme.RefreshTokens.RevokeAllInScopeAsync(request(except));
+
+            Assert.Equal(new RevokeAllResult(1, 1), result);
+            Assert.False((await acme.RefreshTokens.ValidateAndRotateAsync(hitRaw)).TryGetSuccess(out _, out _));
+            Assert.True((await acme.RefreshTokens.ValidateAndRotateAsync(sparedRaw)).TryGetSuccess(out _, out _));
+            Assert.Equal(new RevokeAllResult(0, 1), await acme.RefreshTokens.RevokeAllInScopeAsync(request([spared])));
+        }
+
+        await using (var beta = NewScope(new TenantId("beta")))
+        {
+            Assert.True((await beta.RefreshTokens.ValidateAndRotateAsync(otherTenantRaw)).TryGetSuccess(out _, out _));
+        }
+
+        await using (var platform = NewScope(tenant: null))
+        {
+            Assert.True((await platform.RefreshTokens.ValidateAndRotateAsync(platformRaw)).TryGetSuccess(out _, out _));
+        }
+    }
+
     [Fact]
     public async Task Revoking_all_but_one_session_keeps_that_session_signed_in_across_a_rotation()
     {
