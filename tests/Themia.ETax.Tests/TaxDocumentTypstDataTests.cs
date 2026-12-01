@@ -108,6 +108,15 @@ public class TaxDocumentTypstDataTests
         Assert.Contains("cancelled", ex.Message, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Fact]
+    public void ToString_ShouldNotPrintBuyerData_WhenFormatted()
+    {
+        var data = TaxDocumentTypstData.ForTaxV1(Receipt());
+
+        Assert.DoesNotContain(Receipt().Buyer.Name, data.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("DataJson", data.ToString(), StringComparison.Ordinal);
+    }
+
     private static void AssertUnsupported(TaxDocumentSnapshot snapshot, string keyword)
     {
         var ex = Assert.Throws<NotSupportedException>(() => TaxDocumentTypstData.ForTaxV1(snapshot));

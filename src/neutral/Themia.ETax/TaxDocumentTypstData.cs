@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -12,6 +13,9 @@ namespace Themia.ETax;
 /// <param name="CreationTimestampUtc">The instant to pass as the document creation timestamp; the issue date at 00:00 UTC.</param>
 public sealed record TaxDocumentTypstData(string DataJson, DateTimeOffset CreationTimestampUtc)
 {
+    // DataJson carries buyer name, address and tax id: keep it out of ToString() so it never reaches a log line.
+    private bool PrintMembers(StringBuilder builder) => false;
+
     /// <summary>
     /// Builds the data for <c>tax/v1</c>: the A4 portrait full receipt / tax invoice, Thai and English, paged by
     /// <see cref="TaxDocumentPageLayout"/>. The output is frozen for <c>tax/v1</c>; a change needs a <c>tax/v2</c> builder.
@@ -50,6 +54,12 @@ public sealed record TaxDocumentTypstData(string DataJson, DateTimeOffset Creati
             throw Unsupported("a replacement reference");
         if (marker == TaxDocumentMarker.CancelledCopy)
             throw Unsupported("the cancelled mark");
+
+        // Fail closed: a kind, form or marker added later is refused until a module version prints it.
+        if (snapshot.Kind != TaxDocumentKind.TaxInvoiceReceipt
+            || snapshot.Form != TaxDocumentForm.Full
+            || marker is not (TaxDocumentMarker.Original or TaxDocumentMarker.Copy))
+            throw Unsupported("this kind, form or marker");
     }
 
     private static NotSupportedException Unsupported(string what) =>
