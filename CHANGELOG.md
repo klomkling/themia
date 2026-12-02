@@ -29,6 +29,12 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ### Added
 
+- `Themia.ETax.Typst` (new package): `TypstTaxDocumentTemplateCatalog` (family id `tax/v2`; a receipt is stored as `tax/v2`, a credit or
+  debit note as `taxnote/v2`, which is exactly 10 characters, the stored column width, so a longer id such as `taxnote/v10` needs a
+  column change; versions "1" to "7" answer through `LegacyTaxDocumentTemplateCatalog`), `CompositeTaxDocumentRenderer` (routes by the
+  stored version: Typst ids to an `ITypstTaxDocumentRenderer`, the rest to the Chromium `TaxDocumentRenderer`) and
+  `AddThemiaETaxTypst()`, which works in either order with `AddThemiaETaxDocuments` and does not call it. The Typst renderer itself follows
+  once the Typst data builder is released; until then an app registers its own `ITypstTaxDocumentRenderer`.
 - `Themia.ETax`: `ITaxDocumentTemplateCatalog` says what each stored template version prints, at issue time: `IsSupported`,
   `StoredVersionFor(configured, kind)`, `PrintsForm`, `PrintsPaymentMethod`, `PrintsDiscount`, `HasLogoSlot`. The default,
   `LegacyTaxDocumentTemplateCatalog`, answers for versions "1" to "7" exactly as before, so nothing changes until an app registers
