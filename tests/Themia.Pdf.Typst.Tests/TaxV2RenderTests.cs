@@ -29,6 +29,7 @@ public sealed partial class TaxV2RenderTests
         "forty-lines" => (TaxDocumentTypstDataRenderTests.Invoice(40), TaxDocumentMarker.Original),
         "replacement" => (TaxDocumentTypstDataRenderTests.Invoice(1) with { Replacement = Replaces() }, TaxDocumentMarker.Original),
         "cancelled" => (TaxDocumentTypstDataRenderTests.Invoice(1), TaxDocumentMarker.CancelledCopy),
+        "replacement-cancelled" => (TaxDocumentTypstDataRenderTests.Invoice(1) with { Replacement = Replaces() }, TaxDocumentMarker.CancelledCopy),
         "copy" => (TaxDocumentTypstDataRenderTests.Invoice(1), TaxDocumentMarker.Copy),
         _ => throw new ArgumentOutOfRangeException(nameof(name)),
     };
@@ -50,6 +51,7 @@ public sealed partial class TaxV2RenderTests
     [InlineData("forty-lines", 3, "28641cfa5876b87143cad7ca11023d5f8aa1c63a0feace09165c16a81335f7fb")]
     [InlineData("replacement", 1, "296de816c1f346f81786e66354f9b82e06f7214452c2c65204af032d0296a197")]
     [InlineData("cancelled", 1, "733b5737d459ae51cd7792cd9cf67681c2215c7d850d7a78e0fbb5c1421f5c95")]
+    [InlineData("replacement-cancelled", 1, "26bdc201055e948be97dfa1ed9d766b1fc224f3434d770eb65b09c12fff5bb55")]
     [InlineData("copy", 1, "e555b559d6f3f15238409eff8060daae9463982558a7d10096e9b2ae97c3c7a4")]
     public async Task ForTaxV2_ShouldRenderThePinnedPdf_WhenRenderedTwice(string name, int pages, string expectedSha256)
     {
@@ -203,7 +205,7 @@ public sealed partial class TaxV2RenderTests
 
     private static TypstDocument ToDocument(TaxDocumentTypstData data) => new(Main, data.DataJson, data.CreationTimestampUtc, data.Files);
 
-    private static int PageCount(byte[] pdf) => int.Parse(PagesCountRegex().Match(System.Text.Encoding.Latin1.GetString(pdf)).Groups[1].Value);
+    private static int PageCount(byte[] pdf) => PagesCountRegex().Matches(System.Text.Encoding.Latin1.GetString(pdf)).Max(m => int.Parse(m.Groups[1].Value));
 
     [GeneratedRegex(@"/Count (\d+)")]
     private static partial Regex PagesCountRegex();

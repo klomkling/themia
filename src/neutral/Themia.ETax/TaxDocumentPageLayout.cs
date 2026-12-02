@@ -46,7 +46,11 @@ internal static class TaxDocumentPageLayout
     private const int SpacedMiddleRows = 20;
     private const int SpacedLastRows = 11;
 
-    private static int SpacedNoteRows() => throw new NotSupportedException("The spaced credit/debit note page budget is measured with its Typst module (taxnote/v2).");
+    // A credit or debit note page (taxnote/v2), measured on the same worst case plus the original-invoice reference, a long reason and the
+    // reason checkboxes: 9 rows alone (8 here), 12 as the last page (10) and 24 in the middle (20), each with room to spare.
+    private const int SpacedNoteSingleRows = 8;
+    private const int SpacedNoteMiddleRows = 20;
+    private const int SpacedNoteLastRows = 10;
 
     // A receipt page with the full header, the buyer box, and the totals, payment and signature blocks. A credit note spends the room of the reason block.
     // A5 is the designer's page budget (six rows; a credit note four). The A5 receipt's last page is nine rows, but seven when a discount is printed: a discount and withholding together spill the signature block onto an extra page at nine (measured on Chromium: eight fit, nine spill). Receipts without a discount keep nine, so a document issued before discounts paginates and renders byte-identically. A4 was measured on Chromium (a receipt with withholding rows fits 35 lines, a credit
@@ -56,7 +60,7 @@ internal static class TaxDocumentPageLayout
         (TaxDocumentPageSize.A4Portrait, true) => 32,
         (TaxDocumentPageSize.A4Portrait, false) => 30,
         (TaxDocumentPageSize.A4PortraitSpaced, true) => SpacedSingleRows,
-        (TaxDocumentPageSize.A4PortraitSpaced, false) => SpacedNoteRows(),
+        (TaxDocumentPageSize.A4PortraitSpaced, false) => SpacedNoteSingleRows,
         (_, true) => 6,
         _ => 4,
     };
@@ -65,7 +69,7 @@ internal static class TaxDocumentPageLayout
     public static int MiddlePageRows(TaxDocumentPageSize size, TaxDocumentKind kind) => size switch
     {
         TaxDocumentPageSize.A4Portrait => 38,
-        TaxDocumentPageSize.A4PortraitSpaced => SpacedMiddleRows,
+        TaxDocumentPageSize.A4PortraitSpaced => kind == TaxDocumentKind.TaxInvoiceReceipt ? SpacedMiddleRows : SpacedNoteMiddleRows,
         _ => 12,
     };
 
@@ -75,7 +79,7 @@ internal static class TaxDocumentPageLayout
         (TaxDocumentPageSize.A4Portrait, true) => 34,
         (TaxDocumentPageSize.A4Portrait, false) => 32,
         (TaxDocumentPageSize.A4PortraitSpaced, true) => SpacedLastRows,
-        (TaxDocumentPageSize.A4PortraitSpaced, false) => SpacedNoteRows(),
+        (TaxDocumentPageSize.A4PortraitSpaced, false) => SpacedNoteLastRows,
         (_, true) => discounted ? 7 : 9,
         _ => 5,
     };
