@@ -26,7 +26,7 @@ internal sealed class AttachmentSupportCheck(IServiceProvider services, ILogger<
         if (storage is LocalStorageProvider)
         {
             logger.LogWarning(
-                "Conversation attachments use the local storage provider, which cannot force a download: a stored PDF is served inline from the app origin. Use S3 or another backend that signs Content-Disposition outside development.");
+                "Conversation attachments use the local storage provider, which cannot force a download: a stored PDF, text or CSV file is served inline from the app origin. Use S3 or another backend that signs Content-Disposition outside development.");
         }
 
         return Task.CompletedTask;
