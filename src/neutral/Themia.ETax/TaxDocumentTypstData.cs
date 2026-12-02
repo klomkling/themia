@@ -17,6 +17,12 @@ public sealed record TaxDocumentTypstData(string DataJson, DateTimeOffset Creati
     private bool PrintMembers(StringBuilder builder) => false;
 
     /// <summary>
+    /// Files the module reads next to <c>main.typ</c> (name to bytes): the seller's logo for <c>tax/v2</c> when the document carries one,
+    /// otherwise null. Pass it as <c>TypstDocument.Files</c>.
+    /// </summary>
+    public IReadOnlyDictionary<string, byte[]>? Files { get; init; }
+
+    /// <summary>
     /// Builds the data for <c>tax/v1</c>: the A4 portrait full receipt / tax invoice, Thai and English, paged by
     /// <see cref="TaxDocumentPageLayout"/>. The output is frozen for <c>tax/v1</c>; a change needs a <c>tax/v2</c> builder.
     /// </summary>
@@ -38,7 +44,7 @@ public sealed record TaxDocumentTypstData(string DataJson, DateTimeOffset Creati
     /// <summary>
     /// Builds the data for <c>tax/v2</c>: the same A4 portrait full receipt / tax invoice and the same JSON as
     /// <see cref="ForTaxV1"/>, in the card-and-chip layout. Unlike <c>tax/v1</c> it prints a replacement reference
-    /// (the correction flow) and the cancelled mark (a watermark). The output is frozen for <c>tax/v2</c>.
+    /// (the correction flow), the cancelled mark (a watermark) and the seller's logo. The output is frozen for <c>tax/v2</c>.
     /// </summary>
     /// <param name="snapshot">The issued snapshot. Never read live master data on a resend.</param>
     /// <param name="marker">Original, Copy or <see cref="TaxDocumentMarker.CancelledCopy"/>.</param>
@@ -46,27 +52,50 @@ public sealed record TaxDocumentTypstData(string DataJson, DateTimeOffset Creati
     /// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is null.</exception>
     /// <exception cref="NotSupportedException">
     /// <c>tax/v2</c> cannot print this input and would change the issued document: a credit note, a debit note, an
-    /// abbreviated form or a logo (the module has no logo slot; a logo needs a later module version).
+    /// abbreviated form.
     /// </exception>
-    public static TaxDocumentTypstData ForTaxV2(TaxDocumentSnapshot snapshot, TaxDocumentMarker marker = TaxDocumentMarker.Original)
+    /// <exception cref="TaxDocumentLogoException">The snapshot records a logo and <paramref name="logo"/> is missing or is a different image.</exception>
+    /// <exception cref="ArgumentException"><paramref name="logo"/> is given but the snapshot records none: an image the document was not issued with is never printed.</exception>
+    /// <param name="logo">The image whose SHA-256 the snapshot records (<see cref="TaxDocumentSnapshot.LogoSha256"/>), or null when it records none.</param>
+    public static TaxDocumentTypstData ForTaxV2(TaxDocumentSnapshot snapshot, TaxDocumentMarker marker = TaxDocumentMarker.Original, TaxDocumentLogo? logo = null)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
         EnsureSupportedV2(snapshot, marker);
-        return Build(snapshot, marker);
+        return Build(snapshot, marker, ResolveLogo(snapshot, logo));
     }
 
-    private static TaxDocumentTypstData Build(TaxDocumentSnapshot snapshot, TaxDocumentMarker marker)
+    private static TaxDocumentLogo? ResolveLogo(TaxDocumentSnapshot snapshot, TaxDocumentLogo? logo)
+    {
+        if (snapshot.LogoSha256 is null)
+            return logo is null ? null : throw new ArgumentException("The snapshot records no logo; the document was not issued with one.", nameof(logo));
+        if (logo is null || !string.Equals(logo.Sha256, snapshot.LogoSha256, StringComparison.Ordinal))
+            throw new TaxDocumentLogoException(snapshot.LogoSha256);
+        return logo;
+    }
+
+    // The paged model is built without a logo (it would emit a data URI); a logo adds the file name to the JSON and the bytes to Files.
+    private static TaxDocumentTypstData Build(TaxDocumentSnapshot snapshot, TaxDocumentMarker marker, TaxDocumentLogo? logo = null)
     {
         var model = TaxDocumentPagedModel.Build(
             snapshot, marker, fontCss: string.Empty, ThaiBahtTextEtMode.TensOnly, logo: null, TaxDocumentPageSize.A4Portrait);
         var json = snapshot.Payment is null ? WithEmptyPayment(model) : JsonSerializer.Serialize(model);
         var issued = new DateTimeOffset(snapshot.IssueDate.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
-        return new TaxDocumentTypstData(json, issued);
+        if (logo is null)
+            return new TaxDocumentTypstData(json, issued);
+
+        var node = JsonNode.Parse(json)!.AsObject();
+        node["logo"] = logo.TypstFileName;
+        return new TaxDocumentTypstData(node.ToJsonString(), issued)
+        {
+            Files = new Dictionary<string, byte[]> { [logo.TypstFileName] = logo.CopyBytes() },
+        };
     }
 
     private static void EnsureSupportedV1(TaxDocumentSnapshot snapshot, TaxDocumentMarker marker)
     {
         EnsureShared(snapshot, "tax/v1");
+        if (snapshot.LogoSha256 is not null)
+            throw Unsupported("tax/v1", "a logo");
         if (snapshot.Replacement is not null)
             throw Unsupported("tax/v1", "a replacement reference");
         if (marker == TaxDocumentMarker.CancelledCopy)
@@ -97,8 +126,6 @@ public sealed record TaxDocumentTypstData(string DataJson, DateTimeOffset Creati
             throw Unsupported(module, "a debit note");
         if (snapshot.Form == TaxDocumentForm.Abbreviated)
             throw Unsupported(module, "an abbreviated form");
-        if (snapshot.LogoSha256 is not null)
-            throw Unsupported(module, "a logo");
     }
 
     private static NotSupportedException Unsupported(string module, string what) =>

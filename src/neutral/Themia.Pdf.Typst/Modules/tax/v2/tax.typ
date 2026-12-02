@@ -19,8 +19,12 @@
 //  * pages[]: number, count, full, closing, multi, broughtForward{amount}, carriedForward{amount},
 //             rows[]: number, description, quantity, unitPrice, amount
 // Absent optional data (address, tax id, branch, replacement, discount, withholding) is omitted, never printed empty.
-// There is no logo, remarks, PO number or due date: the contract does not carry them. Sarabun digits have a fixed
+//  * logo: null, or the file name of the seller's PNG/JPEG next to main.typ (e.g. "logo.png"); printed in the page head
+//    at most 16 mm high (13 mm in the compact head) and 40 mm wide, aspect kept. Absent = no logo, layout unchanged.
+// There is no remarks, PO number or due date: the contract does not carry them. Sarabun digits have a fixed
 // advance width, so right-aligned figure columns line up without OpenType tnum.
+// Line spacing: `tax-document` sets paragraph leading to 0.93em (1.5x th/v1's 0.62em). A template that imports `head` or
+// `items-table` and lays out its own page gets th/v1's leading unless it sets one itself.
 
 #import "/themia/th/v1/th.typ": th-setup, en, bold, some, tick
 
@@ -54,12 +58,28 @@
   }
 }
 
+#let int-logo-max-w = 40mm
+
+/// The logo scaled to fit a max-w x height box, aspect kept: wide images are limited by width, others by height.
+#let int-logo(file, height) = context {
+  let path = "/" + file
+  let size = measure(image(path))
+  if size.width / size.height > int-logo-max-w / height { image(path, width: int-logo-max-w) } else { image(path, height: height) }
+}
+
 #let int-seller(data, full) = {
   let s = data.seller
-  bold(text(size: if full { 12pt } else { 10pt }, fill: int-navy, s.name))
-  if full and some(s.address) { linebreak(); text(size: 8pt, s.address) }
-  v(1mm)
-  int-party-ids(s)
+  let text-block = {
+    bold(text(size: if full { 12pt } else { 10pt }, fill: int-navy, s.name))
+    if full and some(s.address) { linebreak(); text(size: 8pt, s.address) }
+    v(1mm)
+    int-party-ids(s)
+  }
+  if some(data.logo) {
+    grid(columns: (auto, 1fr), column-gutter: 3mm, align: top, int-logo(data.logo, if full { 16mm } else { 13mm }), text-block)
+  } else {
+    text-block
+  }
 }
 
 #let int-title(data, continued) = align(right)[
@@ -141,7 +161,7 @@
 }
 
 #let int-total-line(label-th, label-en, value, strong: false) = grid(
-  columns: (1fr, auto), inset: (x: 2.4mm, y: 1mm),
+  columns: (1fr, auto), inset: (x: 2.4mm, y: 0.4mm),
   text(size: 8pt, weight: if strong { 700 } else { 400 })[#label-th #en[#label-en]],
   align(right, text(size: 8pt, weight: if strong { 700 } else { 400 }, value)),
 )
@@ -236,6 +256,7 @@
 #let tax-document(data) = {
   set page(paper: "a4", margin: (x: 10mm, y: 6mm), background: if data.cancelled { int-watermark } else { none })
   show: th-setup
+  set par(leading: 0.93em)
   for pg in data.pages {
     head(data, pg.full)
     items-table(pg)

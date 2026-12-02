@@ -74,10 +74,6 @@ public class TaxDocumentTypstDataV2Tests
         AssertUnsupported(Receipt() with { Form = TaxDocumentForm.Abbreviated }, "abbreviated");
 
     [Fact]
-    public void ForTaxV2_ShouldThrow_WhenSnapshotHasLogo() =>
-        AssertUnsupported(Receipt() with { LogoSha256 = new string('a', 64) }, "logo");
-
-    [Fact]
     public void ForTaxV2_ShouldThrow_WhenKindIsNotDefined() =>
         AssertUnsupported(Receipt() with { Kind = (TaxDocumentKind)99 }, "kind, form or marker");
 
@@ -96,6 +92,67 @@ public class TaxDocumentTypstDataV2Tests
     [Fact]
     public void ForTaxV1_ShouldStillThrow_WhenSnapshotIsReplacement() =>
         Assert.Throws<NotSupportedException>(() => TaxDocumentTypstData.ForTaxV1(Receipt() with { Replacement = Replacement() }));
+
+    private static readonly byte[] PngBytes = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3];
+    private static readonly byte[] JpegBytes = [0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3];
+
+    private static TaxDocumentSnapshot WithLogo(TaxDocumentLogo logo) => Receipt() with { LogoSha256 = logo.Sha256 };
+
+    [Theory]
+    [InlineData(true, "logo.png")]
+    [InlineData(false, "logo.jpg")]
+    public void ForTaxV2_ShouldReferenceTheLogoFile_WhenSnapshotRecordsALogo(bool png, string fileName)
+    {
+        var logo = new TaxDocumentLogo(png ? PngBytes : JpegBytes);
+
+        var data = TaxDocumentTypstData.ForTaxV2(WithLogo(logo), logo: logo);
+
+        Assert.Equal(fileName, Parse(data).GetProperty("logo").GetString());
+        var file = Assert.Single(data.Files!);
+        Assert.Equal(fileName, file.Key);
+        Assert.Equal(png ? PngBytes : JpegBytes, file.Value);
+        Assert.DoesNotContain("Files", data.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ForTaxV2_ShouldCarryNoLogoAndNoFiles_WhenSnapshotHasNoLogo()
+    {
+        var data = TaxDocumentTypstData.ForTaxV2(Receipt());
+
+        Assert.Equal(JsonValueKind.Null, Parse(data).GetProperty("logo").ValueKind);
+        Assert.Null(data.Files);
+    }
+
+    [Fact]
+    public void ForTaxV2_ShouldThrowLogoException_WhenLogoHashDiffersFromTheSnapshot()
+    {
+        var recorded = new TaxDocumentLogo(PngBytes);
+        var other = new TaxDocumentLogo(JpegBytes);
+
+        var ex = Assert.Throws<TaxDocumentLogoException>(() => TaxDocumentTypstData.ForTaxV2(WithLogo(recorded), logo: other));
+
+        Assert.Equal(recorded.Sha256, ex.LogoSha256);
+    }
+
+    [Fact]
+    public void ForTaxV2_ShouldThrowLogoException_WhenSnapshotRecordsALogoButNoneIsSupplied()
+    {
+        var recorded = new TaxDocumentLogo(PngBytes);
+
+        Assert.Throws<TaxDocumentLogoException>(() => TaxDocumentTypstData.ForTaxV2(WithLogo(recorded)));
+    }
+
+    [Fact]
+    public void ForTaxV2_ShouldThrowArgumentException_WhenALogoIsSuppliedForASnapshotWithoutOne() =>
+        Assert.Throws<ArgumentException>(() => TaxDocumentTypstData.ForTaxV2(Receipt(), logo: new TaxDocumentLogo(PngBytes)));
+
+    [Fact]
+    public void ForTaxV1_ShouldStillThrow_WhenSnapshotHasLogoAndOneIsSupplied()
+    {
+        var logo = new TaxDocumentLogo(PngBytes);
+
+        Assert.Throws<NotSupportedException>(() => TaxDocumentTypstData.ForTaxV1(WithLogo(logo)));
+    }
 
     private static void AssertUnsupported(TaxDocumentSnapshot snapshot, string keyword)
     {

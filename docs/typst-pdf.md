@@ -63,13 +63,21 @@ Those need a later module version.
 
 `tax/v2` is the owner's Stitch layout (Sarabun only, navy/tint palette, marker pill, buyer and number cards, tinted
 table head, amount-in-words card, totals stack with a filled grand-total or net-received bar, receiver and authorised
-signature boxes). It reads the **same data JSON as `tax/v1`**; nothing new is added, so it prints no logo, remarks,
+signature boxes). It reads the **same data JSON as `tax/v1`** plus an optional `logo`; it prints no remarks,
 PO number, sales rep or due date. Every optional block is guarded, so absent data leaves no empty box.
 
 - Feed it with `TaxDocumentTypstData.ForTaxV2(snapshot, marker)`. Unlike `ForTaxV1` it accepts a **replacement
   reference** (printed in the number card as "ใบแทนของเลขที่ (Replaces) ...") and `TaxDocumentMarker.CancelledCopy`
   (a diagonal "ยกเลิก CANCELLED" watermark, text not colour). It still throws `NotSupportedException` for credit and
-  debit notes, the abbreviated form, a logo, and any undefined kind, form or marker.
+  debit notes, the abbreviated form, and any undefined kind, form or marker.
+- **Logo (optional).** `ForTaxV2(snapshot, marker, logo)` sets `logo` to `logo.png` or `logo.jpg` and returns the bytes
+  in `TaxDocumentTypstData.Files`; pass `Files` to `TypstDocument` so typst finds the file next to `main.typ`. The snapshot
+  must record `LogoSha256` and the supplied `TaxDocumentLogo` must match it (`TaxDocumentLogoException` otherwise; a logo
+  for a snapshot without a hash is an `ArgumentException`). The image sits left of the seller block on every page, at most
+  16 mm high (13 mm on the compact head of later pages) and 40 mm wide, aspect ratio kept. Without a logo the layout is
+  unchanged. PNG and JPEG only (<= 256 KB); typst also decodes CMYK, 16-bit and progressive files (covered by tests).
+- Text leading is 1.5x `th/v1`'s (0.93em, set inside `tax-document`); table row heights are unchanged. A template that
+  imports only `head` / `items-table` keeps the `th/v1` leading.
 - Paging is the caller's, as in `v1`: the 40-line sample renders as 2 pages with the table head repeated and carried
   sums. The page budget (32 rows alone; 32 then 34 with the closing blocks) is shared with the Handlebars templates.
 - Figures: Sarabun has a fixed digit advance, so right-aligned columns line up without `number-width: "tabular"`.
