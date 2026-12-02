@@ -8,7 +8,11 @@
     <!-- Version is inherited from Directory.Build.props (shared). Do not set it here. -->
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Themia.ETax.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../Themia.ETax/Themia.ETax.csproj" />
+    <ProjectReference Include="../Themia.Pdf.Typst/Themia.Pdf.Typst.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />

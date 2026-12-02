@@ -27,6 +27,17 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+### Added
+
+- `TypstTaxDocumentRenderer` (`Themia.ETax.Typst`): the concrete `ITypstTaxDocumentRenderer` that prints stored `tax/v2` (receipt) and
+  `taxnote/v2` (credit/debit note) documents through `ITypstPdfRenderer`, reusing `TaxDocumentTypstData.ForTaxV2` / `ForTaxNoteV2`.
+  `AddThemiaETaxTypst` registers it (TryAdd, so an app's own renderer wins); it needs `AddThemiaTypst` and an `ITaxDocumentLogoSource`
+  (`AddThemiaETaxDocuments`), and a missing one fails at first resolution of `TaxDocumentService` with a message naming the call. A logo
+  the snapshot records but the source no longer holds is a `TaxDocumentLogoException` (permanent failure). Golden tests pin the whole
+  `TypstDocument` (main source, data JSON, creation timestamp, file names and byte hashes) for 16 fixtures on net8.0 and net10.0, a
+  matrix test proves every combination the catalog accepts at issue time can be printed, and real-Typst tests (`TYPST_PATH`) cover
+  every payment method, the discount, a logo and a retried send with identical bytes.
+
 ## [0.73.0] - 2026-12-02
 
 ### Added

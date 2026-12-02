@@ -119,6 +119,28 @@ PO number, sales rep or due date. Every optional block is guarded, so absent dat
 
 `TaxDocumentTypstData.BuyerLines(snapshot)` gives the lines the buyer card prints, for previews. Glyph coverage: `TaxDocumentFontCoverage` derives from the embedded Sarabun cmap and Issue validation runs before any template version is chosen, so a buyer name that issues also prints under the Typst modules.
 
+### Printing stored documents (`Themia.ETax.Typst`)
+
+```csharp
+services.AddThemiaTypst(o => o.ExecutablePath = "/usr/local/bin/typst");
+services.AddThemiaETaxDocuments(/* store, numbers, mailer ... */);
+services.AddThemiaETaxTypst();
+services.ConfigureThemiaETaxTemplates(o => o.TemplateVersion = "tax/v2");
+```
+
+`TypstTaxDocumentRenderer` prints a stored `tax/v2` receipt or `taxnote/v2` note. `AddThemiaETaxTypst` does not call `AddThemiaTypst`
+or `AddThemiaETaxRendering` (their options are TryAdd, so a later configure would be dropped silently), so all three calls are needed.
+A missing registration surfaces at the first resolution of `TaxDocumentService`, not at host start.
+
+- `taxnote/v2` is exactly 10 characters, the stored column width: there is no room for `taxnote/v10`.
+- The abbreviated form is refused at issue time under `tax/v2`; an app must not issue it under this configuration.
+- `RendererVersion` (`typst <ver>|fonts <12 hex>|contract 1`) fits a `varchar(200)` column.
+- Module bytes and the renderer's main source are **not** in `RendererVersion`. The golden tests in `TypstTaxDocumentRendererTests`
+  pin the whole `TypstDocument` per fixture and are the drift guard: a change that moves a pin changes the bytes of a re-rendered
+  issued document, so it needs a new module version, not a pin edit.
+- A `NotSupportedException` from the builder reaches the sender as a retried `render_error` (up to `MaxAttempts`), as it does for
+  Chromium. `TypstCatalogBuilderMatrixTests` is what keeps the catalog from accepting a document the builder cannot print.
+
 ### Versioning rule
 
 A released `vN` is **immutable**. A change, however small, is a new `vN+1`; the app moves its template to it by

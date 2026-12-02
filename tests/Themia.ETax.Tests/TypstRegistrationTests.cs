@@ -83,19 +83,61 @@ public sealed class TypstRegistrationTests
         Assert.Contains("AddThemiaETaxDocuments", ex.Message);
     }
 
-    [Fact]
-    public void ITaxDocumentPdfRenderer_ShouldFailNamingTheMissingTypstRenderer_WhenNoneIsRegistered()
+    private sealed class NoopTypst : Themia.Pdf.Typst.ITypstPdfRenderer
+    {
+        public Task<Themia.Pdf.Typst.TypstRenderResult> RenderAsync(Themia.Pdf.Typst.TypstDocument document, CancellationToken ct = default) =>
+            Task.FromResult(new Themia.Pdf.Typst.TypstRenderResult([1], "noop"));
+    }
+
+    private static ServiceCollection BaseWithoutTypstRenderer()
     {
         var services = Base();
+        services.RemoveAll<ITypstTaxDocumentRenderer>();
+        return services;
+    }
+
+    [Fact]
+    public void ITaxDocumentPdfRenderer_ShouldFailNamingAddThemiaTypst_WhenNoTypstRendererIsAvailable()
+    {
+        var services = BaseWithoutTypstRenderer();
         services.AddThemiaETaxDocuments(o => o.RevenueDepartmentAddress = "rd@example.test");
         services.AddThemiaETaxTypst();
-        services.RemoveAll<ITypstTaxDocumentRenderer>();
         using var sp = services.BuildServiceProvider();
 
         var ex = Assert.Throws<InvalidOperationException>(() => sp.GetRequiredService<ITaxDocumentPdfRenderer>());
 
-        Assert.Contains("ITypstTaxDocumentRenderer", ex.Message);
-        Assert.Contains("register", ex.Message);
+        Assert.Contains("AddThemiaTypst", ex.Message);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AddThemiaETaxTypst_ShouldRegisterTheTypstRenderer_WhenTheAppRegisteredNone(bool typstFirst)
+    {
+        var services = BaseWithoutTypstRenderer();
+        services.AddSingleton<Themia.Pdf.Typst.ITypstPdfRenderer, NoopTypst>();
+        if (typstFirst)
+            services.AddThemiaETaxTypst();
+        services.AddThemiaETaxDocuments(o => o.RevenueDepartmentAddress = "rd@example.test");
+        if (!typstFirst)
+            services.AddThemiaETaxTypst();
+        services.ConfigureThemiaETaxTemplates(o => o.TemplateVersion = "tax/v2");
+        using var sp = services.BuildServiceProvider();
+        using var scope = sp.CreateScope();
+
+        Assert.IsType<TypstTaxDocumentRenderer>(sp.GetRequiredService<ITypstTaxDocumentRenderer>());
+        Assert.NotNull(scope.ServiceProvider.GetRequiredService<TaxDocumentService>());
+    }
+
+    [Fact]
+    public void AddThemiaETaxTypst_ShouldKeepAnAppRegisteredTypstRenderer()
+    {
+        var services = Base();
+        services.AddThemiaETaxDocuments(o => o.RevenueDepartmentAddress = "rd@example.test");
+        services.AddThemiaETaxTypst();
+        using var sp = services.BuildServiceProvider();
+
+        Assert.IsType<FakeTypstRenderer>(sp.GetRequiredService<ITypstTaxDocumentRenderer>());
     }
 
     [Fact]
