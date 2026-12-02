@@ -21,6 +21,8 @@ public sealed class TaxDocumentService
     private readonly TimeProvider _clock;
     private readonly ILogger<TaxDocumentService> _logger;
 
+    private const int MaxStoredTemplateVersionLength = 10;
+
     /// <summary>Creates the service.</summary>
     /// <param name="store">The app's store.</param>
     /// <param name="numbers">The gapless number source.</param>
@@ -114,6 +116,8 @@ public sealed class TaxDocumentService
         foreach (var kind in Enum.GetValues<TaxDocumentKind>())
         {
             var stored = _templates.StoredVersionOf(_catalog, kind);
+            if (stored.Length > MaxStoredTemplateVersionLength)
+                throw new InvalidOperationException($"Template version '{stored}' ({kind}) is {stored.Length} characters; the stored column holds at most {MaxStoredTemplateVersionLength}.");
             if (!_catalog.IsSupported(stored) || !_renderer.Supports(stored))
                 throw new InvalidOperationException($"The registered {nameof(ITaxDocumentPdfRenderer)} cannot print template version '{stored}' ({kind}); register the renderer for it.");
         }

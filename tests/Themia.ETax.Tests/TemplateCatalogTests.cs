@@ -101,6 +101,24 @@ public sealed class TemplateCatalogTests
     public void Constructor_ShouldAcceptAFamilyId_WhenCatalogAndRendererSupportEveryStoredVersion() =>
         ServiceFor(new Flow(), Receipt);
 
+    private sealed class LongIdCatalog : ITaxDocumentTemplateCatalog
+    {
+        public bool IsSupported(string? templateVersion) => true;
+        public string StoredVersionFor(string configuredVersion, TaxDocumentKind kind) => kind == TaxDocumentKind.CreditNote ? "taxnote/v10" : "tax/v2";
+        public bool PrintsForm(string storedVersion, TaxDocumentForm form) => true;
+        public bool PrintsPaymentMethod(string storedVersion, TaxPaymentMethod method) => true;
+        public bool PrintsDiscount(string storedVersion) => true;
+        public bool HasLogoSlot(string storedVersion) => true;
+    }
+
+    [Fact]
+    public void Constructor_ShouldThrow_WhenAStoredIdExceedsTheColumn()
+    {
+        var ex = Assert.Throws<InvalidOperationException>(() => ServiceFor(new Flow(), Receipt, new SpyRenderer(_ => true), new LongIdCatalog()));
+
+        Assert.Contains("taxnote/v10", ex.Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Constructor_ShouldThrow_WhenTheConfiguredIdIsNotAFamily()
     {
