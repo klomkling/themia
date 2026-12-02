@@ -27,8 +27,6 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
-## [0.73.0] - 2026-12-02
-
 ### Added
 
 - `TypstTaxDocumentRenderer` (`Themia.ETax.Typst`): the concrete `ITypstTaxDocumentRenderer` that prints stored `tax/v2` (receipt) and
@@ -39,6 +37,11 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
   `TypstDocument` (main source, data JSON, creation timestamp, file names and byte hashes) for 16 fixtures on net8.0 and net10.0, a
   matrix test proves every combination the catalog accepts at issue time can be printed, and real-Typst tests (`TYPST_PATH`) cover
   every payment method, the discount, a logo and a retried send with identical bytes.
+
+## [0.73.0] - 2026-12-02
+
+### Added
+
 - `Themia.ETax.Typst` (new package): `TypstTaxDocumentTemplateCatalog` (family id `tax/v2`; a receipt is stored as `tax/v2`, a credit or
   debit note as `taxnote/v2`, which is exactly 10 characters, the stored column width, so a longer id such as `taxnote/v10` needs a
   column change; versions "1" to "7" answer through `LegacyTaxDocumentTemplateCatalog`), `CompositeTaxDocumentRenderer` (routes by the
