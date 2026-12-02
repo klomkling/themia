@@ -208,4 +208,30 @@ public class TaxDocumentTypstDataNoteV2Tests
     [Fact]
     public void ForTaxNoteV2_ShouldThrow_WhenMarkerIsNotDefined() =>
         Assert.Throws<NotSupportedException>(() => TaxDocumentTypstData.ForTaxNoteV2(Credit(), (TaxDocumentMarker)99));
+
+    [Fact]
+    public void BuyerLines_ShouldMatchTheBuyerCardInTheData_ForReceiptAndNote()
+    {
+        foreach (var (snapshot, data) in new[]
+        {
+            (Samples.Receipt(), TaxDocumentTypstData.ForTaxV2(Samples.Receipt())),
+            (Credit(), TaxDocumentTypstData.ForTaxNoteV2(Credit())),
+        })
+        {
+            var buyer = Parse(data).GetProperty("buyer");
+            var lines = TaxDocumentTypstData.BuyerLines(snapshot);
+
+            Assert.Equal(buyer.GetProperty("name").GetString(), lines[0]);
+            if (buyer.GetProperty("address").GetString() is { } address)
+                Assert.Equal(System.Text.RegularExpressions.Regex.Replace(address, @"\s+", " ").Trim(), lines[1]);
+            if (buyer.GetProperty("taxId").GetString() is { } taxId)
+                Assert.Contains(taxId, lines[^1], StringComparison.Ordinal);
+            if (buyer.GetProperty("branchTh").GetString() is { } branch)
+                Assert.Contains(branch, lines[^1], StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void BuyerLines_ShouldThrow_WhenSnapshotIsNull() =>
+        Assert.Throws<ArgumentNullException>(() => TaxDocumentTypstData.BuyerLines(null!));
 }

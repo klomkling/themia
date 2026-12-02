@@ -36,6 +36,7 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
   `template_unsupported`, and `TaxDocumentService` throws at construction when the renderer cannot print the configured
   `TemplateVersion`. **(breaking)** `TaxDocumentSender` and `TaxDocumentService` constructors now take
   `ITaxDocumentPdfRenderer` instead of `TaxDocumentRenderer`; callers passing a `TaxDocumentRenderer` only recompile.
+- `Themia.ETax`: `TaxDocumentTypstData.BuyerLines(snapshot)` returns the lines the Typst buyer card prints (name, address, grouped tax id with branch), so a preview shows the buyer as the PDF will.
 - `Themia.ETax` / `Themia.Pdf.Typst`: `TaxDocumentTypstData.ForTaxNoteV2(snapshot, marker)` and the new immutable module
   `/themia/taxnote/v2/taxnote.typ` print credit and debit notes in the `tax/v2` look. A full cancellation prints derived
   values (original = the credit total, correct = 0) and the cash refunded. It takes an optional seller `logo` (same rules as

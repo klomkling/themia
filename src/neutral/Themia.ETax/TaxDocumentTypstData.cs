@@ -23,6 +23,21 @@ public sealed record TaxDocumentTypstData(string DataJson, DateTimeOffset Creati
     public IReadOnlyDictionary<string, byte[]>? Files { get; init; }
 
     /// <summary>
+    /// The lines the buyer card of <c>tax/v1</c>, <c>tax/v2</c> and <c>taxnote/v2</c> prints, for a preview or a form that must show the
+    /// buyer the way the PDF will: name, address, then the grouped tax id with the branch. Whitespace runs collapse to one space, as typeset.
+    /// </summary>
+    /// <param name="snapshot">The snapshot the PDF is built from.</param>
+    /// <returns>The lines, never empty (the name is always the first).</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is null.</exception>
+    public static IReadOnlyList<string> BuyerLines(TaxDocumentSnapshot snapshot)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        return TaxDocumentBuyerBlock.Lines(snapshot.Buyer, TypstBuyerTemplateVersion);
+    }
+
+    private const string TypstBuyerTemplateVersion = "4";
+
+    /// <summary>
     /// Builds the data for <c>tax/v1</c>: the A4 portrait full receipt / tax invoice, Thai and English, paged by
     /// <see cref="TaxDocumentPageLayout"/>. The output is frozen for <c>tax/v1</c>; a change needs a <c>tax/v2</c> builder.
     /// </summary>

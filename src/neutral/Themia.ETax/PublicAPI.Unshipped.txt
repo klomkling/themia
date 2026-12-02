@@ -467,3 +467,4 @@ Themia.ETax.ITaxDocumentPdfRenderer.RenderForSellerAsync(string! sellerId, Themi
 Themia.ETax.ITaxDocumentPdfRenderer.Supports(string! templateVersion) -> bool
 Themia.ETax.TaxDocumentRenderer.Supports(string! templateVersion) -> bool
 static Themia.ETax.TaxDocumentTypstData.ForTaxNoteV2(Themia.ETax.TaxDocumentSnapshot! snapshot, Themia.ETax.TaxDocumentMarker marker = Themia.ETax.TaxDocumentMarker.Original, Themia.ETax.TaxDocumentLogo? logo = null) -> Themia.ETax.TaxDocumentTypstData!
+static Themia.ETax.TaxDocumentTypstData.BuyerLines(Themia.ETax.TaxDocumentSnapshot! snapshot) -> System.Collections.Generic.IReadOnlyList<string!>!
