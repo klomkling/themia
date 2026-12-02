@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Themia.ETax.Typst;
 using Xunit;
 
@@ -80,6 +81,21 @@ public sealed class TypstRegistrationTests
         var ex = Assert.Throws<InvalidOperationException>(() => sp.GetRequiredService<ITaxDocumentPdfRenderer>());
 
         Assert.Contains("AddThemiaETaxDocuments", ex.Message);
+    }
+
+    [Fact]
+    public void ITaxDocumentPdfRenderer_ShouldFailNamingTheMissingTypstRenderer_WhenNoneIsRegistered()
+    {
+        var services = Base();
+        services.AddThemiaETaxDocuments(o => o.RevenueDepartmentAddress = "rd@example.test");
+        services.AddThemiaETaxTypst();
+        services.RemoveAll<ITypstTaxDocumentRenderer>();
+        using var sp = services.BuildServiceProvider();
+
+        var ex = Assert.Throws<InvalidOperationException>(() => sp.GetRequiredService<ITaxDocumentPdfRenderer>());
+
+        Assert.Contains("ITypstTaxDocumentRenderer", ex.Message);
+        Assert.Contains("register", ex.Message);
     }
 
     [Fact]
