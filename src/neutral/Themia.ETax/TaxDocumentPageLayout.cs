@@ -41,10 +41,10 @@ internal static class TaxDocumentPageLayout
 {
     // The spaced A4 page (Typst tax/v2) has rows and gaps 1.5x as tall. Measured with typst 0.15.1 and the embedded Sarabun on a worst-case receipt:
     // a discount with withholding, a replacement reference, two-line addresses and every eighth description wrapped to two lines.
-    // A receipt page fits 13 such lines alone, 23 in the middle and 14 as the last page.
-    private const int SpacedSingleRows = 13;
-    private const int SpacedMiddleRows = 23;
-    private const int SpacedLastRows = 14;
+    // A receipt page fits 9 such lines alone, 22 in the middle and 11 as the last page; the budget keeps a row or two of slack.
+    private const int SpacedSingleRows = 8;
+    private const int SpacedMiddleRows = 20;
+    private const int SpacedLastRows = 10;
 
     private static int SpacedNoteRows() => throw new NotSupportedException("The spaced credit/debit note page budget is measured with its Typst module (taxnote/v2).");
 

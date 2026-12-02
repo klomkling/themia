@@ -79,9 +79,9 @@ PO number, sales rep or due date. Every optional block is guarded, so absent dat
 - Vertical rhythm is 1.5x `th/v1`'s everywhere: text leading (0.93em, set inside `tax-document`), the gaps between
   the seller, buyer and document blocks, the item table head and rows, the totals stack, the payment and received-by
   rows and the signature lines. A template that imports only `head` / `items-table` keeps the `th/v1` rhythm.
-- Paging is the caller's, as in `v1`: the 40-line sample renders as 3 pages with the table head repeated and carried
-  sums. `tax/v2` has its own page budget (`TaxDocumentPageSize.A4PortraitSpaced`): 13 rows alone, 13 then 14 with the
-  closing blocks, 23 on a middle page, measured on a worst-case receipt. The `tax/v1` budget is unchanged.
+- Paging is the caller's, as in `v1`: the 40-line sample renders as 4 pages with the table head repeated and carried
+  sums. `tax/v2` has its own page budget (`TaxDocumentPageSize.A4PortraitSpaced`): 8 rows alone, 8 then 10 with the
+  closing blocks, 20 on a middle page, measured on a worst-case receipt. The `tax/v1` budget is unchanged.
 - Figures: Sarabun has a fixed digit advance, so right-aligned columns line up without `number-width: "tabular"`.
   Measured with Typst `measure()`: "1111.11", "0000.00" and "8888.88" are all 35.52pt regular (36.81pt bold), in both
   proportional and tabular mode.

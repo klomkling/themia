@@ -37,7 +37,7 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
   invoice / receipt (Sarabun, repeated headers across pages, replacement reference, `CancelledCopy` watermark). Same data
   JSON as `tax/v1` plus an optional `logo` file name (max 16 mm high, 13 mm on later pages, 40 mm wide, every page); every
   stacked line and table row is 1.5x as far apart as in `tax/v1` (larger cell padding in the item table and totals),
-  so a page holds fewer rows: 13 alone, 13 + 14, 23 in the middle (`TaxDocumentPageSize.A4PortraitSpaced`). `tax/v1` is unchanged.
+  so a page holds fewer rows: 8 alone, 8 + 10, 20 in the middle (`TaxDocumentPageSize.A4PortraitSpaced`). `tax/v1` is unchanged.
 - `Themia.ETax`: `TaxDocumentTypstData.ForTaxV2(snapshot, marker, logo)` builds the data for `tax/v2`. It accepts a
   replacement reference, `CancelledCopy` and an optional `TaxDocumentLogo` (carried in the new
   `TaxDocumentTypstData.Files`, which the caller must pass to `TypstDocument`; a missing or mismatching logo throws
