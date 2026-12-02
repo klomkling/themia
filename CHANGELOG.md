@@ -27,6 +27,8 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+## [0.73.2] - 2026-12-03
+
 ### Added
 
 - `IConversationCloser.CloseAsSystemAsync(actor, tenantId, conversationId)` (`Themia.Conversations`): a host job closes a room without joining it as a
