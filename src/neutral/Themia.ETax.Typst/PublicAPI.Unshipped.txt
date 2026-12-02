@@ -1,0 +1,20 @@
+#nullable enable
+const Themia.ETax.Typst.TypstTaxDocumentTemplateCatalog.FamilyVersion = "tax/v2" -> string!
+const Themia.ETax.Typst.TypstTaxDocumentTemplateCatalog.NoteVersion = "taxnote/v2" -> string!
+const Themia.ETax.Typst.TypstTaxDocumentTemplateCatalog.ReceiptVersion = "tax/v2" -> string!
+Themia.ETax.Typst.CompositeTaxDocumentRenderer
+Themia.ETax.Typst.CompositeTaxDocumentRenderer.CompositeTaxDocumentRenderer(Themia.ETax.ITaxDocumentPdfRenderer! typst, Themia.ETax.ITaxDocumentPdfRenderer! legacy) -> void
+Themia.ETax.Typst.CompositeTaxDocumentRenderer.RenderForSellerAsync(string! sellerId, Themia.ETax.TaxDocumentSnapshot! snapshot, string! templateVersion, Themia.ETax.TaxDocumentMarker marker, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.ETax.TaxDocumentRender!>!
+Themia.ETax.Typst.CompositeTaxDocumentRenderer.Supports(string! templateVersion) -> bool
+Themia.ETax.Typst.TypstTaxDocumentTemplateCatalog
+Themia.ETax.Typst.TypstTaxDocumentTemplateCatalog.HasLogoSlot(string! storedVersion) -> bool
+Themia.ETax.Typst.TypstTaxDocumentTemplateCatalog.IsSupported(string? templateVersion) -> bool
+Themia.ETax.Typst.TypstTaxDocumentTemplateCatalog.PrintsDiscount(string! storedVersion) -> bool
+Themia.ETax.Typst.TypstTaxDocumentTemplateCatalog.PrintsForm(string! storedVersion, Themia.ETax.TaxDocumentForm form) -> bool
+Themia.ETax.Typst.TypstTaxDocumentTemplateCatalog.PrintsPaymentMethod(string! storedVersion, Themia.ETax.TaxPaymentMethod method) -> bool
+Themia.ETax.Typst.TypstTaxDocumentTemplateCatalog.StoredVersionFor(string! configuredVersion, Themia.ETax.TaxDocumentKind kind) -> string!
+Themia.ETax.Typst.TypstTaxDocumentTemplateCatalog.TypstTaxDocumentTemplateCatalog() -> void
+Themia.ETax.Typst.TypstTaxDocumentTemplateCatalog.TypstTaxDocumentTemplateCatalog(Themia.ETax.ITaxDocumentTemplateCatalog! legacy) -> void
+Themia.ETax.Typst.ITypstTaxDocumentRenderer
+Themia.ETax.Typst.ThemiaETaxTypstServiceCollectionExtensions
+static Themia.ETax.Typst.ThemiaETaxTypstServiceCollectionExtensions.AddThemiaETaxTypst(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
