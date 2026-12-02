@@ -29,6 +29,13 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ### Added
 
+- `Themia.ETax`: `ITaxDocumentPdfRenderer` (`Supports(version)` + `RenderForSellerAsync`) is the seam `TaxDocumentSender`
+  and `TaxDocumentService` render through, so an app can change the snapshot-to-PDF step without forking the lease, retry
+  and evidence logic. `TaxDocumentRenderer` (Chromium) implements it and `AddThemiaETaxRendering` registers it as the
+  default unless an adopter registered one first. The sender refuses a version the renderer does not support as
+  `template_unsupported`, and `TaxDocumentService` throws at construction when the renderer cannot print the configured
+  `TemplateVersion`. **(breaking)** `TaxDocumentSender` and `TaxDocumentService` constructors now take
+  `ITaxDocumentPdfRenderer` instead of `TaxDocumentRenderer`; callers passing a `TaxDocumentRenderer` only recompile.
 - `Themia.ETax`: `TaxDocumentTypstData.ForTaxV1(snapshot, marker)` builds the `data.json` and creation timestamp for the
   `Themia.Pdf.Typst` module `tax/v1` from a `TaxDocumentSnapshot`, so apps share one deterministic mapping. It throws
   `NotSupportedException` for credit/debit notes, the abbreviated form, a logo, a replacement reference and the

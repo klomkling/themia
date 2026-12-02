@@ -15,7 +15,7 @@ public sealed class TaxDocumentSender
     private readonly ITaxDocumentStore _store;
     private readonly ITaxDocumentMailer _mailer;
     private readonly ITaxDocumentFailureHandler _failureHandler;
-    private readonly TaxDocumentRenderer _renderer;
+    private readonly ITaxDocumentPdfRenderer _renderer;
     private readonly TaxDocumentSendOptions _options;
     private readonly TimeProvider _clock;
     private readonly ILogger<TaxDocumentSender> _logger;
@@ -32,7 +32,7 @@ public sealed class TaxDocumentSender
         ITaxDocumentStore store,
         ITaxDocumentMailer mailer,
         ITaxDocumentFailureHandler failureHandler,
-        TaxDocumentRenderer renderer,
+        ITaxDocumentPdfRenderer renderer,
         TaxDocumentSendOptions options,
         TimeProvider clock,
         ILogger<TaxDocumentSender> logger)
@@ -82,7 +82,7 @@ public sealed class TaxDocumentSender
             return;
         }
 
-        if (!TaxDocumentTemplates.IsSupported(document.TemplateVersion))
+        if (!_renderer.Supports(document.TemplateVersion))
         {
             await FailAsync(document, token, "template_unsupported", ct).ConfigureAwait(false);
             return;

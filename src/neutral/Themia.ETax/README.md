@@ -31,6 +31,7 @@ Never log snapshot contents: they hold names and tax ids. Errors from this packa
   (`TaxDocumentTemplates.CurrentVersion` = `"1"`; a template change ships as a NEW version, never an edit) and returns
   a `TaxDocumentRender`: normalised PDF, its SHA-256 and `RendererVersion` (`<browser version>|n<normaliser version>`).
   Register with `services.AddThemiaETaxRendering()`; it needs the Puppeteer renderer, so `IVersionedPdfRenderer` resolves to it even when an adopter registers its own `IPdfRenderer`. Rendering never validates and never logs.
+- **`ITaxDocumentPdfRenderer`** is the seam `TaxDocumentSender` and `TaxDocumentService` render through; `TaxDocumentRenderer` is the default implementation. An app that prints another way registers its own implementation (before or after `AddThemiaETaxRendering`; the first registration wins). `Supports(version)` must answer for every version the app issues under: the service refuses to start otherwise, and the sender fails a document of an unsupported version as `template_unsupported` instead of retrying.
 - **Dates:** stored Gregorian/ISO, printed with the Buddhist-era year (`14/10/2569`), computed as year + 543 with invariant
   formatting, never from a Thai culture or calendar (their data can differ between hosts and would break byte-stable renders).
 - **Marker:** `TaxDocumentMarker.Original` only on the send path, `Copy` for every other render, `CancelledCopy` for a
