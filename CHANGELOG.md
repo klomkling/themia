@@ -37,6 +37,7 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
   kind's stored version against the catalog and the renderer when built, refuses a form, payment method or discount the stored
   version does not print BEFORE a number is allocated, and stamps the per-kind version. The sender still asks only the renderer
   (`Supports`), so rows issued under "1".."7" keep printing whatever catalog is registered.
+- `Themia.ETax` (behaviour change): `ConfigureThemiaETaxTemplates` no longer rejects an unknown `TemplateVersion` at registration, because the catalog may be registered after it; a blank id still throws there. An unknown version now fails with `InvalidOperationException` when `TaxDocumentService` is first resolved (startup if resolved eagerly).
 - `Themia.ETax`: `ITaxDocumentPdfRenderer` (`Supports(version)` + `RenderForSellerAsync`) is the seam `TaxDocumentSender`
   and `TaxDocumentService` render through, so an app can change the snapshot-to-PDF step without forking the lease, retry
   and evidence logic. `TaxDocumentRenderer` (Chromium) implements it and `AddThemiaETaxRendering` registers it as the
