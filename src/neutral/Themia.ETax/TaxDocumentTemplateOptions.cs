@@ -19,11 +19,31 @@ public sealed class TaxDocumentTemplateOptions
     /// </summary>
     public TaxDocumentLogo? Logo { get; set; }
 
-    internal void Validate()
+    internal void Validate() => Validate(new LegacyTaxDocumentTemplateCatalog());
+
+    internal void Validate(ITaxDocumentTemplateCatalog catalog)
     {
-        if (Logo is not null && TaxDocumentTemplates.PageSizeOf(TemplateVersion) is null)
-            throw new InvalidOperationException($"{nameof(TaxDocumentTemplateOptions)}.{nameof(Logo)} needs {nameof(TemplateVersion)} \"4\" or \"5\"; '{TemplateVersion}' has no logo slot.");
-        if (!TaxDocumentTemplates.IsSupported(TemplateVersion))
+        if (!catalog.IsSupported(TemplateVersion))
             throw new InvalidOperationException($"{nameof(TaxDocumentTemplateOptions)}.{nameof(TemplateVersion)} '{TemplateVersion}' is not a supported template version.");
+        if (Logo is null)
+            return;
+
+        foreach (var kind in Enum.GetValues<TaxDocumentKind>())
+        {
+            if (!catalog.HasLogoSlot(StoredVersionOf(catalog, kind)))
+                throw new InvalidOperationException($"{nameof(TaxDocumentTemplateOptions)}.{nameof(Logo)} needs a template version with a logo slot; '{TemplateVersion}' has none for {kind}.");
+        }
+    }
+
+    internal string StoredVersionOf(ITaxDocumentTemplateCatalog catalog, TaxDocumentKind kind)
+    {
+        try
+        {
+            return catalog.StoredVersionFor(TemplateVersion, kind);
+        }
+        catch (ArgumentException ex)
+        {
+            throw new InvalidOperationException($"{nameof(TaxDocumentTemplateOptions)}.{nameof(TemplateVersion)} '{TemplateVersion}' cannot be issued as {kind}: {ex.Message}", ex);
+        }
     }
 }

@@ -16,9 +16,12 @@ public sealed class TaxDocumentService
     private readonly ITaxDocumentPdfRenderer _renderer;
     private readonly TaxDocumentValidationOptions _validation;
     private readonly ITaxDocumentLogoSource _logos;
-    private readonly string _templateVersion;
+    private readonly TaxDocumentTemplateOptions _templates;
+    private readonly ITaxDocumentTemplateCatalog _catalog;
     private readonly TimeProvider _clock;
     private readonly ILogger<TaxDocumentService> _logger;
+
+    private const int MaxStoredTemplateVersionLength = 10;
 
     /// <summary>Creates the service.</summary>
     /// <param name="store">The app's store.</param>
@@ -76,16 +79,48 @@ public sealed class TaxDocumentService
         ITaxDocumentLogoSource logos,
         TimeProvider clock,
         ILogger<TaxDocumentService> logger)
+        : this(store, numbers, renderer, validation, templates, logos, new LegacyTaxDocumentTemplateCatalog(), clock, logger)
+    {
+    }
+
+    /// <summary>Creates the service.</summary>
+    /// <param name="store">The app's store.</param>
+    /// <param name="numbers">The gapless number source.</param>
+    /// <param name="renderer">Renders copies.</param>
+    /// <param name="validation">Validation options for new input.</param>
+    /// <param name="templates">The adopter's template options; the service reads <see cref="TaxDocumentTemplateOptions.TemplateVersion"/> for new documents.</param>
+    /// <param name="logos">Where a new document of a template with a logo slot gets its seller's logo.</param>
+    /// <param name="catalog">What each stored template version prints; the version stamped on a document comes from it, per kind.</param>
+    /// <param name="clock">The clock.</param>
+    /// <param name="logger">The logger.</param>
+    /// <exception cref="InvalidOperationException">The configured version is not issuable as every kind, or <paramref name="renderer"/> cannot print one of the stored versions.</exception>
+    public TaxDocumentService(
+        ITaxDocumentStore store,
+        ITaxDocumentNumberSource numbers,
+        ITaxDocumentPdfRenderer renderer,
+        TaxDocumentValidationOptions validation,
+        TaxDocumentTemplateOptions templates,
+        ITaxDocumentLogoSource logos,
+        ITaxDocumentTemplateCatalog catalog,
+        TimeProvider clock,
+        ILogger<TaxDocumentService> logger)
     {
         ArgumentNullException.ThrowIfNull(templates);
-        templates.Validate();
-        _templateVersion = templates.TemplateVersion;
+        _catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
+        templates.Validate(_catalog);
+        _templates = templates;
         _logos = logos ?? throw new ArgumentNullException(nameof(logos));
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _numbers = numbers ?? throw new ArgumentNullException(nameof(numbers));
         _renderer = renderer ?? throw new ArgumentNullException(nameof(renderer));
-        if (!_renderer.Supports(_templateVersion))
-            throw new InvalidOperationException($"The registered {nameof(ITaxDocumentPdfRenderer)} cannot print template version '{_templateVersion}'; register the renderer for it.");
+        foreach (var kind in Enum.GetValues<TaxDocumentKind>())
+        {
+            var stored = _templates.StoredVersionOf(_catalog, kind);
+            if (stored.Length > MaxStoredTemplateVersionLength)
+                throw new InvalidOperationException($"Template version '{stored}' ({kind}) is {stored.Length} characters; the stored column holds at most {MaxStoredTemplateVersionLength}.");
+            if (!_catalog.IsSupported(stored) || !_renderer.Supports(stored))
+                throw new InvalidOperationException($"The registered {nameof(ITaxDocumentPdfRenderer)} cannot print template version '{stored}' ({kind}); register the renderer for it.");
+        }
         _validation = validation ?? throw new ArgumentNullException(nameof(validation));
         _clock = clock ?? throw new ArgumentNullException(nameof(clock));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
@@ -137,7 +172,9 @@ public sealed class TaxDocumentService
         }
 
         // Before the number: a source that fails must not leave a taken number (a hole in a gapless sequence) behind.
-        var logo = draft.Form == TaxDocumentForm.Abbreviated || TaxDocumentTemplates.PageSizeOf(_templateVersion) is null
+        // The stored version is per kind; the configured (family) id never reaches a row. The kind is defined here: validation above refused anything else.
+        var storedVersion = _templates.StoredVersionOf(_catalog, request.Key.Kind);
+        var logo = draft.Form == TaxDocumentForm.Abbreviated || !_catalog.HasLogoSlot(storedVersion)
             ? null
             : await _logos.GetCurrentAsync(request.SellerId, ct).ConfigureAwait(false);
 
@@ -158,7 +195,7 @@ public sealed class TaxDocumentService
             SnapshotJson = json,
             SnapshotSchemaVersion = snapshot.SchemaVersion,
             SnapshotSha256 = TaxDocumentSnapshotSerializer.ComputeHash(json),
-            TemplateVersion = _templateVersion,
+            TemplateVersion = storedVersion,
             BuyerEmail = request.BuyerEmail,
             CreatedAt = _clock.GetUtcNow(),
         }, ct).ConfigureAwait(false);
@@ -211,9 +248,20 @@ public sealed class TaxDocumentService
         var errors = TaxDocumentSnapshotValidator.Validate(snapshot, _validation).ToList();
         if (snapshot.Kind != key.Kind)
             errors.Add(new TaxDocumentValidationError(TaxDocumentValidationCode.Malformed, "kind"));
-        if (snapshot.Payment is { } payment && Enum.IsDefined(payment.Method) && !TaxDocumentTemplates.PrintsPaymentMethod(_templateVersion, payment.Method))
+        if (Enum.IsDefined(key.Kind))
+            errors.AddRange(CatalogErrors(snapshot, _templates.StoredVersionOf(_catalog, key.Kind)));
+        return errors;
+    }
+
+    // What the stored version cannot print is refused BEFORE a number is allocated: a numbered document the renderer then refuses is never deliverable.
+    private List<TaxDocumentValidationError> CatalogErrors(TaxDocumentSnapshot snapshot, string storedVersion)
+    {
+        var errors = new List<TaxDocumentValidationError>();
+        if (Enum.IsDefined(snapshot.Form) && !_catalog.PrintsForm(storedVersion, snapshot.Form))
+            errors.Add(new TaxDocumentValidationError(TaxDocumentValidationCode.NotAllowed, "form"));
+        if (snapshot.Payment is { } payment && Enum.IsDefined(payment.Method) && !_catalog.PrintsPaymentMethod(storedVersion, payment.Method))
             errors.Add(new TaxDocumentValidationError(TaxDocumentValidationCode.NotAllowed, "payment.method"));
-        if (snapshot.Discount is not null && !TaxDocumentTemplates.PrintsDiscount(_templateVersion))
+        if (snapshot.Discount is not null && !_catalog.PrintsDiscount(storedVersion))
             errors.Add(new TaxDocumentValidationError(TaxDocumentValidationCode.NotAllowed, "discount"));
         return errors;
     }

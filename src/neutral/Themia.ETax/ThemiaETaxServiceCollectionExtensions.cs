@@ -22,6 +22,7 @@ public static class ThemiaETaxServiceCollectionExtensions
         services.AddThemiaPdf(configurePdf);
         var templates = TemplateOptionsOf(services);
         services.TryAddSingleton<ITaxDocumentLogoSource>(new OptionsTaxDocumentLogoSource(templates));
+        services.TryAddSingleton<ITaxDocumentTemplateCatalog, LegacyTaxDocumentTemplateCatalog>();
         services.TryAddSingleton<TaxDocumentRenderer>();
         services.TryAddSingleton<ITaxDocumentPdfRenderer>(sp => sp.GetRequiredService<TaxDocumentRenderer>());
         return services;
@@ -43,7 +44,7 @@ public static class ThemiaETaxServiceCollectionExtensions
 
         var options = TemplateOptionsOf(services);
         configure(options);
-        options.Validate();    // fail at registration, not at the first invoice
+        ArgumentException.ThrowIfNullOrWhiteSpace(options.TemplateVersion);    // the catalog may be registered after this call: the service checks the rest when it is built
         return services;
     }
 
