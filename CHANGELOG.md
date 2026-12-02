@@ -27,6 +27,8 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+## [0.73.0] - 2026-12-02
+
 ### Added
 
 - `Themia.ETax.Typst` (new package): `TypstTaxDocumentTemplateCatalog` (family id `tax/v2`; a receipt is stored as `tax/v2`, a credit or
