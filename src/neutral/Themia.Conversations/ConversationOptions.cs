@@ -86,7 +86,7 @@ public sealed class ConversationOptions
         Require(MaxAttachmentsPerMessage > 0, nameof(MaxAttachmentsPerMessage), "must be positive");
         Require(MaxAttachmentBytesPerMessage > 0, nameof(MaxAttachmentBytesPerMessage), "must be positive");
         Require(AllowedAttachmentContentTypes.Count > 0 && AllowedAttachmentContentTypes.All(t => !string.IsNullOrWhiteSpace(t) && !t.Contains('*', StringComparison.Ordinal) && !t.Equals("image/svg+xml", StringComparison.OrdinalIgnoreCase)), nameof(AllowedAttachmentContentTypes), "must list explicit types, no wildcard and no SVG");
-        var unverifiable = AllowedAttachmentContentTypes.FirstOrDefault(t => !AttachmentTypes.IsSupported(t.Trim().ToLowerInvariant()));
+        var unverifiable = AllowedAttachmentContentTypes.FirstOrDefault(t => !AttachmentTypes.IsSupported(t));
         Require(unverifiable is null, nameof(AllowedAttachmentContentTypes), $"names '{unverifiable}', which the package cannot verify; use jpeg, png, webp, pdf, docx, xlsx, pptx, text/plain or text/csv");
         foreach (var (type, cap) in MaxAttachmentBytesByContentType)
         {

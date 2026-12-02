@@ -69,6 +69,7 @@ public sealed class ConversationOptionsTests
     [Theory]
     [InlineData("application/msword")]
     [InlineData("text/html")]
+    [InlineData(" application/pdf ")]
     [InlineData("application/vnd.ms-excel.sheet.macroEnabled.12")]
     public void Validate_ShouldRefuse_AnAllowedTypeTheSnifferCannotVerify(string type)
     {
