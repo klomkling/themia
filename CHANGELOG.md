@@ -51,6 +51,12 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
   `template_unsupported`, and `TaxDocumentService` throws at construction when the renderer cannot print the configured
   `TemplateVersion`. **(breaking)** `TaxDocumentSender` and `TaxDocumentService` constructors now take
   `ITaxDocumentPdfRenderer` instead of `TaxDocumentRenderer`; callers passing a `TaxDocumentRenderer` only recompile.
+- `Themia.ETax`: `TaxDocumentTypstData.BuyerLines(snapshot)` returns the lines the Typst buyer card prints (name, address, grouped tax id with branch), so a preview shows the buyer as the PDF will.
+- `Themia.ETax` / `Themia.Pdf.Typst`: `TaxDocumentTypstData.ForTaxNoteV2(snapshot, marker)` and the new immutable module
+  `/themia/taxnote/v2/taxnote.typ` print credit and debit notes in the `tax/v2` look. A full cancellation prints derived
+  values (original = the credit total, correct = 0) and the cash refunded. It takes an optional seller `logo` (same rules as
+  `ForTaxV2`) and uses the spaced budget `A4PortraitSpaced`: 8 rows alone, 8 + 10, 20 in the middle, every row and gap 1.5x
+  as in `tax/v2`. It throws `NotSupportedException` for a tax invoice / receipt, the abbreviated form and undefined values.
 - `Themia.ETax`: `TaxDocumentTypstData.ForTaxV1(snapshot, marker)` builds the `data.json` and creation timestamp for the
   `Themia.Pdf.Typst` module `tax/v1` from a `TaxDocumentSnapshot`, so apps share one deterministic mapping. It throws
   `NotSupportedException` for credit/debit notes, the abbreviated form, a logo, a replacement reference and the

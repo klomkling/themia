@@ -88,6 +88,37 @@ PO number, sales rep or due date. Every optional block is guarded, so absent dat
 - `v1` stays shipped and byte-frozen; an app moves by changing the import path and calling `ForTaxV2`.
 - Helpers prefixed `int-` inside the module are internal, not API.
 
+### taxnote/v2
+
+`taxnote/v2` prints a **credit note or debit note** in the `tax/v2` look (it imports `head`, `foot`, `card` and
+`money-cell` from `/themia/tax/v2/tax.typ`). Feed it with `TaxDocumentTypstData.ForTaxNoteV2(snapshot, marker)`: the
+`tax/v1` JSON plus a `noteValues` node. `ForTaxV1` and `ForTaxV2` do not emit `noteValues`, so their bytes are unchanged.
+
+- Layout: an "original tax invoice" card (number and date) under the document cards; a table of No., Description,
+  Original, Correct and Difference (all **ex VAT**, repeated head, brought/carried-forward rows); the amount in words
+  labelled as the credited or debited amount; a summary of the VAT-**inclusive** original and correct values, the
+  difference ex VAT, VAT and a filled "Credit total" or "Debit total" bar; the reason block; an authorised signature
+  box only (a note acknowledges no receipt of money). A debit note has no reason checkboxes, only the reason text.
+- Full cancellation: the note repeats the whole document, so `ForTaxNoteV2` **derives** the values in C#, never in
+  Typst: original value = the credit total incl. VAT, correct value = 0.00, difference = the credit total, and
+  "เงินที่คืนจริง (Cash refunded)" = `RefundedNetSatang` (below the credit total when the buyer withheld tax). An
+  adjustment prints the issuer's `OriginalValueSatang` / `CorrectedValueSatang`, or omits the line when absent.
+- It accepts credit and debit notes (full form), a replacement reference, an optional logo (`ForTaxNoteV2(snapshot, marker,
+  logo)`, same rules and `Files` as `ForTaxV2`) and the three markers. It throws `NotSupportedException` for a tax invoice /
+  receipt (use `ForTaxV2`), the abbreviated form, a note with no note reference, and any undefined kind, form, marker or
+  note mode. Vertical rhythm is 1.5x `th/v1`, as in `tax/v2`.
+- Page budget (`TaxDocumentPageSize.A4PortraitSpaced`): 8 rows alone, then 8 + 10, 20 on a middle page, measured on a
+  worst-case note (original reference, replacement line, two-line addresses, a long reason, every eighth description
+  wrapped). The tests render 8, 18 and 38 such rows and require the physical page count to equal `pages[0].count`.
+- Reason length: the reason text wraps. The 8-row test uses a reason of about 190 Thai characters (two lines) and still
+  fits one page. Longer text is untested: a reason that wraps past that can push the signature box to a second physical
+  page, so keep the app's reason short.
+- The label wording follows the Handlebars v6 note and is **pending counsel review**.
+
+### Buyer lines and fonts
+
+`TaxDocumentTypstData.BuyerLines(snapshot)` gives the lines the buyer card prints, for previews. Glyph coverage: `TaxDocumentFontCoverage` derives from the embedded Sarabun cmap and Issue validation runs before any template version is chosen, so a buyer name that issues also prints under the Typst modules.
+
 ### Versioning rule
 
 A released `vN` is **immutable**. A change, however small, is a new `vN+1`; the app moves its template to it by
