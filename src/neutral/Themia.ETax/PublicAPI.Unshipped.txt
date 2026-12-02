@@ -466,3 +466,19 @@ Themia.ETax.ITaxDocumentPdfRenderer
 Themia.ETax.ITaxDocumentPdfRenderer.RenderForSellerAsync(string! sellerId, Themia.ETax.TaxDocumentSnapshot! snapshot, string! templateVersion, Themia.ETax.TaxDocumentMarker marker, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.ETax.TaxDocumentRender!>!
 Themia.ETax.ITaxDocumentPdfRenderer.Supports(string! templateVersion) -> bool
 Themia.ETax.TaxDocumentRenderer.Supports(string! templateVersion) -> bool
+Themia.ETax.ITaxDocumentTemplateCatalog
+Themia.ETax.ITaxDocumentTemplateCatalog.HasLogoSlot(string! storedVersion) -> bool
+Themia.ETax.ITaxDocumentTemplateCatalog.IsSupported(string? templateVersion) -> bool
+Themia.ETax.ITaxDocumentTemplateCatalog.PrintsDiscount(string! storedVersion) -> bool
+Themia.ETax.ITaxDocumentTemplateCatalog.PrintsForm(string! storedVersion, Themia.ETax.TaxDocumentForm form) -> bool
+Themia.ETax.ITaxDocumentTemplateCatalog.PrintsPaymentMethod(string! storedVersion, Themia.ETax.TaxPaymentMethod method) -> bool
+Themia.ETax.ITaxDocumentTemplateCatalog.StoredVersionFor(string! configuredVersion, Themia.ETax.TaxDocumentKind kind) -> string!
+Themia.ETax.LegacyTaxDocumentTemplateCatalog
+Themia.ETax.LegacyTaxDocumentTemplateCatalog.HasLogoSlot(string! storedVersion) -> bool
+Themia.ETax.LegacyTaxDocumentTemplateCatalog.IsSupported(string? templateVersion) -> bool
+Themia.ETax.LegacyTaxDocumentTemplateCatalog.LegacyTaxDocumentTemplateCatalog() -> void
+Themia.ETax.LegacyTaxDocumentTemplateCatalog.PrintsDiscount(string! storedVersion) -> bool
+Themia.ETax.LegacyTaxDocumentTemplateCatalog.PrintsForm(string! storedVersion, Themia.ETax.TaxDocumentForm form) -> bool
+Themia.ETax.LegacyTaxDocumentTemplateCatalog.PrintsPaymentMethod(string! storedVersion, Themia.ETax.TaxPaymentMethod method) -> bool
+Themia.ETax.LegacyTaxDocumentTemplateCatalog.StoredVersionFor(string! configuredVersion, Themia.ETax.TaxDocumentKind kind) -> string!
+Themia.ETax.TaxDocumentService.TaxDocumentService(Themia.ETax.ITaxDocumentStore! store, Themia.ETax.ITaxDocumentNumberSource! numbers, Themia.ETax.ITaxDocumentPdfRenderer! renderer, Themia.ETax.TaxDocumentValidationOptions! validation, Themia.ETax.TaxDocumentTemplateOptions! templates, Themia.ETax.ITaxDocumentLogoSource! logos, Themia.ETax.ITaxDocumentTemplateCatalog! catalog, System.TimeProvider! clock, Microsoft.Extensions.Logging.ILogger<Themia.ETax.TaxDocumentService!>! logger) -> void

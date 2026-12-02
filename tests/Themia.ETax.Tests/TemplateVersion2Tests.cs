@@ -197,9 +197,11 @@ public sealed class TemplateVersion2Tests
     }
 
     [Fact]
-    public void ConfigureThemiaETaxTemplates_ShouldFailAtRegistration_WhenTheVersionIsUnknown()
+    public void ConfigureThemiaETaxTemplates_ShouldRefuseAnUnknownVersion_WhenTheServiceIsBuilt()
     {
-        Assert.Throws<InvalidOperationException>(() => new ServiceCollection().ConfigureThemiaETaxTemplates(o => o.TemplateVersion = "9"));
+        // The catalog may be registered after this call, so the version is judged when the service is built, not at registration.
+        Assert.Throws<InvalidOperationException>(() => new TaxDocumentTemplateOptions { TemplateVersion = "9" }.Validate());
+        Assert.Throws<ArgumentException>(() => new ServiceCollection().ConfigureThemiaETaxTemplates(o => o.TemplateVersion = " "));
         Assert.Throws<ArgumentNullException>(() => new ServiceCollection().ConfigureThemiaETaxTemplates(null!));
         Assert.Throws<ArgumentNullException>(() => ((IServiceCollection)null!).ConfigureThemiaETaxTemplates(_ => { }));
     }
