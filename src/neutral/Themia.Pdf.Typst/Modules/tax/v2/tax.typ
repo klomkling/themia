@@ -23,7 +23,7 @@
 //    at most 16 mm high (13 mm in the compact head) and 40 mm wide, aspect kept. Absent = no logo, layout unchanged.
 // There is no remarks, PO number or due date: the contract does not carry them. Sarabun digits have a fixed
 // advance width, so right-aligned figure columns line up without OpenType tnum.
-// Line spacing: `tax-document` sets paragraph leading to 0.93em (1.5x th/v1's 0.62em). A template that imports `head` or
+// Line spacing: every vertical rhythm (row heights, insets, gaps, signature room) is 1.5x the first v2 draft, and `tax-document` sets paragraph leading to 0.93em (1.5x th/v1's 0.62em). A template that imports `head` or
 // `items-table` and lays out its own page gets th/v1's leading unless it sets one itself.
 
 #import "/themia/th/v1/th.typ": th-setup, en, bold, some, tick
@@ -31,18 +31,18 @@
 #let int-navy = rgb("#1f3a5f")
 #let int-tint = rgb("#eef2f7")
 #let int-hair = 0.4pt + luma(170)
-#let int-cell-h = 5.2mm
+#let int-cell-h = 8.5mm
 
 /// An unbreakable tinted label, e.g. a tax id or a branch.
-#let chip(body) = box(fill: int-tint, radius: 1mm, inset: (x: 1.6mm, y: 0.7mm), baseline: 0.7mm, body)
+#let chip(body) = box(fill: int-tint, radius: 1mm, inset: (x: 1.6mm, y: 1mm), baseline: 1mm, body)
 
 /// A bordered, lightly tinted block with a small section label above its content.
 #let card(label-th, label-en, body) = block(
-  width: 100%, fill: int-tint, radius: 1.2mm, inset: (x: 2.4mm, y: 1.8mm), breakable: false,
+  width: 100%, fill: int-tint, radius: 1.2mm, inset: (x: 2.4mm, y: 2.7mm), breakable: false,
 )[
   #text(size: 6.8pt, fill: int-navy, weight: 700)[#label-th #en[(#label-en)]]
   #parbreak()
-  #v(1mm)
+  #v(1.5mm)
   #body
 ]
 
@@ -71,8 +71,8 @@
   let s = data.seller
   let text-block = {
     bold(text(size: if full { 12pt } else { 10pt }, fill: int-navy, s.name))
-    if full and some(s.address) { linebreak(); text(size: 8pt, s.address) }
-    v(1mm)
+    if full and some(s.address) { linebreak(); v(0.6mm); text(size: 8pt, s.address) }
+    v(1.5mm)
     int-party-ids(s)
   }
   if some(data.logo) {
@@ -84,7 +84,7 @@
 
 #let int-title(data, continued) = align(right)[
   #box(fill: int-navy, radius: 1mm, inset: (x: 2.2mm, y: 0.8mm), text(size: 8pt, weight: 700, fill: white)[#data.markerTh #en[(#data.markerEn)]])
-  #v(2.4mm)
+  #v(3.6mm)
   #bold(text(size: 13pt, fill: int-navy, data.titleTh))
   #linebreak()
   #text(size: 7.5pt)[#data.titleEn#if continued [ (ต่อ / continued)]]
@@ -103,8 +103,8 @@
   card([ผู้ซื้อ], [Buyer], {
     set text(size: 8pt)
     bold(text(size: 9pt, b.name))
-    if some(b.address) { linebreak(); b.address }
-    if some(b.taxId) or some(b.branchTh) { v(1mm); int-party-ids(b) }
+    if some(b.address) { linebreak(); v(0.6mm); b.address }
+    if some(b.taxId) or some(b.branchTh) { v(1.5mm); int-party-ids(b) }
   })
 }
 
@@ -115,13 +115,13 @@
     columns: (1fr, auto), column-gutter: 4mm, align: top,
     int-seller(data, full), int-title(data, not full),
   )
-  v(2mm)
+  v(3mm)
   if full {
     grid(columns: (1fr, 62mm), column-gutter: 2.5mm, align: top, int-buyer-card(data), int-meta-card(data))
-    if extra != none { v(1.5mm); extra }
+    if extra != none { v(2.25mm); extra }
   } else {
     text(size: 8pt)[เลขที่ #en[(No.)] #bold(data.documentNumber) #h(3mm) วันที่ #en[(Date)] #bold(data.issueDate)]
-    v(1mm)
+    v(1.5mm)
     line(length: 100%, stroke: int-hair)
   }
 }
@@ -136,7 +136,7 @@
   for r in pg.rows {
     rows += (
       table.cell(align: center + horizon, block(height: int-cell-h, align(horizon + center, r.number))),
-      table.cell(align: left + horizon, inset: (x: 1.5mm, y: 0.8mm), r.description),
+      table.cell(align: left + horizon, inset: (x: 1.5mm, y: 2mm), r.description),
       money-cell(r.quantity),
       money-cell(r.unitPrice),
       money-cell(r.amount),
@@ -146,9 +146,9 @@
 
   let th(th-text, en-text, a: center) = table.cell(
     fill: int-tint, align: a + horizon,
-    block(height: 8mm, align(horizon + a, text(fill: int-navy, bold[#th-text \ #en[#en-text]]))),
+    block(height: 13mm, align(horizon + a, text(fill: int-navy, bold[#th-text \ #en[#en-text]]))),
   )
-  v(2mm)
+  v(3mm)
   table(
     columns: (9%, 47%, 10%, 16%, 18%),
     stroke: int-hair, inset: (x: 1.5mm, y: 0pt), align: horizon,
@@ -161,13 +161,13 @@
 }
 
 #let int-total-line(label-th, label-en, value, strong: false) = grid(
-  columns: (1fr, auto), inset: (x: 2.4mm, y: 0.4mm),
+  columns: (1fr, auto), inset: (x: 2.4mm, y: 1.8mm),
   text(size: 8pt, weight: if strong { 700 } else { 400 })[#label-th #en[#label-en]],
   align(right, text(size: 8pt, weight: if strong { 700 } else { 400 }, value)),
 )
 
 #let int-bar(label-th, label-en, value) = block(
-  width: 100%, fill: int-navy, radius: 1mm, inset: (x: 2.4mm, y: 1.6mm),
+  width: 100%, fill: int-navy, radius: 1mm, inset: (x: 2.4mm, y: 2.4mm),
   grid(
     columns: (1fr, auto),
     text(size: 9.5pt, weight: 700, fill: white)[#label-th #text(size: 6.8pt, weight: 400)[#label-en]],
@@ -194,18 +194,18 @@
   } else {
     lines.push(int-bar([จำนวนเงินรวมทั้งสิ้น], [Total], t.total))
   }
-  v(2mm)
+  v(3mm)
   grid(
     columns: (1fr, 76mm), column-gutter: 3mm, align: top,
     card([จำนวนเงินตัวอักษร], [Amount in words], bold(text(size: 8.5pt, data.amountInWords))),
-    grid(columns: 1fr, row-gutter: 0.6mm, ..lines),
+    grid(columns: 1fr, row-gutter: 0.9mm, ..lines),
   )
 }
 
 #let payment-row(data) = {
   let p = data.payment
-  v(2mm)
-  block(width: 100%, fill: int-tint, radius: 1.2mm, inset: (x: 2.4mm, y: 1.8mm), text(size: 6.8pt, grid(
+  v(3mm)
+  block(width: 100%, fill: int-tint, radius: 1.2mm, inset: (x: 2.4mm, y: 2.7mm), text(size: 6.8pt, grid(
     columns: (1fr, auto), column-gutter: 3mm, align: horizon,
     [
       #bold[ได้รับเงินแล้วโดย] #en[(Received by)] #h(1mm)
@@ -219,10 +219,10 @@
   )))
 }
 
-#let int-signature(label-th, label-en, name: none) = block(width: 100%, stroke: int-hair, radius: 1.2mm, inset: 2mm, breakable: false, align(center, text(size: 7.5pt)[
-  #v(9mm)
+#let int-signature(label-th, label-en, name: none) = block(width: 100%, stroke: int-hair, radius: 1.2mm, inset: 3mm, breakable: false, align(center, text(size: 7.5pt)[
+  #v(13.5mm)
   #line(length: 100%, stroke: 0.5pt + black)
-  #v(0.8mm)
+  #v(1.2mm)
   #label-th #en[(#label-en)]
   #if name != none [ \ #name ]
   \ วันที่ #en[(Date)] ....../....../......
@@ -230,7 +230,7 @@
 
 /// The receiver's signature (the seller's collector, as in v1) and the authorized signer, who is the seller.
 #let signature-boxes(data) = {
-  v(2mm)
+  v(3mm)
   grid(
     columns: (1fr, 1fr), column-gutter: 3mm,
     int-signature([ผู้รับเงิน], [Receiver signature]),

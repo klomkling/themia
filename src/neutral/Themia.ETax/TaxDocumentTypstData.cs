@@ -38,7 +38,7 @@ public sealed record TaxDocumentTypstData(string DataJson, DateTimeOffset Creati
     {
         ArgumentNullException.ThrowIfNull(snapshot);
         EnsureSupportedV1(snapshot, marker);
-        return Build(snapshot, marker);
+        return Build(snapshot, marker, TaxDocumentPageSize.A4Portrait);
     }
 
     /// <summary>
@@ -61,7 +61,7 @@ public sealed record TaxDocumentTypstData(string DataJson, DateTimeOffset Creati
     {
         ArgumentNullException.ThrowIfNull(snapshot);
         EnsureSupportedV2(snapshot, marker);
-        return Build(snapshot, marker, ResolveLogo(snapshot, logo));
+        return Build(snapshot, marker, TaxDocumentPageSize.A4PortraitSpaced, ResolveLogo(snapshot, logo));
     }
 
     private static TaxDocumentLogo? ResolveLogo(TaxDocumentSnapshot snapshot, TaxDocumentLogo? logo)
@@ -74,10 +74,10 @@ public sealed record TaxDocumentTypstData(string DataJson, DateTimeOffset Creati
     }
 
     // The paged model is built without a logo (it would emit a data URI); a logo adds the file name to the JSON and the bytes to Files.
-    private static TaxDocumentTypstData Build(TaxDocumentSnapshot snapshot, TaxDocumentMarker marker, TaxDocumentLogo? logo = null)
+    private static TaxDocumentTypstData Build(TaxDocumentSnapshot snapshot, TaxDocumentMarker marker, TaxDocumentPageSize size, TaxDocumentLogo? logo = null)
     {
         var model = TaxDocumentPagedModel.Build(
-            snapshot, marker, fontCss: string.Empty, ThaiBahtTextEtMode.TensOnly, logo: null, TaxDocumentPageSize.A4Portrait);
+            snapshot, marker, fontCss: string.Empty, ThaiBahtTextEtMode.TensOnly, logo: null, size);
         var json = snapshot.Payment is null ? WithEmptyPayment(model) : JsonSerializer.Serialize(model);
         var issued = new DateTimeOffset(snapshot.IssueDate.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
         if (logo is null)

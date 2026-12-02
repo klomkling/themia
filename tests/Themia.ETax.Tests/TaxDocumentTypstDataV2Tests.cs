@@ -31,6 +31,15 @@ public class TaxDocumentTypstDataV2Tests
         Assert.Equal(TaxDocumentTypstData.ForTaxV1(Receipt(), marker), TaxDocumentTypstData.ForTaxV2(Receipt(), marker));
 
     [Fact]
+    public void ForTaxV2_ShouldPaginateByTheSpacedBudget_WhereTaxV1FitsOnePage()
+    {
+        var snapshot = Receipt() with { Lines = [.. Enumerable.Range(1, 20).Select(i => new TaxDocumentLine { Description = $"Item {i}", AmountExVatSatang = 100 })] };
+
+        Assert.Single(Parse(TaxDocumentTypstData.ForTaxV1(snapshot)).GetProperty("pages").EnumerateArray());
+        Assert.Equal(2, Parse(TaxDocumentTypstData.ForTaxV2(snapshot)).GetProperty("pages").GetArrayLength());
+    }
+
+    [Fact]
     public void ForTaxV2_ShouldCarryReplacementReference_WhenSnapshotIsReplacement()
     {
         var root = Parse(TaxDocumentTypstData.ForTaxV2(Receipt() with { Replacement = Replacement() }));

@@ -76,10 +76,12 @@ PO number, sales rep or due date. Every optional block is guarded, so absent dat
   for a snapshot without a hash is an `ArgumentException`). The image sits left of the seller block on every page, at most
   16 mm high (13 mm on the compact head of later pages) and 40 mm wide, aspect ratio kept. Without a logo the layout is
   unchanged. PNG and JPEG only (<= 256 KB); typst also decodes CMYK, 16-bit and progressive files (covered by tests).
-- Text leading is 1.5x `th/v1`'s (0.93em, set inside `tax-document`); table row heights are unchanged. A template that
-  imports only `head` / `items-table` keeps the `th/v1` leading.
-- Paging is the caller's, as in `v1`: the 40-line sample renders as 2 pages with the table head repeated and carried
-  sums. The page budget (32 rows alone; 32 then 34 with the closing blocks) is shared with the Handlebars templates.
+- Vertical rhythm is 1.5x `th/v1`'s everywhere: text leading (0.93em, set inside `tax-document`), the gaps between
+  the seller, buyer and document blocks, the item table head and rows, the totals stack, the payment and received-by
+  rows and the signature lines. A template that imports only `head` / `items-table` keeps the `th/v1` rhythm.
+- Paging is the caller's, as in `v1`: the 40-line sample renders as 3 pages with the table head repeated and carried
+  sums. `tax/v2` has its own page budget (`TaxDocumentPageSize.A4PortraitSpaced`): 13 rows alone, 13 then 14 with the
+  closing blocks, 23 on a middle page, measured on a worst-case receipt. The `tax/v1` budget is unchanged.
 - Figures: Sarabun has a fixed digit advance, so right-aligned columns line up without `number-width: "tabular"`.
   Measured with Typst `measure()`: "1111.11", "0000.00" and "8888.88" are all 35.52pt regular (36.81pt bold), in both
   proportional and tabular mode.

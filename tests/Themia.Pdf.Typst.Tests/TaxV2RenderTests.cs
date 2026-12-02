@@ -35,7 +35,7 @@ public sealed partial class TaxV2RenderTests
 
     [Theory]
     [InlineData("tax-one-line.json", "one-line")]
-    [InlineData("tax-forty-lines.json", "forty-lines")]
+    [InlineData("tax-v2-forty-lines.json", "forty-lines")]
     [InlineData("tax-v2-replacement.json", "replacement")]
     [InlineData("tax-v2-cancelled.json", "cancelled")]
     public async Task ForTaxV2_ShouldMatchTheFixtureBytes_WhenBuiltFromTheSameSnapshot(string fixture, string name)
@@ -46,11 +46,11 @@ public sealed partial class TaxV2RenderTests
     }
 
     [Theory]
-    [InlineData("one-line", 1, "2446bcb565df5b541b2728456167002ef97e4bf722171e2445ddfacddd7709f9")]
-    [InlineData("forty-lines", 2, "93831d398b2c373a6c2ca88edf2d4b611573c535998d9340e4daefa99604e786")]
-    [InlineData("replacement", 1, "24d893c945b4600dd2b09c6fda4edbd442f11a767ec7561eaac4b9d44f2576c0")]
-    [InlineData("cancelled", 1, "0eb1f83500dd6d520f0b388dca4451661b188e8f756346d936f19d831bc472f3")]
-    [InlineData("copy", 1, "47ac35dc6027e9e298d1f0e363ca89f87f238845e4660016ce899261f2e637ef")]
+    [InlineData("one-line", 1, "f81ac21c3985eb85f844737687a59fbf66621f781069a5dc28fbfb41592c540b")]
+    [InlineData("forty-lines", 3, "32c8c28050f2b77f10a624a108a800f271af91f12261e6ffe3a1270bdd51c0dc")]
+    [InlineData("replacement", 1, "7c5ffb64804596b3e849797e837eddba6f420b72f65d8fbe22f0c20a610ad9d5")]
+    [InlineData("cancelled", 1, "ea5fdaa1ae76b1a31d0d654b63ee97b7ea25624b6e181a06f465544cf7be6c18")]
+    [InlineData("copy", 1, "ef70c88eb0061c9136ce6d016981f15093085516111ac1213e7183fa7a687ee3")]
     public async Task ForTaxV2_ShouldRenderThePinnedPdf_WhenRenderedTwice(string name, int pages, string expectedSha256)
     {
         if (!RealTypstTests.TryGetTypst(out var typst))
@@ -67,11 +67,11 @@ public sealed partial class TaxV2RenderTests
         Assert.Equal(expectedSha256, Convert.ToHexString(SHA256.HashData(first.Pdf)).ToLowerInvariant());
     }
 
-    // The page budget (32 rows alone; 32 then 34 with the closing blocks) is shared with the other templates, so v2 must fit it.
+    // The v2 page budget (TaxDocumentPageSize.A4PortraitSpaced: 13 rows alone; 13 then 14 with the closing blocks) at the limit.
     [Theory]
-    [InlineData(32, false, 1)]
-    [InlineData(66, false, 2)]
-    [InlineData(66, true, 2)]
+    [InlineData(13, false, 1)]
+    [InlineData(27, false, 2)]
+    [InlineData(27, true, 2)]
     public async Task ForTaxV2_ShouldFitThePageBudget_WhenRowsAreAtTheLimit(int lines, bool discountAndWithholding, int pages)
     {
         if (!RealTypstTests.TryGetTypst(out var typst))
@@ -106,14 +106,14 @@ public sealed partial class TaxV2RenderTests
     private static TaxDocumentSnapshot WithLogo(TaxDocumentSnapshot snapshot, TaxDocumentLogo logo) => snapshot with { LogoSha256 = logo.Sha256 };
 
     // The worst case the page slack was sized for: two-line addresses, wrapped descriptions, a replacement reference, discount and withholding.
-    private static TaxDocumentSnapshot Crowded(int lines, bool addr = true, bool repl = true, bool disc = true, int wraps = 0)
+    private static TaxDocumentSnapshot Crowded(int lines, bool addr = true, bool repl = true, bool disc = true, bool wrap = true)
     {
         const string LongAddress = "เลขที่ 1234/56 หมู่บ้านตัวอย่างการเคหะ ซอยสุขุมวิท 101/1 ถนนสุขุมวิท แขวงบางจาก เขตพระโขนง กรุงเทพมหานคร 10260";
         const string LongDescription = "บริการรายเดือน แพ็กเกจพรีเมียม พร้อมบริการติดตั้งและฝึกอบรมการใช้งานระบบสำหรับเจ้าหน้าที่ทุกแผนก ตามใบเสนอราคาเลขที่ 2026-00123";
         var snapshot = TaxDocumentTypstDataRenderTests.Invoice(lines);
         if (disc)
             snapshot = WithDiscountAndWithholding(snapshot);
-        var wrapped = snapshot.Lines.Select((l, i) => i % 8 == 3 && i / 8 < wraps ? l with { Description = LongDescription } : l).ToList();
+        var wrapped = snapshot.Lines.Select((l, i) => wrap && i % 8 == 3 ? l with { Description = LongDescription } : l).ToList();
         return snapshot with
         {
             Lines = wrapped,
@@ -124,13 +124,13 @@ public sealed partial class TaxV2RenderTests
     }
 
     [Theory]
-    [InlineData("square.png", "9f300963f6882cc33294c0aee3040b154b692d8df15fb853a8688ea62971d545")]
-    [InlineData("square.jpg", "73732b402bbb42ef25b91fbec5ea9024c476637c0ffa1282a893dc49e9dbb65c")]
-    [InlineData("wide.png", "914d0532c6b66f38231b19566353f54655427617bebddc639b1a59af50f059c6")]
-    [InlineData("tall.png", "d5d06fd9d243b46d56361a8757deaa0757caabfaa53e24dd1a32ac168451bd6e")]
-    [InlineData("progressive.jpg", "b4f88d53bb661b44c234c6c9acefd31da07e037170f35a21c47688d50f6c20c1")]
-    [InlineData("depth16.png", "9f300963f6882cc33294c0aee3040b154b692d8df15fb853a8688ea62971d545")]
-    [InlineData("cmyk.jpg", "f753f5e23cc86f67a234c3e9fed745654bca85bc89b40b92a494ca80debdca65")]
+    [InlineData("square.png", "c191bda41efd002ce8ec94982a5865884a32e541d949b422723050a4304888ae")]
+    [InlineData("square.jpg", "2d788a6b029c9ea92393a751730ca2e592b2e095710d68f363f668b1c23f2e87")]
+    [InlineData("wide.png", "13b72a88b0bc4db436f8c98fe227776f1151c0a1c28dc4db1962e0791d62b255")]
+    [InlineData("tall.png", "535636d234f8196b9abdb1f1508b5989bbf2e33f52e1066d4eb6183e5817251c")]
+    [InlineData("progressive.jpg", "0f5610f731849e869f2cca9956441e122f987f6b94c7101cd272625acb2034de")]
+    [InlineData("depth16.png", "c191bda41efd002ce8ec94982a5865884a32e541d949b422723050a4304888ae")]
+    [InlineData("cmyk.jpg", "c7f8aa4f8bd90db3244cb839bb05945e4e08e27932867ae9ab02fa3c9051416d")]
     public async Task ForTaxV2_ShouldRenderTheLogo_WhenTheSnapshotRecordsOne(string file, string expectedSha256)
     {
         if (!RealTypstTests.TryGetTypst(out var typst))
@@ -149,18 +149,18 @@ public sealed partial class TaxV2RenderTests
         Assert.Equal(expectedSha256, Convert.ToHexString(SHA256.HashData(first.Pdf)).ToLowerInvariant());
     }
 
-    // Logo on every page (full head 16 mm, compact head 13 mm), at the page capacities: 32 alone, 32 + 34, and 32 + 38 + 34 with a full middle page.
+    // Logo on every page (full head 16 mm, compact head 13 mm), at the page capacities: 13 alone, 13 + 14, and 13 + 23 + 14 with a full middle page.
     [Theory]
-    [InlineData(32, 0, 1)]
-    [InlineData(66, 3, 2)]
-    [InlineData(104, 3, 3)]
-    public async Task ForTaxV2_ShouldFitThePageBudget_WhenCrowdedWithALogo(int lines, int wraps, int pages)
+    [InlineData(13, 1)]
+    [InlineData(27, 2)]
+    [InlineData(50, 3)]
+    public async Task ForTaxV2_ShouldFitThePageBudget_WhenCrowdedWithALogo(int lines, int pages)
     {
         if (!RealTypstTests.TryGetTypst(out var typst))
             return;
         using var renderer = TaxDocumentTypstDataRenderTests.CreateRenderer(typst);
         var logo = ReadLogo("square.png");
-        var snapshot = WithLogo(Crowded(lines, wraps: wraps), logo);
+        var snapshot = WithLogo(Crowded(lines), logo);
 
         var result = await renderer.RenderAsync(ToDocument(TaxDocumentTypstData.ForTaxV2(snapshot, TaxDocumentMarker.CancelledCopy, logo)));
 
@@ -168,16 +168,16 @@ public sealed partial class TaxV2RenderTests
     }
 
     [Theory]
-    [InlineData(32, 0, 1)]
-    [InlineData(66, 3, 2)]
-    [InlineData(104, 3, 3)]
-    public async Task ForTaxV2_ShouldFitThePageBudget_WhenCrowdedWithoutALogo(int lines, int wraps, int pages)
+    [InlineData(13, 1)]
+    [InlineData(27, 2)]
+    [InlineData(50, 3)]
+    public async Task ForTaxV2_ShouldFitThePageBudget_WhenCrowdedWithoutALogo(int lines, int pages)
     {
         if (!RealTypstTests.TryGetTypst(out var typst))
             return;
         using var renderer = TaxDocumentTypstDataRenderTests.CreateRenderer(typst);
 
-        var result = await renderer.RenderAsync(ToDocument(TaxDocumentTypstData.ForTaxV2(Crowded(lines, wraps: wraps), TaxDocumentMarker.CancelledCopy)));
+        var result = await renderer.RenderAsync(ToDocument(TaxDocumentTypstData.ForTaxV2(Crowded(lines), TaxDocumentMarker.CancelledCopy)));
 
         Assert.Equal(pages, PageCount(result.Pdf));
     }
