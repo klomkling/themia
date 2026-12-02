@@ -19,7 +19,7 @@ internal sealed partial class ConversationService(
     TimeProvider time,
     ILogger<ConversationService> logger,
     IStorageProvider? storage = null,
-    IImageProcessor? images = null) : IConversationService, IConversationAttachments
+    IImageProcessor? images = null) : IConversationService, IConversationAttachments, IConversationCloser
 {
     private const int MaxOpenAttempts = 3;
     private const string MaskFailedBody = "[message hidden]";
@@ -249,26 +249,54 @@ internal sealed partial class ConversationService(
         ConversationInput.Actor(actor);
         ConversationInput.Tenant(tenantId, nameof(tenantId));
 
-        var refused = new CloseResult(CloseOutcome.Refused);
         if (!await AllowedAsync(actor, tenantId, conversationId, ConversationAction.Close, cancellationToken))
         {
-            return refused;
+            return new CloseResult(CloseOutcome.Refused);
         }
 
         await using var connection = await OpenConnectionAsync(cancellationToken);
-        if (await ResolveParticipantAsync(connection, null, actor, tenantId, conversationId, cancellationToken) is null)
+        return await ResolveParticipantAsync(connection, null, actor, tenantId, conversationId, cancellationToken) is null
+            ? new CloseResult(CloseOutcome.Refused)
+            : await CloseRoomAsync(connection, tenantId, conversationId, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<CloseResult> CloseAsSystemAsync(ConversationActor actor, string tenantId, Guid conversationId, CancellationToken cancellationToken = default)
+    {
+        ConversationInput.Actor(actor);
+        ConversationInput.Tenant(tenantId, nameof(tenantId));
+        if (actor.Kind != ConversationActorKind.System || actor.UserRef is null)
         {
-            return refused;
+            throw new ArgumentException("A system close needs a system actor whose UserRef names the job.", nameof(actor));
         }
 
+        if (!await AllowedAsync(actor, tenantId, conversationId, ConversationAction.Close, cancellationToken))
+        {
+            return new CloseResult(CloseOutcome.Refused);
+        }
+
+        await using var connection = await OpenConnectionAsync(cancellationToken);
+        var result = await CloseRoomAsync(connection, tenantId, conversationId, cancellationToken);
+        logger.LogInformation("System close of conversation {ConversationId} by job {Job} ended {Outcome}", conversationId, actor.UserRef, result.Outcome);
+        return result;
+    }
+
+    /// <summary>Closes an open conversation and starts its retention clock. An id that is not in this tenant is refused, not an error.</summary>
+    private async Task<CloseResult> CloseRoomAsync(DbConnection connection, string tenantId, Guid conversationId, CancellationToken cancellationToken)
+    {
         var subjectType = await connection.ExecuteScalarAsync<string>(new CommandDefinition(
             "SELECT subject_type FROM conversations WHERE tenant_id = @TenantId AND id = @ConversationId;",
             new { TenantId = tenantId, ConversationId = conversationId },
             cancellationToken: cancellationToken));
+        if (subjectType is null)
+        {
+            return new CloseResult(CloseOutcome.Refused);
+        }
+
         var now = time.GetUtcNow();
         var closed = await connection.ExecuteAsync(new CommandDefinition(
             "UPDATE conversations SET state = 1, closed_at = @Now, retention_until = @Until WHERE tenant_id = @TenantId AND id = @ConversationId AND state = 0;",
-            new { TenantId = tenantId, ConversationId = conversationId, Now = now.UtcDateTime, Until = (now + options.RetentionFor(subjectType!)).UtcDateTime },
+            new { TenantId = tenantId, ConversationId = conversationId, Now = now.UtcDateTime, Until = (now + options.RetentionFor(subjectType)).UtcDateTime },
             cancellationToken: cancellationToken));
         return new CloseResult(closed == 1 ? CloseOutcome.Closed : CloseOutcome.AlreadyClosed);
     }

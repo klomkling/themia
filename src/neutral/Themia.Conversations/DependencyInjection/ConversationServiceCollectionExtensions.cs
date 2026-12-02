@@ -42,6 +42,7 @@ public static class ConversationServiceCollectionExtensions
             sp.GetService<IStorageProvider>(),
             sp.GetService<IImageProcessor>()));
         services.TryAddSingleton<IConversationService>(sp => sp.GetRequiredService<ConversationService>());
+        services.TryAddSingleton<IConversationCloser>(sp => sp.GetRequiredService<ConversationService>());
         services.TryAddSingleton<IConversationOversight>(sp => new ConversationOversightService(
             sp.GetRequiredService<ConversationService>(),
             sp.GetService<IConversationReadAudit>(),
