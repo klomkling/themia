@@ -85,7 +85,7 @@
 #let int-seller(data, full) = {
   let s = data.seller
   let text-block = {
-    block(below: if full and some(s.address) { 5mm } else { 0pt }, bold(text(size: if full { 12pt } else { 10pt }, fill: int-navy, s.name)))
+    block(below: if full and some(s.address) { 2.5mm } else { 0pt }, bold(text(size: if full { 12pt } else { 10pt }, fill: int-navy, s.name)))
     if full and some(s.address) { block(below: 0pt, text(size: 8pt, s.address)) }
     v(3mm)
     int-party-ids(s)
@@ -117,7 +117,7 @@
   let b = data.buyer
   card([ผู้ซื้อ], [Buyer], height: height, {
     set text(size: 8pt)
-    block(below: if some(b.address) { 5mm } else { 0pt }, bold(text(size: 9pt, b.name)))
+    block(below: if some(b.address) { 2.5mm } else { 0pt }, bold(text(size: 9pt, b.name)))
     if some(b.address) { block(below: 0pt, b.address) }
     if some(b.taxId) or some(b.branchTh) { v(3mm); int-party-ids(b) }
   })
@@ -161,7 +161,7 @@
 
   let th(th-text, en-text, a: center) = table.cell(
     fill: int-tint, align: a + horizon,
-    block(height: 13mm, align(horizon + a, text(fill: int-navy, bold[#th-text \ #en[#en-text]]))),
+    block(height: 13mm, align(horizon + a, { set par(leading: 0.5em); text(fill: int-navy, bold[#th-text \ #en[#en-text]]) })),
   )
   v(3mm)
   table(
@@ -237,7 +237,7 @@
 #let int-signature(label-th, label-en, name: none, height: auto) = block(width: 100%, height: height, stroke: int-hair, radius: 1.2mm, inset: 3mm, breakable: false, align(center, text(size: 7.5pt)[
   #v(13.5mm)
   #line(length: 100%, stroke: 0.5pt + black)
-  #v(5mm)
+  #v(2.5mm)
   #set par(leading: 1.45em)
   #label-th #en[(#label-en)]
   #if name != none [ \ #name ]

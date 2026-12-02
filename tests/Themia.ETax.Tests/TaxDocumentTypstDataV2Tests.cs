@@ -36,7 +36,7 @@ public class TaxDocumentTypstDataV2Tests
         var snapshot = Receipt() with { Lines = [.. Enumerable.Range(1, 20).Select(i => new TaxDocumentLine { Description = $"Item {i}", AmountExVatSatang = 100 })] };
 
         Assert.Single(Parse(TaxDocumentTypstData.ForTaxV1(snapshot)).GetProperty("pages").EnumerateArray());
-        Assert.Equal(3, Parse(TaxDocumentTypstData.ForTaxV2(snapshot)).GetProperty("pages").GetArrayLength());
+        Assert.Equal(2, Parse(TaxDocumentTypstData.ForTaxV2(snapshot)).GetProperty("pages").GetArrayLength());
     }
 
     [Fact]
