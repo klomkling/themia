@@ -34,8 +34,8 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
   `ConversationActorKind.System` with a `UserRef` naming the job (anything else throws `ArgumentException`), and the host's `IConversationAccessPolicy` is asked
   for `ConversationAction.Close` with that actor, so the default policy still denies. An unknown or foreign id answers `Refused`. No participant is created and
   no message is posted. `IConversationService.CloseAsync` still refuses a system actor.
-- Document attachments (`Themia.Conversations`): `application/vnd.openxmlformats-officedocument.*` DOCX, XLSX and PPTX (macro-free packages only, checked by exact
-  main part with no decompression), and UTF-8 `text/plain` and `text/csv` can now go on `AllowedAttachmentContentTypes`. They are stored byte for byte and served as
+- Document attachments (`Themia.Conversations`): `application/vnd.openxmlformats-officedocument.*` DOCX, XLSX and PPTX (a package with no VBA project or ActiveX part, checked by exact
+  main part with no decompression; this is a shape check, not a malware scan), and UTF-8 `text/plain` and `text/csv` can now go on `AllowedAttachmentContentTypes`. They are stored byte for byte and served as
   downloads under the extension of the stored type (`x.exe` sent as DOCX is `x.docx`). Legacy `.doc/.xls/.ppt`, macro types and password-protected Office files
   (OLE2) are refused. `MaxAttachmentBytesByContentType` adds a smaller cap per type, enforced before the file is buffered. The defaults are unchanged.
 

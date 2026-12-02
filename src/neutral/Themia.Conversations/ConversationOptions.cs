@@ -25,7 +25,7 @@ public sealed class ConversationOptions
 
     /// <summary>
     /// The content types an attachment may declare; the bytes must also look like the declared type. An explicit allow-list: no wildcard, never SVG, and only types the package can
-    /// verify: JPEG, PNG, WebP, PDF, DOCX, XLSX, PPTX (macro-free OOXML; legacy .doc/.xls/.ppt and password-protected files are refused), and UTF-8 text/plain and text/csv.
+    /// verify: JPEG, PNG, WebP, PDF, DOCX, XLSX, PPTX (OOXML without a VBA project or ActiveX part; legacy .doc/.xls/.ppt and password-protected files are refused), and UTF-8 text/plain and text/csv.
     /// Default JPEG, PNG, WebP and PDF.
     /// </summary>
     public IList<string> AllowedAttachmentContentTypes { get; } = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
