@@ -568,3 +568,4 @@ Themia.Conversations.IConversationDataSubject.PurgeConversationAsync(Themia.Conv
 Themia.Conversations.IConversationDataSubject.PurgeConversationBySubjectAsync(Themia.Conversations.ConversationActor! actor, string! tenantId, Themia.Conversations.ConversationSubject! subject, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.Conversations.ConversationPurgeResult!>!
 Themia.Conversations.IConversationCloser
 Themia.Conversations.IConversationCloser.CloseAsSystemAsync(Themia.Conversations.ConversationActor! actor, string! tenantId, System.Guid conversationId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.Conversations.CloseResult!>!
+Themia.Conversations.ConversationOptions.MaxAttachmentBytesByContentType.get -> System.Collections.Generic.IDictionary<string!, long>!

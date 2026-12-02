@@ -37,7 +37,7 @@ internal static class AttachmentFileName
         }
 
         var stem = cleaned.ToString().Trim().TrimStart('.');
-        var extension = ExtensionOf(contentType);
+        var extension = AttachmentTypes.ExtensionOf(contentType);
         if (extension is null)
         {
             return Cap(stem, ConversationAttachmentUploadsMigrationWidth);
@@ -57,15 +57,6 @@ internal static class AttachmentFileName
         Rune.IsControl(r)
         || (r.IsBmp && Array.IndexOf(Forbidden, (char)r.Value) >= 0)
         || Rune.GetUnicodeCategory(r) is UnicodeCategory.Format or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator;
-
-    private static string? ExtensionOf(string contentType) => contentType switch
-    {
-        "application/pdf" => ".pdf",
-        "image/jpeg" => ".jpg",
-        "image/png" => ".png",
-        "image/webp" => ".webp",
-        _ => null,
-    };
 
     private static string Cap(string value, int width)
     {

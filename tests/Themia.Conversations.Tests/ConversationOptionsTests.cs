@@ -55,4 +55,39 @@ public sealed class ConversationOptionsTests
 
         Assert.Contains(option, ex.Message);
     }
+
+    [Fact]
+    public void Validate_ShouldAcceptTheDocumentTypes_AndTheMatchingPerTypeCaps()
+    {
+        var o = new ConversationOptions();
+        o.AllowedAttachmentContentTypes.Add("application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+        o.MaxAttachmentBytesByContentType["APPLICATION/PDF"] = 1024;
+
+        Assert.Null(Record.Exception(o.Validate));
+    }
+
+    [Theory]
+    [InlineData("application/msword")]
+    [InlineData("text/html")]
+    [InlineData("application/vnd.ms-excel.sheet.macroEnabled.12")]
+    public void Validate_ShouldRefuse_AnAllowedTypeTheSnifferCannotVerify(string type)
+    {
+        var o = new ConversationOptions();
+        o.AllowedAttachmentContentTypes.Add(type);
+
+        var ex = Assert.Throws<InvalidOperationException>(o.Validate);
+        Assert.Contains(type, ex.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("image/gif", 10L)]
+    [InlineData("application/pdf", 0L)]
+    [InlineData("application/pdf", long.MaxValue)]
+    public void Validate_ShouldRefuse_APerTypeCapForAnUnlistedTypeOrOutOfRange(string type, long cap)
+    {
+        var o = new ConversationOptions();
+        o.MaxAttachmentBytesByContentType[type] = cap;
+
+        Assert.Throws<InvalidOperationException>(o.Validate);
+    }
 }

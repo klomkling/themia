@@ -197,7 +197,13 @@ internal sealed partial class ConversationService
                 return null;
             }
 
-            var bytes = await ReadBoundedAsync(file.Content, options.MaxAttachmentBytesPerMessage - total, cancellationToken);
+            var bound = options.MaxAttachmentBytesPerMessage - total;
+            if (options.MaxAttachmentBytesByContentType.TryGetValue(declared, out var typeCap))
+            {
+                bound = Math.Min(bound, typeCap);
+            }
+
+            var bytes = await ReadBoundedAsync(file.Content, bound, cancellationToken);
             if (bytes is null || !AttachmentSniffer.Matches(declared, bytes))
             {
                 return null;

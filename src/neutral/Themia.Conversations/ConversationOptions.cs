@@ -1,3 +1,5 @@
+using Themia.Conversations.Internal;
+
 namespace Themia.Conversations;
 
 /// <summary>The limits and retention of the conversation store. Every cap has a default; <see cref="Validate"/> runs at registration, so a nonsense value fails at startup.</summary>
@@ -21,8 +23,18 @@ public sealed class ConversationOptions
     /// <summary>Total bytes of the attachments of one message. Default 10 MiB.</summary>
     public long MaxAttachmentBytesPerMessage { get; set; } = 10L * 1024 * 1024;
 
-    /// <summary>The content types an attachment may declare; the bytes must also look like the declared type. An explicit allow-list: no wildcard, never SVG. Default JPEG, PNG, WebP and PDF.</summary>
+    /// <summary>
+    /// The content types an attachment may declare; the bytes must also look like the declared type. An explicit allow-list: no wildcard, never SVG, and only types the package can
+    /// verify: JPEG, PNG, WebP, PDF, DOCX, XLSX, PPTX (macro-free OOXML; legacy .doc/.xls/.ppt and password-protected files are refused), and UTF-8 text/plain and text/csv.
+    /// Default JPEG, PNG, WebP and PDF.
+    /// </summary>
     public IList<string> AllowedAttachmentContentTypes { get; } = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
+
+    /// <summary>
+    /// A smaller byte cap for chosen content types, on top of <see cref="MaxAttachmentBytesPerMessage"/>: a type not listed has only the per-message cap. Keys are matched
+    /// ignoring case, must be on <see cref="AllowedAttachmentContentTypes"/>, and each cap must be positive and no larger than the per-message cap. Default empty.
+    /// </summary>
+    public IDictionary<string, long> MaxAttachmentBytesByContentType { get; } = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>How long an uploaded-but-not-posted file may stay in storage before the sweep deletes it. Default 1 hour.</summary>
     public TimeSpan AttachmentUploadGrace { get; set; } = TimeSpan.FromHours(1);
@@ -74,6 +86,14 @@ public sealed class ConversationOptions
         Require(MaxAttachmentsPerMessage > 0, nameof(MaxAttachmentsPerMessage), "must be positive");
         Require(MaxAttachmentBytesPerMessage > 0, nameof(MaxAttachmentBytesPerMessage), "must be positive");
         Require(AllowedAttachmentContentTypes.Count > 0 && AllowedAttachmentContentTypes.All(t => !string.IsNullOrWhiteSpace(t) && !t.Contains('*', StringComparison.Ordinal) && !t.Equals("image/svg+xml", StringComparison.OrdinalIgnoreCase)), nameof(AllowedAttachmentContentTypes), "must list explicit types, no wildcard and no SVG");
+        var unverifiable = AllowedAttachmentContentTypes.FirstOrDefault(t => !AttachmentTypes.IsSupported(t.Trim().ToLowerInvariant()));
+        Require(unverifiable is null, nameof(AllowedAttachmentContentTypes), $"names '{unverifiable}', which the package cannot verify; use jpeg, png, webp, pdf, docx, xlsx, pptx, text/plain or text/csv");
+        foreach (var (type, cap) in MaxAttachmentBytesByContentType)
+        {
+            Require(AllowedAttachmentContentTypes.Contains(type, StringComparer.OrdinalIgnoreCase), nameof(MaxAttachmentBytesByContentType), $"names '{type}', which is not on the allow-list");
+            Require(cap > 0 && cap <= MaxAttachmentBytesPerMessage, nameof(MaxAttachmentBytesByContentType), $"'{type}' must be positive and at most the per-message cap");
+        }
+
         Require(AttachmentUploadGrace > TimeSpan.Zero, nameof(AttachmentUploadGrace), "must be positive");
         Require(AttachmentDownloadLifetime > TimeSpan.Zero && AttachmentDownloadLifetime <= TimeSpan.FromMinutes(15), nameof(AttachmentDownloadLifetime), "must be positive and at most 15 minutes");
         Require(MaxAttachmentBytesPerConversation >= MaxAttachmentBytesPerMessage, nameof(MaxAttachmentBytesPerConversation), "must not be smaller than the per-message cap");

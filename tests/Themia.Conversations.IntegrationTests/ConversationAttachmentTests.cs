@@ -195,6 +195,74 @@ public abstract class ConversationAttachmentTests(ConversationEngineFixture fixt
         Assert.Equal(0, await CountAsync("conversation_attachment_uploads", conversation));
     }
 
+    private const string DocxType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+    private static byte[] DocxBytes(bool withMainPart = true)
+    {
+        using var stream = new MemoryStream();
+        using (var zip = new System.IO.Compression.ZipArchive(stream, System.IO.Compression.ZipArchiveMode.Create, leaveOpen: true))
+        {
+            foreach (var name in withMainPart ? new[] { "[Content_Types].xml", "word/document.xml" } : ["[Content_Types].xml", "word/x.txt"])
+            {
+                using var writer = new StreamWriter(zip.CreateEntry(name).Open());
+                writer.Write("<x/>");
+            }
+        }
+
+        return stream.ToArray();
+    }
+
+    [Fact]
+    public async Task Post_ShouldStoreADocxUnderItsOwnExtension_AndKeepTheBytesUnchanged()
+    {
+        var storage = new MemoryStorage();
+        var options = new ConversationOptions();
+        options.AllowedAttachmentContentTypes.Add(DocxType);
+        var service = Service(storage, options);
+        var (tenant, conversation, _) = await RoomAsync(service);
+        var bytes = DocxBytes();
+
+        var result = await service.PostAsync(Member("alice"), tenant, conversation, new PostMessage("m1", ""), [Upload("quote.exe", DocxType, bytes)]);
+
+        Assert.Equal(PostOutcome.Posted, result.Outcome);
+        var attachment = Assert.Single(Assert.Single((await service.ListAsync(Member("bob"), tenant, conversation, 0, 10)).Messages).Attachments);
+        Assert.Equal("quote.docx", attachment.FileName);
+        Assert.Equal(bytes, Assert.Single(storage.Objects.Values));
+    }
+
+    [Fact]
+    public async Task Post_ShouldRefuseADocx_WhenItIsNotAnOfficePackage_OrIsNotAllowed()
+    {
+        var storage = new MemoryStorage();
+        var allowed = new ConversationOptions();
+        allowed.AllowedAttachmentContentTypes.Add(DocxType);
+        var (tenant, conversation, _) = await RoomAsync(Service(storage));
+
+        var notAPackage = await Service(storage, allowed).PostAsync(Member("alice"), tenant, conversation, new PostMessage("m1", ""), [Upload("a.docx", DocxType, DocxBytes(withMainPart: false))]);
+        var notAllowed = await Service(storage).PostAsync(Member("alice"), tenant, conversation, new PostMessage("m2", ""), [Upload("a.docx", DocxType, DocxBytes())]);
+
+        Assert.Equal(PostOutcome.AttachmentRejected, notAPackage.Outcome);
+        Assert.Equal(PostOutcome.AttachmentRejected, notAllowed.Outcome);
+        Assert.Empty(storage.Objects);
+    }
+
+    [Fact]
+    public async Task Post_ShouldRefuseAFileOverItsTypeCap_ButAcceptOneUnderIt()
+    {
+        var storage = new MemoryStorage();
+        var options = new ConversationOptions();
+        options.MaxAttachmentBytesByContentType["application/pdf"] = 1000;
+        var service = Service(storage, options);
+        var (tenant, conversation, _) = await RoomAsync(service);
+
+        var over = await service.PostAsync(Member("alice"), tenant, conversation, new PostMessage("m1", ""), [Upload("big.pdf", "application/pdf", Pdf(2000))]);
+        var under = await service.PostAsync(Member("alice"), tenant, conversation, new PostMessage("m2", ""), [Upload("ok.pdf", "application/pdf", Pdf(500))]);
+
+        Assert.Equal(PostOutcome.AttachmentRejected, over.Outcome);
+        Assert.Equal(PostOutcome.Posted, under.Outcome);
+        Assert.Single(storage.Objects);
+    }
+
     [Fact]
     public async Task Post_ShouldReEncodeAnImage_SoTheExifMarkerNeverReachesStorage()
     {

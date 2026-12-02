@@ -27,6 +27,23 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+### Added
+
+- `IConversationCloser.CloseAsSystemAsync(actor, tenantId, conversationId)` (`Themia.Conversations`): a host job closes a room without joining it as a
+  participant. A separate interface, so an adopter's own `IConversationService` keeps compiling; registered by `AddThemiaConversations`. The actor must be
+  `ConversationActorKind.System` with a `UserRef` naming the job (anything else throws `ArgumentException`), and the host's `IConversationAccessPolicy` is asked
+  for `ConversationAction.Close` with that actor, so the default policy still denies. An unknown or foreign id answers `Refused`. No participant is created and
+  no message is posted. `IConversationService.CloseAsync` still refuses a system actor.
+- Document attachments (`Themia.Conversations`): `application/vnd.openxmlformats-officedocument.*` DOCX, XLSX and PPTX (macro-free packages only, checked by exact
+  main part with no decompression), and UTF-8 `text/plain` and `text/csv` can now go on `AllowedAttachmentContentTypes`. They are stored byte for byte and served as
+  downloads under the extension of the stored type (`x.exe` sent as DOCX is `x.docx`). Legacy `.doc/.xls/.ppt`, macro types and password-protected Office files
+  (OLE2) are refused. `MaxAttachmentBytesByContentType` adds a smaller cap per type, enforced before the file is buffered. The defaults are unchanged.
+
+### Changed
+
+- `ConversationOptions.Validate` now refuses an `AllowedAttachmentContentTypes` entry the package cannot verify (it used to refuse every upload of it at runtime), so a
+  host that allow-listed such a type fails at startup instead. The defaults and the types in use by known hosts are unaffected.
+
 ## [0.73.1] - 2026-12-02
 
 ### Added
