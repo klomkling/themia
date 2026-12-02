@@ -360,12 +360,12 @@ Themia.ETax.TaxDocumentIssueResult.DocumentId.init -> void
 Themia.ETax.TaxDocumentIssueResult.Errors.get -> System.Collections.Generic.IReadOnlyList<Themia.ETax.TaxDocumentValidationError>!
 Themia.ETax.TaxDocumentIssueResult.Errors.init -> void
 Themia.ETax.TaxDocumentService
-Themia.ETax.TaxDocumentService.TaxDocumentService(Themia.ETax.ITaxDocumentStore! store, Themia.ETax.ITaxDocumentNumberSource! numbers, Themia.ETax.TaxDocumentRenderer! renderer, Themia.ETax.TaxDocumentValidationOptions! validation, System.TimeProvider! clock, Microsoft.Extensions.Logging.ILogger<Themia.ETax.TaxDocumentService!>! logger) -> void
+Themia.ETax.TaxDocumentService.TaxDocumentService(Themia.ETax.ITaxDocumentStore! store, Themia.ETax.ITaxDocumentNumberSource! numbers, Themia.ETax.ITaxDocumentPdfRenderer! renderer, Themia.ETax.TaxDocumentValidationOptions! validation, System.TimeProvider! clock, Microsoft.Extensions.Logging.ILogger<Themia.ETax.TaxDocumentService!>! logger) -> void
 Themia.ETax.TaxDocumentService.IssueAsync(System.Data.Common.DbTransaction! tx, Themia.ETax.IssueTaxDocumentRequest! request, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.ETax.TaxDocumentIssueResult!>!
 Themia.ETax.TaxDocumentService.RenderCopyAsync(System.Guid id, string! sellerId, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.ETax.TaxDocumentRender?>!
 Themia.ETax.TaxDocumentService.RequeueAsync(System.Guid id, string! sellerId, string! requestedBy, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Themia.ETax.TaxDocumentSender
-Themia.ETax.TaxDocumentSender.TaxDocumentSender(Themia.ETax.ITaxDocumentStore! store, Themia.ETax.ITaxDocumentMailer! mailer, Themia.ETax.ITaxDocumentFailureHandler! failureHandler, Themia.ETax.TaxDocumentRenderer! renderer, Themia.ETax.TaxDocumentSendOptions! options, System.TimeProvider! clock, Microsoft.Extensions.Logging.ILogger<Themia.ETax.TaxDocumentSender!>! logger) -> void
+Themia.ETax.TaxDocumentSender.TaxDocumentSender(Themia.ETax.ITaxDocumentStore! store, Themia.ETax.ITaxDocumentMailer! mailer, Themia.ETax.ITaxDocumentFailureHandler! failureHandler, Themia.ETax.ITaxDocumentPdfRenderer! renderer, Themia.ETax.TaxDocumentSendOptions! options, System.TimeProvider! clock, Microsoft.Extensions.Logging.ILogger<Themia.ETax.TaxDocumentSender!>! logger) -> void
 Themia.ETax.TaxDocumentSender.RunOnceAsync(System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
 static Microsoft.Extensions.DependencyInjection.ThemiaETaxServiceCollectionExtensions.AddThemiaETaxDocuments(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Themia.ETax.TaxDocumentSendOptions!>! configure, System.Action<Themia.ETax.TaxDocumentValidationOptions!>? configureValidation = null, System.Action<Themia.Pdf.ThemiaPdfOptions!>? configurePdf = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 Themia.ETax.TaxDocumentLeaseHandling
@@ -378,7 +378,7 @@ Themia.ETax.ThaiBahtTextEtMode
 Themia.ETax.ThaiBahtTextEtMode.Always = 0 -> Themia.ETax.ThaiBahtTextEtMode
 Themia.ETax.ThaiBahtTextEtMode.TensOnly = 1 -> Themia.ETax.ThaiBahtTextEtMode
 const Themia.ETax.TaxDocumentTemplates.LatestVersion = "3" -> string!
-Themia.ETax.TaxDocumentService.TaxDocumentService(Themia.ETax.ITaxDocumentStore! store, Themia.ETax.ITaxDocumentNumberSource! numbers, Themia.ETax.TaxDocumentRenderer! renderer, Themia.ETax.TaxDocumentValidationOptions! validation, Themia.ETax.TaxDocumentTemplateOptions! templates, System.TimeProvider! clock, Microsoft.Extensions.Logging.ILogger<Themia.ETax.TaxDocumentService!>! logger) -> void
+Themia.ETax.TaxDocumentService.TaxDocumentService(Themia.ETax.ITaxDocumentStore! store, Themia.ETax.ITaxDocumentNumberSource! numbers, Themia.ETax.ITaxDocumentPdfRenderer! renderer, Themia.ETax.TaxDocumentValidationOptions! validation, Themia.ETax.TaxDocumentTemplateOptions! templates, System.TimeProvider! clock, Microsoft.Extensions.Logging.ILogger<Themia.ETax.TaxDocumentService!>! logger) -> void
 Themia.ETax.TaxDocumentTemplateOptions
 Themia.ETax.TaxDocumentTemplateOptions.TaxDocumentTemplateOptions() -> void
 Themia.ETax.TaxDocumentTemplateOptions.TemplateVersion.get -> string!
@@ -431,7 +431,7 @@ Themia.ETax.TaxDocumentLogoException.LogoSha256.get -> string!
 Themia.ETax.TaxDocumentLogoException.TaxDocumentLogoException(string! logoSha256) -> void
 Themia.ETax.TaxDocumentRenderer.RenderForSellerAsync(string! sellerId, Themia.ETax.TaxDocumentSnapshot! snapshot, string! templateVersion, Themia.ETax.TaxDocumentMarker marker, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.ETax.TaxDocumentRender!>!
 Themia.ETax.TaxDocumentRenderer.TaxDocumentRenderer(Themia.Pdf.IVersionedPdfRenderer! pdf, Themia.ETax.ITaxDocumentLogoSource! logos) -> void
-Themia.ETax.TaxDocumentService.TaxDocumentService(Themia.ETax.ITaxDocumentStore! store, Themia.ETax.ITaxDocumentNumberSource! numbers, Themia.ETax.TaxDocumentRenderer! renderer, Themia.ETax.TaxDocumentValidationOptions! validation, Themia.ETax.TaxDocumentTemplateOptions! templates, Themia.ETax.ITaxDocumentLogoSource! logos, System.TimeProvider! clock, Microsoft.Extensions.Logging.ILogger<Themia.ETax.TaxDocumentService!>! logger) -> void
+Themia.ETax.TaxDocumentService.TaxDocumentService(Themia.ETax.ITaxDocumentStore! store, Themia.ETax.ITaxDocumentNumberSource! numbers, Themia.ETax.ITaxDocumentPdfRenderer! renderer, Themia.ETax.TaxDocumentValidationOptions! validation, Themia.ETax.TaxDocumentTemplateOptions! templates, Themia.ETax.ITaxDocumentLogoSource! logos, System.TimeProvider! clock, Microsoft.Extensions.Logging.ILogger<Themia.ETax.TaxDocumentService!>! logger) -> void
 Themia.ETax.TaxDocumentSnapshot.LogoSha256.get -> string?
 Themia.ETax.TaxDocumentSnapshot.LogoSha256.init -> void
 Themia.ETax.TaxDocumentTemplateOptions.Logo.get -> Themia.ETax.TaxDocumentLogo?
@@ -462,3 +462,7 @@ Themia.ETax.TaxDocumentTypstData.Files.init -> void
 Themia.ETax.TaxDocumentTypstData.TaxDocumentTypstData(string! DataJson, System.DateTimeOffset CreationTimestampUtc) -> void
 static Themia.ETax.TaxDocumentTypstData.ForTaxV1(Themia.ETax.TaxDocumentSnapshot! snapshot, Themia.ETax.TaxDocumentMarker marker = Themia.ETax.TaxDocumentMarker.Original) -> Themia.ETax.TaxDocumentTypstData!
 static Themia.ETax.TaxDocumentTypstData.ForTaxV2(Themia.ETax.TaxDocumentSnapshot! snapshot, Themia.ETax.TaxDocumentMarker marker = Themia.ETax.TaxDocumentMarker.Original, Themia.ETax.TaxDocumentLogo? logo = null) -> Themia.ETax.TaxDocumentTypstData!
+Themia.ETax.ITaxDocumentPdfRenderer
+Themia.ETax.ITaxDocumentPdfRenderer.RenderForSellerAsync(string! sellerId, Themia.ETax.TaxDocumentSnapshot! snapshot, string! templateVersion, Themia.ETax.TaxDocumentMarker marker, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.ETax.TaxDocumentRender!>!
+Themia.ETax.ITaxDocumentPdfRenderer.Supports(string! templateVersion) -> bool
+Themia.ETax.TaxDocumentRenderer.Supports(string! templateVersion) -> bool

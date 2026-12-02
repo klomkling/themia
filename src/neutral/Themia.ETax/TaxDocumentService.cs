@@ -13,7 +13,7 @@ public sealed class TaxDocumentService
 
     private readonly ITaxDocumentStore _store;
     private readonly ITaxDocumentNumberSource _numbers;
-    private readonly TaxDocumentRenderer _renderer;
+    private readonly ITaxDocumentPdfRenderer _renderer;
     private readonly TaxDocumentValidationOptions _validation;
     private readonly ITaxDocumentLogoSource _logos;
     private readonly string _templateVersion;
@@ -30,7 +30,7 @@ public sealed class TaxDocumentService
     public TaxDocumentService(
         ITaxDocumentStore store,
         ITaxDocumentNumberSource numbers,
-        TaxDocumentRenderer renderer,
+        ITaxDocumentPdfRenderer renderer,
         TaxDocumentValidationOptions validation,
         TimeProvider clock,
         ILogger<TaxDocumentService> logger)
@@ -49,7 +49,7 @@ public sealed class TaxDocumentService
     public TaxDocumentService(
         ITaxDocumentStore store,
         ITaxDocumentNumberSource numbers,
-        TaxDocumentRenderer renderer,
+        ITaxDocumentPdfRenderer renderer,
         TaxDocumentValidationOptions validation,
         TaxDocumentTemplateOptions templates,
         TimeProvider clock,
@@ -70,7 +70,7 @@ public sealed class TaxDocumentService
     public TaxDocumentService(
         ITaxDocumentStore store,
         ITaxDocumentNumberSource numbers,
-        TaxDocumentRenderer renderer,
+        ITaxDocumentPdfRenderer renderer,
         TaxDocumentValidationOptions validation,
         TaxDocumentTemplateOptions templates,
         ITaxDocumentLogoSource logos,
@@ -84,6 +84,8 @@ public sealed class TaxDocumentService
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _numbers = numbers ?? throw new ArgumentNullException(nameof(numbers));
         _renderer = renderer ?? throw new ArgumentNullException(nameof(renderer));
+        if (!_renderer.Supports(_templateVersion))
+            throw new InvalidOperationException($"The registered {nameof(ITaxDocumentPdfRenderer)} cannot print template version '{_templateVersion}'; register the renderer for it.");
         _validation = validation ?? throw new ArgumentNullException(nameof(validation));
         _clock = clock ?? throw new ArgumentNullException(nameof(clock));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));

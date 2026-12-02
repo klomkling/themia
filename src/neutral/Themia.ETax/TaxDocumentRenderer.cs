@@ -9,7 +9,7 @@ namespace Themia.ETax;
 /// pinned template version, never today's VAT or withholding policy, so a later copy matches the original except
 /// for its marker. Does not validate (stored documents are never re-validated) and does not log.
 /// </summary>
-public sealed class TaxDocumentRenderer
+public sealed class TaxDocumentRenderer : ITaxDocumentPdfRenderer
 {
     private static readonly Lazy<string> FontCss = new(TaxDocumentRenderModel.FontFaceCss);
 
@@ -73,6 +73,9 @@ public sealed class TaxDocumentRenderer
         _pdf = pdf ?? throw new ArgumentNullException(nameof(pdf));
         _logos = logos ?? throw new ArgumentNullException(nameof(logos));
     }
+
+    /// <inheritdoc/>
+    public bool Supports(string templateVersion) => TaxDocumentTemplates.IsSupported(templateVersion);
 
     /// <summary>Renders <paramref name="snapshot"/> with the template it was issued under, and the logo it was issued with, found for <paramref name="sellerId"/>.</summary>
     /// <param name="sellerId">The seller the document belongs to.</param>

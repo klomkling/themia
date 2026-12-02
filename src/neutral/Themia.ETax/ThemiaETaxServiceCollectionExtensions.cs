@@ -8,7 +8,7 @@ namespace Microsoft.Extensions.DependencyInjection;
 public static class ThemiaETaxServiceCollectionExtensions
 {
     /// <summary>
-    /// Registers <see cref="TaxDocumentRenderer"/> and the Themia.Pdf services it prints with
+    /// Registers <see cref="TaxDocumentRenderer"/> (also as the default <see cref="ITaxDocumentPdfRenderer"/>, unless an adopter registered one first) and the Themia.Pdf services it prints with
     /// (<see cref="IVersionedPdfRenderer"/>). Idempotent.
     /// </summary>
     /// <param name="services">The service collection.</param>
@@ -23,6 +23,7 @@ public static class ThemiaETaxServiceCollectionExtensions
         var templates = TemplateOptionsOf(services);
         services.TryAddSingleton<ITaxDocumentLogoSource>(new OptionsTaxDocumentLogoSource(templates));
         services.TryAddSingleton<TaxDocumentRenderer>();
+        services.TryAddSingleton<ITaxDocumentPdfRenderer>(sp => sp.GetRequiredService<TaxDocumentRenderer>());
         return services;
     }
 
