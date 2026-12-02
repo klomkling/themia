@@ -27,6 +27,8 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+## [0.73.0] - 2026-12-02
+
 ### Added
 
 - `TypstTaxDocumentRenderer` (`Themia.ETax.Typst`): the concrete `ITypstTaxDocumentRenderer` that prints stored `tax/v2` (receipt) and
