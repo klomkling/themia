@@ -42,7 +42,7 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 ### Changed
 
 - `ConversationOptions.Validate` now refuses an `AllowedAttachmentContentTypes` entry the package cannot verify (it used to refuse every upload of it at runtime), so a
-  host that allow-listed such a type fails at startup instead. The defaults and the types in use by known hosts are unaffected.
+  host that allow-listed such a type fails at startup instead. Entries match in any case but are not trimmed: `" application/pdf "` now fails at startup. The defaults and the types in use by known hosts are unaffected.
 
 ## [0.73.1] - 2026-12-02
 

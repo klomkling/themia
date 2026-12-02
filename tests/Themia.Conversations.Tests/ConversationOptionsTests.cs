@@ -66,6 +66,15 @@ public sealed class ConversationOptionsTests
         Assert.Null(Record.Exception(o.Validate));
     }
 
+    [Fact]
+    public void Validate_ShouldAccept_AnAllowListEntryInAnyCase()
+    {
+        var o = new ConversationOptions();
+        o.AllowedAttachmentContentTypes.Add("Application/PDF");
+
+        Assert.Null(Record.Exception(o.Validate));
+    }
+
     [Theory]
     [InlineData("application/msword")]
     [InlineData("text/html")]

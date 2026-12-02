@@ -23,7 +23,7 @@ internal static class AttachmentTypes
 
     private sealed record Entry(string Extension, Func<byte[], bool> Verify, bool IsImage = false);
 
-    private static readonly Dictionary<string, Entry> Table = new(StringComparer.Ordinal)
+    private static readonly Dictionary<string, Entry> Table = new(StringComparer.OrdinalIgnoreCase)
     {
         ["image/jpeg"] = new(".jpg", b => b.AsSpan().StartsWith(Jpeg), IsImage: true),
         ["image/png"] = new(".png", b => b.AsSpan().StartsWith(Png), IsImage: true),
