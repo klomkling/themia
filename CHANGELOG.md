@@ -29,6 +29,15 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ### Added
 
+- `Themia.ETax`: `ITaxDocumentTemplateCatalog` says what each stored template version prints, at issue time: `IsSupported`,
+  `StoredVersionFor(configured, kind)`, `PrintsForm`, `PrintsPaymentMethod`, `PrintsDiscount`, `HasLogoSlot`. The default,
+  `LegacyTaxDocumentTemplateCatalog`, answers for versions "1" to "7" exactly as before, so nothing changes until an app registers
+  another catalog. A configured family id can store a different module per kind (a receipt "tax/v2", a credit or debit note
+  "taxnote/v2": both fit the `varchar(10)` column). `TaxDocumentService` has a constructor taking the catalog; it checks every
+  kind's stored version against the catalog and the renderer when built, refuses a form, payment method or discount the stored
+  version does not print BEFORE a number is allocated, and stamps the per-kind version. The sender still asks only the renderer
+  (`Supports`), so rows issued under "1".."7" keep printing whatever catalog is registered.
+- `Themia.ETax` (behaviour change): `ConfigureThemiaETaxTemplates` no longer rejects an unknown `TemplateVersion` at registration, because the catalog may be registered after it; a blank id still throws there. An unknown version now fails with `InvalidOperationException` when `TaxDocumentService` is first resolved (startup if resolved eagerly).
 - `Themia.ETax`: `ITaxDocumentPdfRenderer` (`Supports(version)` + `RenderForSellerAsync`) is the seam `TaxDocumentSender`
   and `TaxDocumentService` render through, so an app can change the snapshot-to-PDF step without forking the lease, retry
   and evidence logic. `TaxDocumentRenderer` (Chromium) implements it and `AddThemiaETaxRendering` registers it as the
