@@ -18,3 +18,7 @@ Themia.ETax.Typst.TypstTaxDocumentTemplateCatalog.TypstTaxDocumentTemplateCatalo
 Themia.ETax.Typst.ITypstTaxDocumentRenderer
 Themia.ETax.Typst.ThemiaETaxTypstServiceCollectionExtensions
 static Themia.ETax.Typst.ThemiaETaxTypstServiceCollectionExtensions.AddThemiaETaxTypst(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Themia.ETax.Typst.TypstTaxDocumentRenderer
+Themia.ETax.Typst.TypstTaxDocumentRenderer.RenderForSellerAsync(string! sellerId, Themia.ETax.TaxDocumentSnapshot! snapshot, string! templateVersion, Themia.ETax.TaxDocumentMarker marker, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.ETax.TaxDocumentRender!>!
+Themia.ETax.Typst.TypstTaxDocumentRenderer.Supports(string! templateVersion) -> bool
+Themia.ETax.Typst.TypstTaxDocumentRenderer.TypstTaxDocumentRenderer(Themia.Pdf.Typst.ITypstPdfRenderer! typst, Themia.ETax.ITaxDocumentLogoSource! logos) -> void
