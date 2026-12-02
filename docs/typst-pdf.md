@@ -115,6 +115,10 @@ PO number, sales rep or due date. Every optional block is guarded, so absent dat
   page, so keep the app's reason short.
 - The label wording follows the Handlebars v6 note and is **pending counsel review**.
 
+### Buyer lines and fonts
+
+`TaxDocumentTypstData.BuyerLines(snapshot)` gives the lines the buyer card prints, for previews. Glyph coverage: `TaxDocumentFontCoverage` derives from the embedded Sarabun cmap and Issue validation runs before any template version is chosen, so a buyer name that issues also prints under the Typst modules.
+
 ### Versioning rule
 
 A released `vN` is **immutable**. A change, however small, is a new `vN+1`; the app moves its template to it by
