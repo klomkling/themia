@@ -6,7 +6,7 @@ namespace Themia.ETax;
 
 /// <summary>
 /// The <c>data.json</c> and PDF creation instant for rendering a <see cref="TaxDocumentSnapshot"/> with the
-/// shared Typst module <c>/themia/tax/v1/tax.typ</c>. One deterministic mapping, so every app that adopts the
+/// shared Typst module <c>/themia/tax/v1/tax.typ</c> or <c>/themia/tax/v2/tax.typ</c>. One deterministic mapping, so every app that adopts the
 /// module prints the same bytes for the same snapshot.
 /// </summary>
 /// <param name="DataJson">The JSON document the module reads (<c>json("data.json")</c>).</param>
@@ -15,6 +15,12 @@ public sealed record TaxDocumentTypstData(string DataJson, DateTimeOffset Creati
 {
     // DataJson carries buyer name, address and tax id: keep it out of ToString() so it never reaches a log line.
     private bool PrintMembers(StringBuilder builder) => false;
+
+    /// <summary>
+    /// Files the module reads next to <c>main.typ</c> (name to bytes): the seller's logo for <c>tax/v2</c> when the document carries one,
+    /// otherwise null. Pass it as <c>TypstDocument.Files</c>.
+    /// </summary>
+    public IReadOnlyDictionary<string, byte[]>? Files { get; init; }
 
     /// <summary>
     /// Builds the data for <c>tax/v1</c>: the A4 portrait full receipt / tax invoice, Thai and English, paged by
@@ -31,39 +37,99 @@ public sealed record TaxDocumentTypstData(string DataJson, DateTimeOffset Creati
     public static TaxDocumentTypstData ForTaxV1(TaxDocumentSnapshot snapshot, TaxDocumentMarker marker = TaxDocumentMarker.Original)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
-        EnsureSupported(snapshot, marker);
-
-        var model = TaxDocumentPagedModel.Build(
-            snapshot, marker, fontCss: string.Empty, ThaiBahtTextEtMode.TensOnly, logo: null, TaxDocumentPageSize.A4Portrait);
-        var json = snapshot.Payment is null ? WithEmptyPayment(model) : JsonSerializer.Serialize(model);
-        var issued = new DateTimeOffset(snapshot.IssueDate.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
-        return new TaxDocumentTypstData(json, issued);
+        EnsureSupportedV1(snapshot, marker);
+        return Build(snapshot, marker, TaxDocumentPageSize.A4Portrait);
     }
 
-    private static void EnsureSupported(TaxDocumentSnapshot snapshot, TaxDocumentMarker marker)
+    /// <summary>
+    /// Builds the data for <c>tax/v2</c>: the same A4 portrait full receipt / tax invoice and the same JSON as
+    /// <see cref="ForTaxV1"/>, in the card-and-chip layout. Unlike <c>tax/v1</c> it prints a replacement reference
+    /// (the correction flow), the cancelled mark (a watermark) and the seller's logo. The output is frozen for <c>tax/v2</c>.
+    /// </summary>
+    /// <param name="snapshot">The issued snapshot. Never read live master data on a resend.</param>
+    /// <param name="marker">Original, Copy or <see cref="TaxDocumentMarker.CancelledCopy"/>.</param>
+    /// <returns>The data JSON and the creation timestamp to pass to the Typst renderer.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is null.</exception>
+    /// <exception cref="NotSupportedException">
+    /// <c>tax/v2</c> cannot print this input and would change the issued document: a credit note, a debit note, an
+    /// abbreviated form.
+    /// </exception>
+    /// <exception cref="TaxDocumentLogoException">The snapshot records a logo and <paramref name="logo"/> is missing or is a different image.</exception>
+    /// <exception cref="ArgumentException"><paramref name="logo"/> is given but the snapshot records none: an image the document was not issued with is never printed.</exception>
+    /// <param name="logo">The image whose SHA-256 the snapshot records (<see cref="TaxDocumentSnapshot.LogoSha256"/>), or null when it records none.</param>
+    public static TaxDocumentTypstData ForTaxV2(TaxDocumentSnapshot snapshot, TaxDocumentMarker marker = TaxDocumentMarker.Original, TaxDocumentLogo? logo = null)
     {
-        if (snapshot.Kind == TaxDocumentKind.CreditNote)
-            throw Unsupported("a credit note");
-        if (snapshot.Kind == TaxDocumentKind.DebitNote)
-            throw Unsupported("a debit note");
-        if (snapshot.Form == TaxDocumentForm.Abbreviated)
-            throw Unsupported("an abbreviated form");
+        ArgumentNullException.ThrowIfNull(snapshot);
+        EnsureSupportedV2(snapshot, marker);
+        return Build(snapshot, marker, TaxDocumentPageSize.A4PortraitSpaced, ResolveLogo(snapshot, logo));
+    }
+
+    private static TaxDocumentLogo? ResolveLogo(TaxDocumentSnapshot snapshot, TaxDocumentLogo? logo)
+    {
+        if (snapshot.LogoSha256 is null)
+            return logo is null ? null : throw new ArgumentException("The snapshot records no logo; the document was not issued with one.", nameof(logo));
+        if (logo is null || !string.Equals(logo.Sha256, snapshot.LogoSha256, StringComparison.Ordinal))
+            throw new TaxDocumentLogoException(snapshot.LogoSha256);
+        return logo;
+    }
+
+    // The paged model is built without a logo (it would emit a data URI); a logo adds the file name to the JSON and the bytes to Files.
+    private static TaxDocumentTypstData Build(TaxDocumentSnapshot snapshot, TaxDocumentMarker marker, TaxDocumentPageSize size, TaxDocumentLogo? logo = null)
+    {
+        var model = TaxDocumentPagedModel.Build(
+            snapshot, marker, fontCss: string.Empty, ThaiBahtTextEtMode.TensOnly, logo: null, size);
+        var json = snapshot.Payment is null ? WithEmptyPayment(model) : JsonSerializer.Serialize(model);
+        var issued = new DateTimeOffset(snapshot.IssueDate.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+        if (logo is null)
+            return new TaxDocumentTypstData(json, issued);
+
+        var node = JsonNode.Parse(json)!.AsObject();
+        node["logo"] = logo.TypstFileName;
+        return new TaxDocumentTypstData(node.ToJsonString(), issued)
+        {
+            Files = new Dictionary<string, byte[]> { [logo.TypstFileName] = logo.CopyBytes() },
+        };
+    }
+
+    private static void EnsureSupportedV1(TaxDocumentSnapshot snapshot, TaxDocumentMarker marker)
+    {
+        EnsureShared(snapshot, "tax/v1");
         if (snapshot.LogoSha256 is not null)
-            throw Unsupported("a logo");
+            throw Unsupported("tax/v1", "a logo");
         if (snapshot.Replacement is not null)
-            throw Unsupported("a replacement reference");
+            throw Unsupported("tax/v1", "a replacement reference");
         if (marker == TaxDocumentMarker.CancelledCopy)
-            throw Unsupported("the cancelled mark");
+            throw Unsupported("tax/v1", "the cancelled mark");
 
         // Fail closed: a kind, form or marker added later is refused until a module version prints it.
         if (snapshot.Kind != TaxDocumentKind.TaxInvoiceReceipt
             || snapshot.Form != TaxDocumentForm.Full
             || marker is not (TaxDocumentMarker.Original or TaxDocumentMarker.Copy))
-            throw Unsupported("this kind, form or marker");
+            throw Unsupported("tax/v1", "this kind, form or marker");
     }
 
-    private static NotSupportedException Unsupported(string what) =>
-        new($"The Typst tax/v1 module cannot print {what}; rendering it would change the issued document.");
+    private static void EnsureSupportedV2(TaxDocumentSnapshot snapshot, TaxDocumentMarker marker)
+    {
+        EnsureShared(snapshot, "tax/v2");
+
+        if (snapshot.Kind != TaxDocumentKind.TaxInvoiceReceipt
+            || snapshot.Form != TaxDocumentForm.Full
+            || marker is not (TaxDocumentMarker.Original or TaxDocumentMarker.Copy or TaxDocumentMarker.CancelledCopy))
+            throw Unsupported("tax/v2", "this kind, form or marker");
+    }
+
+    private static void EnsureShared(TaxDocumentSnapshot snapshot, string module)
+    {
+        if (snapshot.Kind == TaxDocumentKind.CreditNote)
+            throw Unsupported(module, "a credit note");
+        if (snapshot.Kind == TaxDocumentKind.DebitNote)
+            throw Unsupported(module, "a debit note");
+        if (snapshot.Form == TaxDocumentForm.Abbreviated)
+            throw Unsupported(module, "an abbreviated form");
+    }
+
+    private static NotSupportedException Unsupported(string module, string what) =>
+        new($"The Typst {module} module cannot print {what}; rendering it would change the issued document.");
 
     // A receipt may have no Payment; tax/v1 reads payment.cash and fails on none, so print the row with empty boxes.
     private static string WithEmptyPayment(object model)

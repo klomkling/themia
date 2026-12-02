@@ -31,6 +31,7 @@ Embedded in the package and written into every render at `/themia/<name>/v<N>/`:
 | --- | --- |
 | `/themia/th/v1/th.typ` | `th-setup` (Sarabun, Thai text), `rule`, `en`, `bold`, `some`, `tick` |
 | `/themia/tax/v1/tax.typ` | `tax-document(data)`, plus `head`, `items-table`, `summary`, `payment-row`, `foot` |
+| `/themia/tax/v2/tax.typ` | `tax-document(data)` in the Stitch layout, plus `head`, `items-table`, `totals-stack`, `payment-row`, `signature-boxes`, `foot`, `chip`, `card`, `money-cell` |
 
 ```typst
 #import "/themia/tax/v1/tax.typ": tax-document
@@ -57,6 +58,35 @@ prints the payment row with empty boxes. It throws `NotSupportedException` for i
 than render a document that differs from the issued one: credit and debit notes, the abbreviated form, a snapshot
 with a logo or a replacement reference, and `TaxDocumentMarker.CancelledCopy` (no cancelled mark in `v1`).
 Those need a later module version.
+
+### tax/v2
+
+`tax/v2` is the owner's Stitch layout (Sarabun only, navy/tint palette, marker pill, buyer and number cards, tinted
+table head, amount-in-words card, totals stack with a filled grand-total or net-received bar, receiver and authorised
+signature boxes). It reads the **same data JSON as `tax/v1`** plus an optional `logo`; it prints no remarks,
+PO number, sales rep or due date. Every optional block is guarded, so absent data leaves no empty box.
+
+- Feed it with `TaxDocumentTypstData.ForTaxV2(snapshot, marker)`. Unlike `ForTaxV1` it accepts a **replacement
+  reference** (printed in the number card as "ใบแทนของเลขที่ (Replaces) ...") and `TaxDocumentMarker.CancelledCopy`
+  (a diagonal "ยกเลิก CANCELLED" watermark, text not colour). It still throws `NotSupportedException` for credit and
+  debit notes, the abbreviated form, and any undefined kind, form or marker.
+- **Logo (optional).** `ForTaxV2(snapshot, marker, logo)` sets `logo` to `logo.png` or `logo.jpg` and returns the bytes
+  in `TaxDocumentTypstData.Files`; pass `Files` to `TypstDocument` so typst finds the file next to `main.typ`. The snapshot
+  must record `LogoSha256` and the supplied `TaxDocumentLogo` must match it (`TaxDocumentLogoException` otherwise; a logo
+  for a snapshot without a hash is an `ArgumentException`). The image sits left of the seller block on every page, at most
+  16 mm high (13 mm on the compact head of later pages) and 40 mm wide, aspect ratio kept. Without a logo the layout is
+  unchanged. PNG and JPEG only (<= 256 KB); typst also decodes CMYK, 16-bit and progressive files (covered by tests).
+- Vertical rhythm is 1.5x `th/v1`'s everywhere: text leading (0.93em, set inside `tax-document`), the gaps between
+  the seller, buyer and document blocks, the item table head and rows, the totals stack, the payment and received-by
+  rows and the signature lines. A template that imports only `head` / `items-table` keeps the `th/v1` rhythm.
+- Paging is the caller's, as in `v1`: the 40-line sample renders as 3 pages with the table head repeated and carried
+  sums. `tax/v2` has its own page budget (`TaxDocumentPageSize.A4PortraitSpaced`): 9 rows alone, 9 then 11 with the
+  closing blocks, 20 on a middle page, measured on a worst-case receipt. The `tax/v1` budget is unchanged.
+- Figures: Sarabun has a fixed digit advance, so right-aligned columns line up without `number-width: "tabular"`.
+  Measured with Typst `measure()`: "1111.11", "0000.00" and "8888.88" are all 35.52pt regular (36.81pt bold), in both
+  proportional and tabular mode.
+- `v1` stays shipped and byte-frozen; an app moves by changing the import path and calling `ForTaxV2`.
+- Helpers prefixed `int-` inside the module are internal, not API.
 
 ### Versioning rule
 

@@ -8,6 +8,9 @@ internal enum TaxDocumentPageSize
 
     /// <summary>A5 landscape, 210 x 148 mm (version "5"): a small form; a single page keeps its table at the form's full height.</summary>
     A5Landscape,
+
+    /// <summary>A4 portrait for the Typst <c>tax/v2</c> and <c>taxnote/v2</c> modules, whose rows and gaps are 1.5x as tall, so fewer lines fit a page.</summary>
+    A4PortraitSpaced,
 }
 
 /// <summary>Which part of a document a page carries.</summary>
@@ -36,6 +39,15 @@ internal readonly record struct TaxDocumentPagePlan(TaxDocumentPageRole Role, in
 /// </summary>
 internal static class TaxDocumentPageLayout
 {
+    // The spaced A4 page (Typst tax/v2) has rows and gaps 1.5x as tall. Measured with typst 0.15.1 and the embedded Sarabun on a worst-case receipt:
+    // a discount with withholding, a replacement reference, two-line addresses and every eighth description wrapped to two lines.
+    // A receipt page fits 9 such lines alone, 20 in the middle and 11 as the last page; the budget keeps a row or two of slack.
+    private const int SpacedSingleRows = 9;
+    private const int SpacedMiddleRows = 20;
+    private const int SpacedLastRows = 11;
+
+    private static int SpacedNoteRows() => throw new NotSupportedException("The spaced credit/debit note page budget is measured with its Typst module (taxnote/v2).");
+
     // A receipt page with the full header, the buyer box, and the totals, payment and signature blocks. A credit note spends the room of the reason block.
     // A5 is the designer's page budget (six rows; a credit note four). The A5 receipt's last page is nine rows, but seven when a discount is printed: a discount and withholding together spill the signature block onto an extra page at nine (measured on Chromium: eight fit, nine spill). Receipts without a discount keep nine, so a document issued before discounts paginates and renders byte-identically. A4 was measured on Chromium (a receipt with withholding rows fits 35 lines, a credit
     // note 33; a middle page 42; the last page 37 and 35) and set three to four rows lower, so a two-line address or a wrapped description still fits.
@@ -43,18 +55,27 @@ internal static class TaxDocumentPageLayout
     {
         (TaxDocumentPageSize.A4Portrait, true) => 32,
         (TaxDocumentPageSize.A4Portrait, false) => 30,
+        (TaxDocumentPageSize.A4PortraitSpaced, true) => SpacedSingleRows,
+        (TaxDocumentPageSize.A4PortraitSpaced, false) => SpacedNoteRows(),
         (_, true) => 6,
         _ => 4,
     };
 
     // A middle page: compact header, no buyer box, no closing blocks.
-    public static int MiddlePageRows(TaxDocumentPageSize size, TaxDocumentKind kind) => size == TaxDocumentPageSize.A4Portrait ? 38 : 12;
+    public static int MiddlePageRows(TaxDocumentPageSize size, TaxDocumentKind kind) => size switch
+    {
+        TaxDocumentPageSize.A4Portrait => 38,
+        TaxDocumentPageSize.A4PortraitSpaced => SpacedMiddleRows,
+        _ => 12,
+    };
 
     // The last page: compact header (no buyer box) and all the closing blocks.
     public static int LastPageRows(TaxDocumentPageSize size, TaxDocumentKind kind, bool discounted = false) => (size, kind == TaxDocumentKind.TaxInvoiceReceipt) switch
     {
         (TaxDocumentPageSize.A4Portrait, true) => 34,
         (TaxDocumentPageSize.A4Portrait, false) => 32,
+        (TaxDocumentPageSize.A4PortraitSpaced, true) => SpacedLastRows,
+        (TaxDocumentPageSize.A4PortraitSpaced, false) => SpacedNoteRows(),
         (_, true) => discounted ? 7 : 9,
         _ => 5,
     };

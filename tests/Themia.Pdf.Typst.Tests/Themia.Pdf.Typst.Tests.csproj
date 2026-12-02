@@ -20,6 +20,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Fixtures/*.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Fixtures/Logos/*" CopyToOutputDirectory="PreserveNewest" LinkBase="Fixtures/Logos" />
     <Content Include="../../src/neutral/Themia.Pdf.Typst/typst-assets.manifest" Link="typst-assets.manifest" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>

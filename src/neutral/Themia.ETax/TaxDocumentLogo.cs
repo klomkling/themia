@@ -38,5 +38,10 @@ public sealed class TaxDocumentLogo
     /// <summary>Lowercase hex SHA-256 of the image bytes: what a document records to find this logo again.</summary>
     public string Sha256 { get; }
 
+    /// <summary>The file name a Typst module reads the logo from: fixed per media type, never taken from input.</summary>
+    internal string TypstFileName => MediaType == "image/png" ? "logo.png" : "logo.jpg";
+
+    internal byte[] CopyBytes() => (byte[])_bytes.Clone();
+
     internal string ToDataUri() => $"data:{MediaType};base64,{Convert.ToBase64String(_bytes)}";
 }
