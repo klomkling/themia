@@ -24,7 +24,7 @@ route is never hit.
 
 | request | response |
 | --- | --- |
-| valid token, object exists | `200`, streamed with its stored content type |
+| valid token, object exists | `200`, streamed with its stored content type (see disposition below) |
 | valid token, no object | `404` |
 | missing, tampered or expired token; a token for another key; an upload token | bare `403` |
 
@@ -33,9 +33,21 @@ Every response carries `Cache-Control: private, no-store`, `X-Content-Type-Optio
 
 **The sandbox is the header that matters.** `nosniff` stops a browser *guessing* a type; it does nothing
 for a file whose declared type is already dangerous. An uploaded SVG containing a `<script>`, stored as
-`image/svg+xml` and opened from its presigned link, would otherwise run **on your API's origin** — the same
+`image/svg+xml` and opened inline from its presigned link, would otherwise run **on your API's origin** — the same
 for `text/html`. Sandboxed, the document gets a unique origin and no script; images and PDFs render as
 usual.
+
+### Content-Disposition
+
+A link can carry a signed disposition (`cd`), which is sent as-is. Changing, removing or adding it gives `403`.
+Without one, JPEG, PNG, WebP and GIF are shown and everything else is sent as `attachment`.
+
+```csharp
+// Only for a file the host generated itself, never for a user upload.
+var url = await storageUrls.GetDownloadUrlAsync(key, TimeSpan.FromMinutes(15), "inline", ct);
+```
+
+The value must be printable ASCII; write a non-ASCII file name as `filename*=UTF-8''...`.
 
 ## Serving the public container
 

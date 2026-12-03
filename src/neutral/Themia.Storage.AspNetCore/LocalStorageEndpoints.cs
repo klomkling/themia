@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Primitives;
+using Microsoft.Net.Http.Headers;
 using Themia.Storage.Local;
 using Themia.Storage.Urls;
 
@@ -11,6 +13,9 @@ namespace Themia.Storage.AspNetCore;
 /// <summary>Serves the Local provider's presigned downloads.</summary>
 public static class LocalStorageEndpoints
 {
+    private static readonly HashSet<string> RasterImageTypes =
+        new(["image/jpeg", "image/png", "image/webp", "image/gif"], StringComparer.OrdinalIgnoreCase);
+
     /// <summary>The headers every response from the download route carries, success or refusal.</summary>
     /// <remarks>
     /// <c>nosniff</c> alone is not enough. It stops a browser <i>guessing</i> a type; it does nothing for a file
@@ -53,6 +58,11 @@ public static class LocalStorageEndpoints
     /// reject every valid link.
     /// <para>
     /// A missing, invalid or expired token is a bare <c>403</c>; a missing object, <c>404</c>.
+    /// </para>
+    /// <para>
+    /// A disposition signed into the link is sent as <c>Content-Disposition</c>. Without one, JPEG, PNG, WebP and GIF
+    /// are shown and every other type is sent as <c>attachment</c>. Sign <c>inline</c> only for files the host
+    /// generated itself, never for user uploads.
     /// </para>
     /// <para>
     /// <b>The token is a bearer credential for the life of the URL</b>, and it travels in the query string. If
@@ -215,15 +225,47 @@ public static class LocalStorageEndpoints
         // or, with a clock running ahead, refuse every link.
         var now = DateTimeOffset.UtcNow;
 
+        // Read from the query, not bound: binding joins a repeated parameter into one string.
+        var cd = context.Request.Query["cd"];
+
         // One answer for every rejection, so a prober learns nothing about which part was wrong.
-        if (string.IsNullOrWhiteSpace(key) || string.IsNullOrWhiteSpace(token) ||
-            !signer.TryVerify(key, PresignedUrlOperation.Get, token, now))
+        if (string.IsNullOrWhiteSpace(key) || string.IsNullOrWhiteSpace(token) || !IsSigned(signer, key, token, now, cd))
         {
             return Results.StatusCode(StatusCodes.Status403Forbidden);
         }
 
         var read = await services.GetRequiredService<IStorageProvider>()
             .GetAsync(key, context.RequestAborted).ConfigureAwait(false);
-        return read is null ? Results.NotFound() : Results.Stream(read.Content, read.ContentType);
+        if (read is null)
+        {
+            return Results.NotFound();
+        }
+
+        if (cd.Count == 1)
+        {
+            context.Response.Headers.ContentDisposition = cd[0];
+        }
+        else if (!IsRasterImage(read.ContentType))
+        {
+            var attachment = new ContentDispositionHeaderValue("attachment");
+            attachment.SetHttpFileName(key[(key.LastIndexOf('/') + 1)..]);
+            context.Response.Headers.ContentDisposition = attachment.ToString();
+        }
+
+        return Results.Stream(read.Content, read.ContentType);
     }
+
+    // No cd: the link must have been signed without one. One cd: signed with exactly that, and still safe to put in a header.
+    private static bool IsSigned(LocalUrlSigner signer, string key, string token, DateTimeOffset now, StringValues cd) => cd.Count switch
+    {
+        0 => signer.TryVerify(key, PresignedUrlOperation.Get, token, now),
+        1 => cd[0] is { Length: > 0 } value && value.AsSpan().IndexOfAnyExceptInRange(' ', '~') < 0 &&
+            signer.TryVerify(key, PresignedUrlOperation.Get, token, now, value),
+        _ => false,
+    };
+
+    // The types a browser can show without running anything; everything else, and anything unreadable, downloads.
+    private static bool IsRasterImage(string contentType) =>
+        MediaTypeHeaderValue.TryParse(contentType, out var parsed) &&
+        RasterImageTypes.Contains(parsed.MediaType.ToString());
 }

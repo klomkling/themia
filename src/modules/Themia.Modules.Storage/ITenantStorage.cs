@@ -36,7 +36,23 @@ public interface ITenantStorage
     /// <param name="expiry">How long the URL stays valid.</param>
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns>A time-limited download URL.</returns>
+// RS0027: the overload with a disposition takes a required token on purpose, so no existing call can bind to it.
+#pragma warning disable RS0027
     Task<Uri> GetDownloadUrlAsync(string key, TimeSpan expiry, CancellationToken cancellationToken = default);
+#pragma warning restore RS0027
+
+    /// <summary>Issues a presigned download URL whose response carries <paramref name="contentDisposition"/>.</summary>
+    /// <param name="key">The logical key.</param>
+    /// <param name="expiry">How long the URL stays valid.</param>
+    /// <param name="contentDisposition">
+    /// The <c>Content-Disposition</c> header value, printable ASCII. Use <c>inline</c> only for files the host generates itself,
+    /// never for user uploads.
+    /// </param>
+    /// <param name="cancellationToken">A cancellation token.</param>
+    /// <returns>A time-limited download URL.</returns>
+    /// <exception cref="NotSupportedException">This implementation cannot sign a disposition.</exception>
+    Task<Uri> GetDownloadUrlAsync(string key, TimeSpan expiry, string contentDisposition, CancellationToken cancellationToken) =>
+        throw new NotSupportedException($"{GetType().Name} cannot sign a Content-Disposition.");
 
     /// <summary>Validates and quota-reserves an object, then issues a presigned upload URL (the client
     /// uploads directly to the backend). A quota-counted but <em>pending</em> metadata row is reserved

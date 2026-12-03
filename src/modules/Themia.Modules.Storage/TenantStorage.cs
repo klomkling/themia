@@ -216,14 +216,27 @@ public sealed class TenantStorage : ITenantStorage
     }
 
     /// <inheritdoc />
-    public async Task<Uri> GetDownloadUrlAsync(string key, TimeSpan expiry, CancellationToken cancellationToken = default)
+// RS0027: the overload with a disposition takes a required token on purpose, so no existing call can bind to it.
+#pragma warning disable RS0027
+    public Task<Uri> GetDownloadUrlAsync(string key, TimeSpan expiry, CancellationToken cancellationToken = default) =>
+        CreateDownloadUrlAsync(key, expiry, null, cancellationToken);
+#pragma warning restore RS0027
+
+    /// <inheritdoc />
+    public Task<Uri> GetDownloadUrlAsync(string key, TimeSpan expiry, string contentDisposition, CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(contentDisposition);
+        return CreateDownloadUrlAsync(key, expiry, contentDisposition, cancellationToken);
+    }
+
+    private async Task<Uri> CreateDownloadUrlAsync(string key, TimeSpan expiry, string? contentDisposition, CancellationToken cancellationToken)
     {
         var row = await objects.FirstOrDefaultAsync(new StorageObjectByKeySpec(key, tenantContext.CurrentTenantId, committedOnly: true), cancellationToken).ConfigureAwait(false);
         var visibility = row is not null && InScope(row) ? row.Visibility : StorageVisibility.Private;
 
         return await provider.GetPresignedUrlAsync(
             StorageScope.PhysicalKey(tenantContext.CurrentTenantId, key, visibility),
-            new PresignedUrlRequest(PresignedUrlOperation.Get, expiry),
+            new PresignedUrlRequest(PresignedUrlOperation.Get, expiry) { ContentDisposition = contentDisposition },
             cancellationToken).ConfigureAwait(false);
     }
 

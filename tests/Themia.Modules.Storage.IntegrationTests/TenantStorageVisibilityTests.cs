@@ -122,6 +122,17 @@ public sealed class TenantStorageVisibilityTests(PostgresStorageFixture fixture)
     }
 
     [Fact]
+    public async Task GetDownloadUrl_with_a_disposition_signs_it_into_the_url()
+    {
+        await fixture.ResetAsync();
+        await using var s = NewScope();
+
+        var url = await s.Storage.GetDownloadUrlAsync("a.pdf", TimeSpan.FromMinutes(5), "inline", CancellationToken.None);
+
+        Assert.Contains("&cd=inline", url.OriginalString, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Put_public_then_GetPublicUrl_returns_the_absolute_url()
     {
         await fixture.ResetAsync();
