@@ -302,6 +302,103 @@ public sealed class LocalStorageEndpointsTests : IAsyncLifetime
         Assert.Contains(Mount, error.Message, StringComparison.Ordinal);
     }
 
+    // ---- Content-Disposition (coord #0256) ----------------------------------------------------
+
+    [Theory]
+    [InlineData("application/pdf")]
+    [InlineData("text/html")]
+    [InlineData("image/svg+xml")]
+    [InlineData("text/plain; charset=utf-8")]
+    [InlineData("not a media type")]
+    public async Task A_non_image_downloads_when_no_disposition_is_signed(string contentType)
+    {
+        await PutAsync("docs/report.bin", "hello", contentType);
+
+        var response = await client.GetAsync(await SignedUrlAsync("docs/report.bin"));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("attachment", response.Content.Headers.ContentDisposition?.DispositionType);
+        Assert.Contains("report.bin", response.Content.Headers.ContentDisposition?.FileName, StringComparison.Ordinal);
+        Assert.Equal("nosniff", Assert.Single(response.Headers.GetValues("X-Content-Type-Options")));
+    }
+
+    [Theory]
+    [InlineData("image/jpeg")]
+    [InlineData("IMAGE/PNG")]
+    [InlineData("image/webp")]
+    [InlineData("image/gif")]
+    public async Task A_raster_image_is_served_without_a_disposition(string contentType)
+    {
+        await PutAsync("docs/a.img", "hello", contentType);
+
+        var response = await client.GetAsync(await SignedUrlAsync("docs/a.img"));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.False(response.Content.Headers.Contains("Content-Disposition"));
+    }
+
+    [Theory]
+    [InlineData("inline")]
+    [InlineData("attachment; filename=\"a+b%20;c.pdf\"; filename*=UTF-8''%E0%B8%81%27.pdf")]
+    public async Task A_signed_disposition_is_sent_verbatim(string disposition)
+    {
+        await PutAsync("docs/a.pdf", "hello", "application/pdf");
+
+        var response = await client.GetAsync(await SignedDispositionUrlAsync("docs/a.pdf", disposition));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(disposition, Assert.Single(response.Content.Headers.NonValidated["Content-Disposition"]));
+        Assert.Equal("nosniff", Assert.Single(response.Headers.GetValues("X-Content-Type-Options")));
+    }
+
+    [Theory]
+    [InlineData("&cd=inline", "")]
+    [InlineData("&cd=inline", "&cd=")]
+    [InlineData("&cd=inline", "&cd=attachment")]
+    [InlineData("&cd=inline", "&cd=inline&cd=inline")]
+    public async Task A_changed_stripped_or_repeated_disposition_is_refused(string signed, string replacement)
+    {
+        await PutAsync("docs/a.pdf", "hello", "application/pdf");
+        var url = await SignedDispositionUrlAsync("docs/a.pdf", "inline");
+        Assert.Contains(signed, url, StringComparison.Ordinal);
+
+        var response = await client.GetAsync(url.Replace(signed, replacement, StringComparison.Ordinal));
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("&cd=inline")]
+    [InlineData("&cd=")]
+    public async Task A_disposition_added_to_a_link_signed_without_one_is_refused(string added)
+    {
+        await PutAsync("docs/a.pdf", "hello", "application/pdf");
+
+        var response = await client.GetAsync(await SignedUrlAsync("docs/a.pdf") + added);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_disposition_signed_through_the_url_service_reaches_the_response()
+    {
+        await PutAsync("docs/a.pdf", "hello", "application/pdf");
+        using var both = await StartAsync(services: s => s.AddThemiaStorageUrls(o => o.PresignedBaseUrl = "http://localhost" + Mount));
+        var urls = both.Services.GetRequiredService<IStorageUrlService>();
+
+        var url = await urls.GetDownloadUrlAsync("docs/a.pdf", TimeSpan.FromMinutes(5), "inline", CancellationToken.None);
+        var response = await both.GetTestClient().GetAsync(url);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("inline", response.Content.Headers.ContentDisposition?.DispositionType);
+    }
+
+    private async Task<string> SignedDispositionUrlAsync(string key, string disposition)
+    {
+        var request = new PresignedUrlRequest(PresignedUrlOperation.Get, TimeSpan.FromMinutes(5)) { ContentDisposition = disposition };
+        return $"{Mount}/{await provider.GetPresignedUrlAsync(key, request)}";
+    }
+
     // ---- the two halves together --------------------------------------------------------------
 
     [Fact]

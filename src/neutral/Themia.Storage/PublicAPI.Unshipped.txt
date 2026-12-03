@@ -125,3 +125,7 @@ Themia.Storage.PurgingStorageProvider.StatAsync(string! key, System.Threading.Ca
 Themia.Storage.Local.LocalStorageProvider.PublicBaseUrl.get -> string?
 Themia.Storage.PresignedUrlRequest.ContentDisposition.get -> string?
 Themia.Storage.PresignedUrlRequest.ContentDisposition.init -> void
+Themia.Storage.Local.LocalUrlSigner.Sign(string! key, Themia.Storage.PresignedUrlOperation operation, System.DateTimeOffset expiresAt, string! contentDisposition) -> string!
+Themia.Storage.Local.LocalUrlSigner.TryVerify(string! key, Themia.Storage.PresignedUrlOperation operation, string! token, System.DateTimeOffset now, string! contentDisposition) -> bool
+Themia.Storage.Urls.IStorageUrlService.GetDownloadUrlAsync(string! key, System.TimeSpan lifetime, string! contentDisposition, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Uri!>!
+Themia.Storage.Urls.StorageUrlService.GetDownloadUrlAsync(string! key, System.TimeSpan lifetime, string! contentDisposition, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Uri!>!

@@ -27,6 +27,29 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+### Security
+
+- `MapThemiaLocalStorage` no longer renders stored documents on the API's origin. A download link whose signed
+  value carries no disposition is now served as `attachment` unless the stored type is JPEG, PNG, WebP or GIF.
+
+### Added
+
+- The Local provider honours `PresignedUrlRequest.ContentDisposition`: it is signed into the link (`cd`) and
+  sent as `Content-Disposition`; an edited, removed or added `cd` is refused with `403`. The value must be
+  printable ASCII.
+- `IStorageUrlService.GetDownloadUrlAsync` and `ITenantStorage.GetDownloadUrlAsync` overloads that take a
+  `contentDisposition`, and `LocalUrlSigner.Sign` / `TryVerify` overloads that cover it. An implementation of
+  either interface that does not override the new method throws `NotSupportedException`.
+
+### Changed
+
+- Every non-image Local download link, PDF included, now downloads instead of opening in the browser. To keep a
+  file **the host generated itself** opening inline, use the new overload with `"inline"`. Never use `inline`
+  for user uploads.
+- `Themia.Storage` and `Themia.Storage.AspNetCore` must be on the same version: an older endpoint refuses
+  (`403`) a link that carries `cd`.
+- `Themia.Conversations` no longer warns at startup that the local provider cannot force a download.
+
 ## [0.73.2] - 2026-12-03
 
 ### Added

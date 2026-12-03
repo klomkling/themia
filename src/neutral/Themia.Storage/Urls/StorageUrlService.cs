@@ -25,7 +25,20 @@ public sealed class StorageUrlService : IStorageUrlService
     }
 
     /// <inheritdoc />
-    public async Task<Uri> GetDownloadUrlAsync(string key, TimeSpan lifetime, CancellationToken cancellationToken = default)
+// RS0027: the overload with a disposition takes a required token on purpose, so no existing call can bind to it.
+#pragma warning disable RS0027
+    public Task<Uri> GetDownloadUrlAsync(string key, TimeSpan lifetime, CancellationToken cancellationToken = default) =>
+        CreateAsync(key, lifetime, null, cancellationToken);
+#pragma warning restore RS0027
+
+    /// <inheritdoc />
+    public Task<Uri> GetDownloadUrlAsync(string key, TimeSpan lifetime, string contentDisposition, CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(contentDisposition);
+        return CreateAsync(key, lifetime, contentDisposition, cancellationToken);
+    }
+
+    private async Task<Uri> CreateAsync(string key, TimeSpan lifetime, string? contentDisposition, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
         if (lifetime <= TimeSpan.Zero)
@@ -34,7 +47,7 @@ public sealed class StorageUrlService : IStorageUrlService
         }
 
         var url = await provider
-            .GetPresignedUrlAsync(key, new PresignedUrlRequest(PresignedUrlOperation.Get, lifetime), cancellationToken)
+            .GetPresignedUrlAsync(key, new PresignedUrlRequest(PresignedUrlOperation.Get, lifetime) { ContentDisposition = contentDisposition }, cancellationToken)
             .ConfigureAwait(false);
 
         if (url.IsAbsoluteUri)

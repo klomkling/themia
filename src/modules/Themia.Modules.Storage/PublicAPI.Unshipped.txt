@@ -145,3 +145,5 @@ Themia.Modules.Storage.Endpoints.StorageEndpoints.CompleteRequest.CompleteReques
 Themia.Modules.Storage.Endpoints.StorageEndpoints.CompleteRequest.Key.get -> string!
 Themia.Modules.Storage.Endpoints.StorageEndpoints.CompleteRequest.Key.init -> void
 static Themia.Modules.Storage.Endpoints.StorageEndpoints.MapThemiaStorageEndpoints(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! endpoints, string! prefix = "/storage") -> Microsoft.AspNetCore.Routing.RouteGroupBuilder!
+Themia.Modules.Storage.ITenantStorage.GetDownloadUrlAsync(string! key, System.TimeSpan expiry, string! contentDisposition, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Uri!>!
+Themia.Modules.Storage.TenantStorage.GetDownloadUrlAsync(string! key, System.TimeSpan expiry, string! contentDisposition, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Uri!>!

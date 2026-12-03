@@ -133,10 +133,22 @@ public sealed class LocalStorageProvider : IStorageProvider
 
         ResolveBlobPath(key); // validates the key
         var op = request.Operation == PresignedUrlOperation.Put ? "put" : "get";
-        var token = signer.Sign(key, request.Operation, DateTimeOffset.UtcNow.Add(request.Expiry));
+        var expiresAt = DateTimeOffset.UtcNow.Add(request.Expiry);
+        // An upload has no response to dispose of, so it ignores the value, as the S3 provider does.
+        var disposition = request.Operation == PresignedUrlOperation.Get ? request.ContentDisposition : null;
+        if (!string.IsNullOrEmpty(disposition) && disposition.AsSpan().IndexOfAnyExceptInRange(' ', '~') >= 0)
+        {
+            throw new ArgumentException(
+                "ContentDisposition must be printable ASCII; encode a non-ASCII file name as filename*=UTF-8''...", nameof(request));
+        }
+
+        var token = string.IsNullOrEmpty(disposition)
+            ? signer.Sign(key, request.Operation, expiresAt)
+            : signer.Sign(key, request.Operation, expiresAt, disposition);
+        var suffix = string.IsNullOrEmpty(disposition) ? string.Empty : $"&cd={Uri.EscapeDataString(disposition)}";
         // Relative URI the module's MapThemiaStorageEndpoints _local route materializes + verifies.
         // The token signs the PHYSICAL key + op; the endpoint calls the provider directly with this key.
-        var uri = new Uri($"_local/{op}?key={Uri.EscapeDataString(key)}&token={Uri.EscapeDataString(token)}", UriKind.Relative);
+        var uri = new Uri($"_local/{op}?key={Uri.EscapeDataString(key)}&token={Uri.EscapeDataString(token)}{suffix}", UriKind.Relative);
         return Task.FromResult(uri);
     }
 
