@@ -27,6 +27,8 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+## [0.73.3] - 2026-12-03
+
 ### Security
 
 - `MapThemiaLocalStorage` no longer renders stored documents on the API's origin. A download link whose signed
@@ -43,9 +45,11 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ### Changed
 
-- Every non-image Local download link, PDF included, now downloads instead of opening in the browser. To keep a
+- **(breaking)** Every non-image Local download link, PDF included, now downloads instead of opening in the browser. To keep a
   file **the host generated itself** opening inline, use the new overload with `"inline"`. Never use `inline`
-  for user uploads.
+  for user uploads. See [MIGRATION.md](MIGRATION.md#0733).
+- **(breaking)** The Local provider now throws `ArgumentException` for a download `ContentDisposition` outside
+  printable ASCII; before, it ignored the value.
 - `Themia.Storage` and `Themia.Storage.AspNetCore` must be on the same version: an older endpoint refuses
   (`403`) a link that carries `cd`.
 - `Themia.Conversations` no longer warns at startup that the local provider cannot force a download.

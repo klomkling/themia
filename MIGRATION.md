@@ -10,6 +10,23 @@ with the *why* and concrete upgrade steps.
 - Each entry states: **What changed**, **Why**, and **How to upgrade** (before → after).
 - Non-breaking changes are *not* listed here — see the CHANGELOG.
 
+## 0.73.3
+
+### Storage: Local download links serve non-images as `attachment` (breaking)
+
+**What changed.**
+- `MapThemiaLocalStorage` serves a link without a signed disposition as `attachment` unless the stored type is JPEG, PNG, WebP or GIF. PDF, SVG, HTML, text and unknown types download instead of opening in the browser.
+- The Local provider signs `PresignedUrlRequest.ContentDisposition` into the link and sends it. A value outside printable ASCII now throws `ArgumentException`; before, the value was ignored.
+- `IStorageUrlService` and `ITenantStorage` gained `GetDownloadUrlAsync` overloads that take a `contentDisposition`. They are default interface methods that throw `NotSupportedException`.
+
+**Why.** A stored document opened on the API's origin. Which uploads are safe to render is not something the endpoint can know, so it now renders only raster images unless the host signs otherwise.
+
+**How to upgrade.**
+- Upgrade `Themia.Storage` and `Themia.Storage.AspNetCore` together. An older endpoint answers `403` to a link that carries `cd`; during a rolling deploy such links can fail on old instances.
+- A file **the host generated itself** that must keep opening inline: call the new overload with `"inline"`. Never use `inline` for user uploads. Check that your target browsers (in-app browsers included) render it; the endpoint also sends `Content-Security-Policy: sandbox`.
+- For a non-ASCII file name, send it encoded (`filename*`), not as raw characters.
+- If you implement or decorate `IStorageUrlService` or `ITenantStorage` (a test fake, a logging wrapper), override the new overload. Without it the code compiles and the call throws `NotSupportedException` at run time.
+
 ## 0.71.0
 
 ### Conversations: room-scoped purge, `PurgeConversationAsync` (breaking for implementers)
