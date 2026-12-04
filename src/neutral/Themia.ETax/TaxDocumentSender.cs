@@ -131,7 +131,7 @@ public sealed class TaxDocumentSender
         switch (result.Outcome)
         {
             case TaxDocumentSendOutcome.Sent:
-                await MarkSentAsync(document, token, ct).ConfigureAwait(false);
+                await MarkSentAsync(document, token).ConfigureAwait(false);
                 break;
             case TaxDocumentSendOutcome.Transient:
                 await RetryOrFailAsync(document, token, result.ErrorCode ?? "send_transient", SendTimeoutLeaseEnd(result, sendStartedAt), ct)
@@ -244,9 +244,10 @@ public sealed class TaxDocumentSender
             TaskScheduler.Default);
     }
 
-    private async Task MarkSentAsync(TaxDocumentRecord document, Guid token, CancellationToken ct)
+    private async Task MarkSentAsync(TaxDocumentRecord document, Guid token)
     {
-        var marked = await _store.MarkSentAsync(document.Id, token, _clock.GetUtcNow(), document.Id.ToString(), ct).ConfigureAwait(false);
+        // The email has gone: a shutdown must not stop the record of it, or the lapsed claim sends it again.
+        var marked = await _store.MarkSentAsync(document.Id, token, _clock.GetUtcNow(), document.Id.ToString(), CancellationToken.None).ConfigureAwait(false);
         if (marked)
             _logger.LogInformation("Tax document {DocumentId} ({Kind}) sent.", document.Id, document.Kind);
         else

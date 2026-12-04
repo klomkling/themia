@@ -41,6 +41,8 @@ listing these throws `NotSupportedException`.
 
 ### Fixed
 
+- `Themia.ETax`: a shutdown that cancelled the sender just after the mailer accepted lost the `Sent` mark, so the
+  document was emailed again. `ITaxDocumentStore.MarkSentAsync` is now called with `CancellationToken.None`.
 - `Themia.Content`: a slug ending in a line break (`"terms\n"`) passed the slug rule; it is now refused. A page
   already stored under such a slug can no longer be read or saved through the service.
 - `Themia.Conversations`: the default masker could hide a harmless guest message on a busy machine, because its 100 ms regex timeout is wall-clock.

@@ -177,6 +177,8 @@ internal sealed class HookedStore(ITaxDocumentStore inner) : ITaxDocumentStore
 
     public Task<bool> MarkSentAsync(Guid id, Guid claimToken, DateTimeOffset now, string messageId, CancellationToken ct = default)
     {
+        // A database-backed store refuses a cancelled token before it writes; the in-memory store would ignore it.
+        ct.ThrowIfCancellationRequested();
         if (LoseNextMarkSent)
         {
             LoseNextMarkSent = false;
