@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.Extensions.Logging;
 
 namespace Themia.ETax;
@@ -52,7 +53,8 @@ public sealed class TaxDocumentSender
     /// An exception from the store itself is logged (type only) and does not count as an attempt: if the store cannot write, it cannot
     /// record an attempt either, so a row whose write always throws is retried every lease with an ERROR until the store is fixed.
     /// </summary>
-    /// <param name="ct">Cancellation token. A cancelled run leaves its leases to lapse; nothing is lost.</param>
+    /// <param name="ct">Cancellation token. A cancelled run starts no new send and leaves unprocessed leases to lapse; a mailer call
+    /// already in flight gets <see cref="TaxDocumentSendOptions.ShutdownGrace"/> to answer, so await this call on shutdown.</param>
     /// <returns>How many documents were claimed.</returns>
     public async Task<int> RunOnceAsync(CancellationToken ct = default)
     {
@@ -60,6 +62,7 @@ public sealed class TaxDocumentSender
         var claimed = await _store.ClaimDueAsync(_options.BatchSize, _clock.GetUtcNow(), _options.Lease, token, ct).ConfigureAwait(false);
         foreach (var document in claimed)
         {
+            ct.ThrowIfCancellationRequested();
             try
             {
                 await ProcessAsync(document, token, ct).ConfigureAwait(false);
@@ -128,17 +131,18 @@ public sealed class TaxDocumentSender
         }
 
         var result = await SendAsync(document, snapshot, render, ct).ConfigureAwait(false);
+        // The mailer has answered: a shutdown must not stop the record of it, or the failure alert that follows.
         switch (result.Outcome)
         {
             case TaxDocumentSendOutcome.Sent:
                 await MarkSentAsync(document, token).ConfigureAwait(false);
                 break;
             case TaxDocumentSendOutcome.Transient:
-                await RetryOrFailAsync(document, token, result.ErrorCode ?? "send_transient", SendTimeoutLeaseEnd(result, sendStartedAt), ct)
+                await RetryOrFailAsync(document, token, result.ErrorCode ?? "send_transient", SendTimeoutLeaseEnd(result, sendStartedAt), CancellationToken.None)
                     .ConfigureAwait(false);
                 break;
             default:
-                await FailAsync(document, token, result.ErrorCode ?? "send_permanent", TaxDocumentLeaseHandling.Release, ct).ConfigureAwait(false);
+                await FailAsync(document, token, result.ErrorCode ?? "send_permanent", TaxDocumentLeaseHandling.Release, CancellationToken.None).ConfigureAwait(false);
                 break;
         }
     }
@@ -201,16 +205,25 @@ public sealed class TaxDocumentSender
 
         // The send runs under the lease BeginSendAsync just extended, and that lease is all that keeps a cancel out. So the send
         // gets less time than the lease: a mailer that stalls is cancelled (and, if it ignores the token, abandoned) before the
-        // lease can lapse.
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        timeout.CancelAfter(_options.SendTimeout);
+        // lease can lapse. A cancelled run does not cancel it at once: the mailer may already have handed the email over.
+        ct.ThrowIfCancellationRequested();
+        using var timeout = new CancellationTokenSource(_options.SendTimeout);
+        var started = Stopwatch.GetTimestamp();
+        using var shutdown = ct.Register(() => CancelAfterGrace(timeout, started));
         Task<TaxDocumentSendResult>? send = null;
         try
         {
             send = _mailer.SendAsync(email, timeout.Token);
             return await send.WaitAsync(timeout.Token).ConfigureAwait(false);
         }
-        catch (OperationCanceledException) when (timeout.IsCancellationRequested && !ct.IsCancellationRequested)
+        catch (OperationCanceledException) when (timeout.IsCancellationRequested && ct.IsCancellationRequested)
+        {
+            // No answer within the grace. The lease is left as it is and no attempt is counted: the email may still go out.
+            _logger.LogWarning("Tax document {DocumentId} send was abandoned at shutdown; it may have been delivered.", document.Id);
+            ObserveAbandonedSend(send, document.Id);
+            throw new OperationCanceledException(ct);
+        }
+        catch (OperationCanceledException) when (timeout.IsCancellationRequested)
         {
             _logger.LogWarning("Tax document {DocumentId} send exceeded {SendTimeout}.", document.Id, _options.SendTimeout);
             ObserveAbandonedSend(send, document.Id);
@@ -222,6 +235,14 @@ public sealed class TaxDocumentSender
             _logger.LogWarning("Tax document {DocumentId} mailer threw {ExceptionType}.", document.Id, ex.GetType().Name);
             return TaxDocumentSendResult.Transient("mailer_exception");
         }
+    }
+
+    // The earlier of the grace and what is left of SendTimeout: CancelAfter replaces the timer, so it must never push it later.
+    private void CancelAfterGrace(CancellationTokenSource timeout, long started)
+    {
+        var remaining = _options.SendTimeout - Stopwatch.GetElapsedTime(started);
+        var wait = remaining < _options.ShutdownGrace ? remaining : _options.ShutdownGrace;
+        timeout.CancelAfter(wait > TimeSpan.Zero ? wait : TimeSpan.Zero);
     }
 
     // A mailer that ignored the token keeps running after we stopped waiting. Observe its end so a fault is never an unobserved task

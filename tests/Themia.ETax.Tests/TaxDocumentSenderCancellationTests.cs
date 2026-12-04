@@ -25,4 +25,82 @@ public sealed class TaxDocumentSenderCancellationTests
         Assert.Single(_flow.Mailer.Sent);
         Assert.Equal(TaxDocumentState.Sent, (await _flow.GetAsync(doc.Id)).State);
     }
+
+    [Fact]
+    public async Task RunOnceAsync_ShouldRecordTheSend_WhenTheMailerAnswersWithinTheShutdownGrace()
+    {
+        var doc = await _flow.IssuedAsync();
+        using var shutdown = new CancellationTokenSource();
+        _flow.Mailer.ThenAsync(async token =>
+        {
+            shutdown.Cancel();
+            await Task.Delay(TimeSpan.FromMilliseconds(50), token);
+            return TaxDocumentSendResult.Sent;
+        });
+
+        await Record.ExceptionAsync(() => _flow.Sender.RunOnceAsync(shutdown.Token));
+
+        Assert.Equal(TaxDocumentState.Sent, (await _flow.GetAsync(doc.Id)).State);
+    }
+
+    [Fact]
+    public async Task RunOnceAsync_ShouldStopAfterTheGraceAndKeepTheLease_WhenTheMailerNeverAnswers()
+    {
+        var flow = FlowWithGrace(TimeSpan.FromMilliseconds(100));
+        var doc = await flow.IssuedAsync();
+        using var shutdown = new CancellationTokenSource();
+        flow.Mailer.ThenAsync(_ =>
+        {
+            shutdown.Cancel();
+            return new TaskCompletionSource<TaxDocumentSendResult>().Task;
+        });
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => flow.Sender.RunOnceAsync(shutdown.Token).WaitAsync(TimeSpan.FromSeconds(10)));
+
+        Assert.Equal(0, (await flow.GetAsync(doc.Id)).Attempts);
+        Assert.Equal(0, await flow.Sender.RunOnceAsync());
+        flow.Clock.Advance(flow.Options.Lease + TimeSpan.FromSeconds(1));
+        Assert.Equal(1, await flow.Sender.RunOnceAsync());
+    }
+
+    [Theory]
+    [InlineData(false, TaxDocumentState.OriginalPrepared)]
+    [InlineData(true, TaxDocumentState.Failed)]
+    public async Task RunOnceAsync_ShouldRecordTheFailedAttempt_WhenTheMailerFailsAfterTheRunWasCancelled(
+        bool permanent, TaxDocumentState expected)
+    {
+        var doc = await _flow.IssuedAsync();
+        using var shutdown = new CancellationTokenSource();
+        _flow.Mailer.ThenAsync(_ =>
+        {
+            shutdown.Cancel();
+            return Task.FromResult(permanent ? TaxDocumentSendResult.Permanent("rejected") : TaxDocumentSendResult.Transient("busy"));
+        });
+
+        await Record.ExceptionAsync(() => _flow.Sender.RunOnceAsync(shutdown.Token));
+
+        var after = await _flow.GetAsync(doc.Id);
+        Assert.Equal((expected, 1), (after.State, after.Attempts));
+        Assert.Equal(permanent ? 1 : 0, _flow.Failures.Failures.Count);
+    }
+
+    [Fact]
+    public async Task RunOnceAsync_ShouldNotSend_WhenTheRunIsCancelledBeforeTheSendStarts()
+    {
+        await _flow.IssuedAsync();
+        using var shutdown = new CancellationTokenSource();
+        _flow.Store.BeforeBeginSend = () =>
+        {
+            shutdown.Cancel();
+            return Task.CompletedTask;
+        };
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => _flow.Sender.RunOnceAsync(shutdown.Token));
+
+        Assert.Empty(_flow.Mailer.Sent);
+    }
+
+    private static Flow FlowWithGrace(TimeSpan grace) =>
+        new(new TaxDocumentSendOptions { RevenueDepartmentAddress = "rd@example.test", ShutdownGrace = grace });
 }

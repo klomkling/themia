@@ -328,6 +328,8 @@ Themia.ETax.TaxDocumentSendOptions.Lease.get -> System.TimeSpan
 Themia.ETax.TaxDocumentSendOptions.Lease.set -> void
 Themia.ETax.TaxDocumentSendOptions.SendTimeout.get -> System.TimeSpan
 Themia.ETax.TaxDocumentSendOptions.SendTimeout.set -> void
+Themia.ETax.TaxDocumentSendOptions.ShutdownGrace.get -> System.TimeSpan
+Themia.ETax.TaxDocumentSendOptions.ShutdownGrace.set -> void
 Themia.ETax.TaxDocumentSendOptions.MaxAttempts.get -> int
 Themia.ETax.TaxDocumentSendOptions.MaxAttempts.set -> void
 Themia.ETax.TaxDocumentSendOptions.InitialBackoff.get -> System.TimeSpan
