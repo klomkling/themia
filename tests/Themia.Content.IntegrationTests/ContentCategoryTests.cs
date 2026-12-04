@@ -62,6 +62,22 @@ public abstract class ContentCategoryTests(ContentEngineFixture fixture)
         Assert.Equal(5, result.Page.SortOrder);
     }
 
+    [Theory]
+    [InlineData("faq", null, null, "faq", "Teaser", 5)]
+    [InlineData(null, "Later", null, "help", "Later", 5)]
+    [InlineData(null, null, 7, "help", "Teaser", 7)]
+    public async Task Update_ShouldKeepTheOtherFields_WhenOnlyOneIsSet(
+        string? category, string? summary, int? sortOrder,
+        string expectedCategory, string expectedSummary, int expectedSortOrder)
+    {
+        var slug = NewSlug();
+        await fixture.Service.SaveAsync(With(slug, "th", 0, "help", "Teaser", 5));
+
+        await fixture.Service.SaveAsync(With(slug, "th", 1, category, summary, sortOrder));
+
+        Assert.Equal((expectedCategory, expectedSummary, expectedSortOrder), await ReadRowAsync(slug, "th"));
+    }
+
     [Fact]
     public async Task Update_ShouldStoreNull_WhenTheTextFieldsAreEmpty()
     {

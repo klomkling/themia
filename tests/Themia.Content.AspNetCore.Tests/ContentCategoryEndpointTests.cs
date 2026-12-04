@@ -30,6 +30,7 @@ public class ContentCategoryEndpointTests
     [InlineData("")]
     [InlineData("?category=")]
     [InlineData("?category=Help%20Me")]
+    [InlineData("?category=help%0A")]
     public async Task List_ShouldReturn400_WhenTheCategoryIsMissingOrInvalid(string query)
     {
         var (response, service) = await GetAsync(query);

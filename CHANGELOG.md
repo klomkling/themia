@@ -41,6 +41,8 @@ listing these throws `NotSupportedException`.
 
 ### Fixed
 
+- `Themia.Content`: a slug ending in a line break (`"terms\n"`) passed the slug rule; it is now refused. A page
+  already stored under such a slug can no longer be read or saved through the service.
 - `Themia.Conversations`: the default masker could hide a harmless guest message on a busy machine, because its 100 ms regex timeout is wall-clock.
   All its patterns now run without backtracking (linear time) with no timeout, and it refuses text over 8000 characters; a refusal hides the body, as before.
 

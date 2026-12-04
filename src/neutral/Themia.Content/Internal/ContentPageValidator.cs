@@ -12,7 +12,7 @@ internal static class ContentPageValidator
     public const int MaxSummaryLength = 500;
 
     private static readonly Regex SlugPattern =
-        new("^[a-z0-9]+(?:-[a-z0-9]+)*$", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+        new("^[a-z0-9]+(?:-[a-z0-9]+)*\\z", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
     public static bool IsValidSlug(string? slug) =>
         !string.IsNullOrEmpty(slug) && slug.Length <= MaxSlugLength && SlugPattern.IsMatch(slug);
