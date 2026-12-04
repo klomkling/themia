@@ -27,6 +27,11 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+### Fixed
+
+- `Themia.Conversations`: the default masker could hide a harmless guest message on a busy machine, because its 100 ms regex timeout is wall-clock.
+  All its patterns now run without backtracking (linear time) with no timeout, and it refuses text over 8000 characters; a refusal hides the body, as before.
+
 ## [0.73.3] - 2026-12-03
 
 ### Security
