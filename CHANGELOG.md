@@ -27,6 +27,8 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+## [0.73.5] - 2026-12-04
+
 ### Fixed
 
 - `Themia.ETax`: a shutdown while the mailer was still sending could email the document twice. A send in flight now gets
