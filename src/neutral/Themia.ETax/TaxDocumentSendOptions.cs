@@ -20,7 +20,8 @@ public sealed class TaxDocumentSendOptions
     /// How long a mailer call already in flight may still run after the run is cancelled, so that its answer can be recorded and the
     /// document is not emailed again. Never extends <see cref="SendTimeout"/>. Zero cancels the send at once. Default 5 seconds.
     /// It takes effect only when the host cancels the token given to <see cref="TaxDocumentSender.RunOnceAsync"/> on shutdown AND
-    /// waits for that call to return; keep it shorter than the host's shutdown timeout.
+    /// waits for that call to return; keep it shorter than the host's shutdown timeout. The writes that record the answer ignore the
+    /// cancellation, so a hung database holds shutdown until the store command timeout or the host's shutdown timeout.
     /// </summary>
     public TimeSpan ShutdownGrace { get; set; } = TimeSpan.FromSeconds(5);
 
