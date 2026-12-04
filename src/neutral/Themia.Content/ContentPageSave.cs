@@ -18,7 +18,19 @@ namespace Themia.Content;
 /// <param name="EditorId">Who is saving, as the consumer identifies users.</param>
 public sealed record ContentPageSave(
     string Slug, string Language, string Title, string Markdown, bool IsPublished,
-    int ExpectedVersion, string? ChangeSummary, string? EditorId);
+    int ExpectedVersion, string? ChangeSummary, string? EditorId)
+{
+    /// <summary>The category key (slug rule, at most 50 characters). On update <see langword="null"/> keeps the stored
+    /// value and <c>""</c> clears it. Not versioned: a revert keeps it.</summary>
+    public string? Category { get; init; }
+
+    /// <summary>A public plain-text teaser, one line of at most 500 characters (not markdown; render it as text).
+    /// Distinct from <see cref="ChangeSummary"/>. <see langword="null"/> keeps, <c>""</c> clears. Not versioned.</summary>
+    public string? Summary { get; init; }
+
+    /// <summary>The position in a category list. <see langword="null"/> keeps (0 on create). Not versioned.</summary>
+    public int? SortOrder { get; init; }
+}
 
 /// <summary>A request to save an old revision's title and body as a new version.</summary>
 /// <param name="Slug">The URL key.</param>

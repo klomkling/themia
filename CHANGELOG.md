@@ -27,6 +27,18 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+### Added
+
+- `Themia.Content`: a page can carry a `category`, a plain-text `summary` and a `sortOrder`, and
+  `IContentPageService.ListPublishedByCategoryAsync` lists published pages by category.
+  `MapThemiaContentPublicEndpoints` serves it as `GET {prefix}?category=&lang=&page=&limit=`.
+- Three columns and an index on `content_pages` (migration `202612040001`).
+
+A host that already maps its own `GET` at the public content prefix gets an ambiguous-match error; move one of
+the two. A custom `IContentPageDialect` must add the columns to its selects and implement
+`SetPageListingSql`, `ListPublishedByCategorySql` and `CountPublishedByCategorySql`; until then, setting or
+listing these throws `NotSupportedException`.
+
 ### Fixed
 
 - `Themia.Conversations`: the default masker could hide a harmless guest message on a busy machine, because its 100 ms regex timeout is wall-clock.

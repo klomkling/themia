@@ -22,6 +22,12 @@ internal static class ContentHttpResults
     public static IResult Invalid(IDictionary<string, string[]> errors) =>
         Results.ValidationProblem(errors, statusCode: StatusCodes.Status422UnprocessableEntity);
 
+    public static IResult InvalidCategory() =>
+        Results.ValidationProblem(new Dictionary<string, string[]>(StringComparer.Ordinal)
+        {
+            ["category"] = ["Category is required: lowercase letters and digits separated by single hyphens."],
+        });
+
     public static IResult UnsupportedMediaType() =>
         Results.Problem(statusCode: StatusCodes.Status415UnsupportedMediaType, title: "Request body must be JSON");
 

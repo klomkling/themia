@@ -9,6 +9,7 @@ internal static class ContentPageValidator
     public const int MaxTitleLength = 200;
     public const int MaxChangeSummaryLength = 500;
     public const int MaxEditorIdLength = 256;
+    public const int MaxSummaryLength = 500;
 
     private static readonly Regex SlugPattern =
         new("^[a-z0-9]+(?:-[a-z0-9]+)*$", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
@@ -40,6 +41,7 @@ internal static class ContentPageValidator
                 "expectedVersion", "Expected version must be 0 for a new page, or the version the editor loaded."));
         }
 
+        AddListingErrors(save.Category, save.Summary, errors);
         AddOptionalErrors(save.ChangeSummary, save.EditorId, errors);
         return errors;
     }
@@ -91,6 +93,24 @@ internal static class ContentPageValidator
         else if (title.Length > MaxTitleLength)
         {
             errors.Add(new ContentValidationError("title", $"Title must be at most {MaxTitleLength} characters."));
+        }
+    }
+
+    public static bool IsSingleLine(string value) =>
+        !value.Any(c => char.IsControl(c) || c is '\u2028' or '\u2029');
+
+    private static void AddListingErrors(string? category, string? summary, List<ContentValidationError> errors)
+    {
+        if (!string.IsNullOrEmpty(category) && !ContentCategories.IsValid(category))
+        {
+            errors.Add(new ContentValidationError(
+                "category",
+                $"Category must be lowercase letters and digits separated by single hyphens, at most {ContentCategories.MaxLength} characters."));
+        }
+
+        if (summary is not null && (summary.Length > MaxSummaryLength || !IsSingleLine(summary)))
+        {
+            errors.Add(new ContentValidationError("summary", $"Summary must be one line of at most {MaxSummaryLength} characters."));
         }
     }
 

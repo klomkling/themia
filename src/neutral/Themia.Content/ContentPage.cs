@@ -12,7 +12,17 @@ namespace Themia.Content;
 /// <param name="UpdatedBy">Who last saved it, as supplied by the consumer.</param>
 public sealed record ContentPage(
     string Slug, string Language, string Title, string Markdown, int CurrentVersion, bool IsPublished,
-    DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, string? UpdatedBy);
+    DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, string? UpdatedBy)
+{
+    /// <summary>The category key, or <see langword="null"/> when uncategorised.</summary>
+    public string? Category { get; init; }
+
+    /// <summary>A public plain-text teaser (not markdown; render it as text).</summary>
+    public string? Summary { get; init; }
+
+    /// <summary>The position in a category list; lower comes first.</summary>
+    public int SortOrder { get; init; }
+}
 
 /// <summary>A content page without its body, for lists.</summary>
 /// <param name="Slug">The URL key.</param>
@@ -23,7 +33,25 @@ public sealed record ContentPage(
 /// <param name="UpdatedAt">When the page was last saved.</param>
 /// <param name="UpdatedBy">Who last saved it.</param>
 public sealed record ContentPageSummary(
-    string Slug, string Language, string Title, int CurrentVersion, bool IsPublished, DateTimeOffset UpdatedAt, string? UpdatedBy);
+    string Slug, string Language, string Title, int CurrentVersion, bool IsPublished, DateTimeOffset UpdatedAt, string? UpdatedBy)
+{
+    /// <summary>The category key, or <see langword="null"/> when uncategorised.</summary>
+    public string? Category { get; init; }
+
+    /// <summary>A public plain-text teaser (not markdown; render it as text).</summary>
+    public string? Summary { get; init; }
+
+    /// <summary>The position in a category list; lower comes first.</summary>
+    public int SortOrder { get; init; }
+}
+
+/// <summary>One published page in a category list.</summary>
+/// <param name="Slug">The URL key.</param>
+/// <param name="Language">The language of the row served: the requested one, else the fallback.</param>
+/// <param name="Title">The page title.</param>
+/// <param name="Summary">A public plain-text teaser, or <see langword="null"/>.</param>
+/// <param name="SortOrder">The position in the list; lower comes first.</param>
+public sealed record ContentCategoryEntry(string Slug, string Language, string Title, string? Summary, int SortOrder);
 
 /// <summary>One immutable revision of a page.</summary>
 /// <param name="Version">The version this revision created.</param>

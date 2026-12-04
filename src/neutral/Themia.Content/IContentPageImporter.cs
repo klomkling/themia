@@ -23,7 +23,17 @@ public sealed record ContentRevisionImport(
 /// <param name="Revisions">Every revision, version 1 through <paramref name="CurrentVersion"/>.</param>
 public sealed record ContentPageImport(
     string Slug, string Language, string Title, string Markdown, int CurrentVersion, bool IsPublished,
-    DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, string? UpdatedBy, IReadOnlyList<ContentRevisionImport> Revisions);
+    DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, string? UpdatedBy, IReadOnlyList<ContentRevisionImport> Revisions)
+{
+    /// <summary>The category key, or <see langword="null"/> or <c>""</c> for none.</summary>
+    public string? Category { get; init; }
+
+    /// <summary>A public plain-text teaser, or <see langword="null"/> or <c>""</c> for none.</summary>
+    public string? Summary { get; init; }
+
+    /// <summary>The position in a category list.</summary>
+    public int SortOrder { get; init; }
+}
 
 /// <summary>How an import ended.</summary>
 public enum ContentImportOutcome
@@ -44,10 +54,11 @@ public enum ContentImportRule
     /// <summary>The same slug and normalised language appear more than once.</summary>
     DuplicateKey,
 
-    /// <summary>The slug fails the slug rule, or the language is not configured.</summary>
+    /// <summary>The slug or category fails the slug rule, the summary is not a single line, or the language is not
+    /// configured.</summary>
     InvalidSlugOrLanguage,
 
-    /// <summary>A title, change summary or author id is longer than its column.</summary>
+    /// <summary>A title, summary, change summary or author id is longer than its column.</summary>
     FieldTooLong,
 
     /// <summary>The revisions are not exactly versions 1 through the current version.</summary>

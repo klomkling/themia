@@ -16,9 +16,17 @@ internal sealed class ContentPageRow
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
     public string? UpdatedBy { get; set; }
+    public string? Category { get; set; }
+    public string? Summary { get; set; }
+    public int SortOrder { get; set; }
 
     public ContentPage ToPage() =>
-        new(Slug, Language, Title, Markdown, CurrentVersion, IsPublished, CreatedAt, UpdatedAt, UpdatedBy);
+        new(Slug, Language, Title, Markdown, CurrentVersion, IsPublished, CreatedAt, UpdatedAt, UpdatedBy)
+        {
+            Category = Category,
+            Summary = Summary,
+            SortOrder = SortOrder,
+        };
 }
 
 /// <summary>One page-summary row.</summary>
@@ -31,9 +39,17 @@ internal sealed class ContentPageSummaryRow
     public bool IsPublished { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
     public string? UpdatedBy { get; set; }
+    public string? Category { get; set; }
+    public string? Summary { get; set; }
+    public int SortOrder { get; set; }
 
     public ContentPageSummary ToSummary() =>
-        new(Slug, Language, Title, CurrentVersion, IsPublished, UpdatedAt, UpdatedBy);
+        new(Slug, Language, Title, CurrentVersion, IsPublished, UpdatedAt, UpdatedBy)
+        {
+            Category = Category,
+            Summary = Summary,
+            SortOrder = SortOrder,
+        };
 }
 
 /// <summary>One <c>content_page_revisions</c> row.</summary>
@@ -47,4 +63,16 @@ internal sealed class ContentRevisionRow
     public string? CreatedBy { get; set; }
 
     public ContentPageRevision ToRevision() => new(Version, Title, Markdown, ChangeSummary, CreatedAt, CreatedBy);
+}
+
+/// <summary>One category-list row.</summary>
+internal sealed class ContentCategoryRow
+{
+    public string Slug { get; set; } = string.Empty;
+    public string Language { get; set; } = string.Empty;
+    public string Title { get; set; } = string.Empty;
+    public string? Summary { get; set; }
+    public int SortOrder { get; set; }
+
+    public ContentCategoryEntry ToEntry() => new(Slug, Language, Title, Summary, SortOrder);
 }

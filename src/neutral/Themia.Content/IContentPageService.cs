@@ -30,4 +30,17 @@ public interface IContentPageService
     /// <summary>Saves the title and body of <see cref="ContentPageRevert.TargetVersion"/> as a new version, keeping the
     /// page's publish state, in one transaction.</summary>
     Task<ContentSaveResult> RevertAsync(ContentPageRevert revert, CancellationToken ct = default);
+
+
+    /// <summary>Lists published pages of one category, ordered by sort order then slug. For each slug the requested
+    /// language's published row is picked, else the fallback's, and that row's category alone decides membership.</summary>
+    /// <param name="category">The category key; one that breaks the rule matches nothing.</param>
+    /// <param name="language">The requested language; missing or unconfigured reads as the fallback.</param>
+    /// <param name="page">1-based page number.</param>
+    /// <param name="limit">Page size, 1 to 100.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <exception cref="NotSupportedException">The implementation does not provide category lists.</exception>
+    Task<PagedResult<ContentCategoryEntry>> ListPublishedByCategoryAsync(
+        string category, string? language, int page, int limit, CancellationToken ct = default) =>
+        throw new NotSupportedException("This IContentPageService does not list pages by category.");
 }

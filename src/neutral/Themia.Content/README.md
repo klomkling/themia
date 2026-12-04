@@ -62,6 +62,17 @@ new ContentChange("terms", "th", "ข้อกำหนด", termsV2, AppliesToV
 editor's save are both refused. The version check before the save only skips that round trip — don't pass the
 version you just read as `ExpectedVersion`, or the guard passes every time.
 
+## Categories
+
+`ContentPageSave` takes `Category` (slug rule, 50 characters), `Summary` (one line, 500 characters, **public plain
+text**) and `SortOrder`. `null` keeps the stored value and `""` clears it. They are not part of a revision, so a
+revert keeps them.
+
+`ListPublishedByCategoryAsync`, or `GET {prefix}?category=help&lang=en`, returns slug, language, title, summary and
+sort order, ordered by sort order then slug. For each slug it first picks the served page (requested language,
+else fallback) and then filters on that page's category. **The three fields belong to one (slug, language) page**:
+a translation saved without a category removes that slug from that language's list.
+
 ## Rendering — the web half
 
 Themia refuses raw HTML and unsafe link schemes at write. **The web renderer is still the safety boundary**: it must

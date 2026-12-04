@@ -16,3 +16,6 @@ Themia.Content.MySql.MySqlContentDialect.SelectPublishedSql.get -> string!
 Themia.Content.MySql.MySqlContentDialect.SelectRevisionSql.get -> string!
 Themia.Content.MySql.MySqlContentDialect.UpdatePageIfVersionSql.get -> string!
 Themia.Content.MySql.ServiceCollectionExtensions
+Themia.Content.MySql.MySqlContentDialect.ListPublishedByCategorySql.get -> string!
+Themia.Content.MySql.MySqlContentDialect.CountPublishedByCategorySql.get -> string!
+Themia.Content.MySql.MySqlContentDialect.SetPageListingSql.get -> string!

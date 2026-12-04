@@ -16,3 +16,6 @@ Themia.Content.PostgreSql.PostgresContentDialect.SelectPublishedSql.get -> strin
 Themia.Content.PostgreSql.PostgresContentDialect.SelectRevisionSql.get -> string!
 Themia.Content.PostgreSql.PostgresContentDialect.UpdatePageIfVersionSql.get -> string!
 Themia.Content.PostgreSql.ServiceCollectionExtensions
+Themia.Content.PostgreSql.PostgresContentDialect.ListPublishedByCategorySql.get -> string!
+Themia.Content.PostgreSql.PostgresContentDialect.CountPublishedByCategorySql.get -> string!
+Themia.Content.PostgreSql.PostgresContentDialect.SetPageListingSql.get -> string!
