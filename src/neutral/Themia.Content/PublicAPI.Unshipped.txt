@@ -221,3 +221,50 @@ static Themia.Content.ContentSaveResult.Invalid(System.Collections.Generic.IRead
 static Themia.Content.ContentSaveResult.NotFound() -> Themia.Content.ContentSaveResult!
 static Themia.Content.ContentSaveResult.Saved(Themia.Content.ContentPage! page) -> Themia.Content.ContentSaveResult!
 static Themia.Content.DependencyInjection.ContentServiceCollectionExtensions.AddThemiaContent(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Themia.Content.ContentOptions!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+const Themia.Content.ContentCategories.MaxLength = 50 -> int
+static Themia.Content.ContentCategories.IsValid(string? category) -> bool
+Themia.Content.ContentCategories
+Themia.Content.Migrations.ContentCategoryMigration
+Themia.Content.Migrations.ContentCategoryMigration.ContentCategoryMigration() -> void
+override Themia.Content.Migrations.ContentCategoryMigration.Up() -> void
+override Themia.Content.Migrations.ContentCategoryMigration.Down() -> void
+Themia.Content.ContentPage.Category.get -> string?
+Themia.Content.ContentPage.Category.init -> void
+Themia.Content.ContentPage.Summary.get -> string?
+Themia.Content.ContentPage.Summary.init -> void
+Themia.Content.ContentPage.SortOrder.get -> int
+Themia.Content.ContentPage.SortOrder.init -> void
+Themia.Content.ContentPageSummary.Category.get -> string?
+Themia.Content.ContentPageSummary.Category.init -> void
+Themia.Content.ContentPageSummary.Summary.get -> string?
+Themia.Content.ContentPageSummary.Summary.init -> void
+Themia.Content.ContentPageSummary.SortOrder.get -> int
+Themia.Content.ContentPageSummary.SortOrder.init -> void
+Themia.Content.ContentPageSave.Category.get -> string?
+Themia.Content.ContentPageSave.Category.init -> void
+Themia.Content.ContentPageSave.Summary.get -> string?
+Themia.Content.ContentPageSave.Summary.init -> void
+Themia.Content.ContentPageSave.SortOrder.get -> int?
+Themia.Content.ContentPageSave.SortOrder.init -> void
+Themia.Content.ContentPageImport.Category.get -> string?
+Themia.Content.ContentPageImport.Category.init -> void
+Themia.Content.ContentPageImport.Summary.get -> string?
+Themia.Content.ContentPageImport.Summary.init -> void
+Themia.Content.ContentPageImport.SortOrder.get -> int
+Themia.Content.ContentPageImport.SortOrder.init -> void
+Themia.Content.ContentCategoryEntry
+Themia.Content.ContentCategoryEntry.ContentCategoryEntry(string! Slug, string! Language, string! Title, string? Summary, int SortOrder) -> void
+Themia.Content.ContentCategoryEntry.Slug.get -> string!
+Themia.Content.ContentCategoryEntry.Slug.init -> void
+Themia.Content.ContentCategoryEntry.Language.get -> string!
+Themia.Content.ContentCategoryEntry.Language.init -> void
+Themia.Content.ContentCategoryEntry.Title.get -> string!
+Themia.Content.ContentCategoryEntry.Title.init -> void
+Themia.Content.ContentCategoryEntry.Summary.get -> string?
+Themia.Content.ContentCategoryEntry.Summary.init -> void
+Themia.Content.ContentCategoryEntry.SortOrder.get -> int
+Themia.Content.ContentCategoryEntry.SortOrder.init -> void
+Themia.Content.IContentPageDialect.ListPublishedByCategorySql.get -> string!
+Themia.Content.IContentPageDialect.CountPublishedByCategorySql.get -> string!
+Themia.Content.IContentPageService.ListPublishedByCategoryAsync(string! category, string? language, int page, int limit, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.Content.PagedResult<Themia.Content.ContentCategoryEntry!>!>!
+Themia.Content.IContentPageDialect.SetPageListingSql.get -> string!

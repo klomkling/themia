@@ -18,7 +18,9 @@ public static class ContentEndpoints
     private const string LoggerCategory = "Themia.Content.AspNetCore";
 
     /// <summary>Maps <c>GET {prefix}/{slug}?lang=</c>: the published page in the requested language, else the fallback
-    /// language, else 404. No authorization, so the body is a <see cref="PublicContentPage"/>: no editor id, no publish flag. Caching is the consumer's decision.</summary>
+    /// language, else 404. No authorization, so the body is a <see cref="PublicContentPage"/>: no editor id, no publish flag. Caching is the consumer's decision.
+    /// Also maps <c>GET {prefix}?category=&amp;lang=&amp;page=&amp;limit=</c>: the published pages of one category;
+    /// 400 when <c>category</c> is missing or invalid.</summary>
     /// <param name="endpoints">The endpoint route builder.</param>
     /// <param name="prefix">The route prefix, including any API version segment (for example <c>/api/v1/pages</c>).</param>
     /// <returns>The route group, for further configuration.</returns>
@@ -28,6 +30,13 @@ public static class ContentEndpoints
         ArgumentException.ThrowIfNullOrWhiteSpace(prefix);
 
         var group = endpoints.MapGroup(prefix);
+        group.MapGet("", async (
+            string? category, string? lang, string? page, string? limit, IContentPageService service, CancellationToken ct) =>
+            ContentCategories.IsValid(category)
+                ? await PagedAsync(page, limit, (p, l) => service.ListPublishedByCategoryAsync(category!, lang, p, l, ct))
+                    .ConfigureAwait(false)
+                : ContentHttpResults.InvalidCategory());
+
         group.MapGet("{slug}", async (string slug, string? lang, IContentPageService service, CancellationToken ct) =>
         {
             var page = await service.GetPublishedAsync(slug, lang, ct).ConfigureAwait(false);
@@ -86,7 +95,12 @@ public static class ContentEndpoints
 
             return ContentHttpResults.FromSave(await service.SaveAsync(
                 new ContentPageSave(slug, language, body!.Title, body.Markdown, body.IsPublished, body.ExpectedVersion,
-                    body.ChangeSummary, options.ResolveEditorId(http)),
+                    body.ChangeSummary, options.ResolveEditorId(http))
+                {
+                    Category = body.Category,
+                    Summary = body.Summary,
+                    SortOrder = body.SortOrder,
+                },
                 ct).ConfigureAwait(false));
         });
 

@@ -16,3 +16,6 @@ Themia.Content.SqlServer.SqlServerContentDialect.SelectPublishedSql.get -> strin
 Themia.Content.SqlServer.SqlServerContentDialect.SelectRevisionSql.get -> string!
 Themia.Content.SqlServer.SqlServerContentDialect.SqlServerContentDialect(string! connectionString) -> void
 Themia.Content.SqlServer.SqlServerContentDialect.UpdatePageIfVersionSql.get -> string!
+Themia.Content.SqlServer.SqlServerContentDialect.ListPublishedByCategorySql.get -> string!
+Themia.Content.SqlServer.SqlServerContentDialect.CountPublishedByCategorySql.get -> string!
+Themia.Content.SqlServer.SqlServerContentDialect.SetPageListingSql.get -> string!

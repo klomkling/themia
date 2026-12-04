@@ -49,11 +49,7 @@ internal sealed class ContentPageService : IContentPageService
             return null;
         }
 
-        var requested = ContentLanguage.Normalise(language);
-        if (!options.IsConfigured(requested))
-        {
-            requested = options.NormalisedFallback;
-        }
+        var requested = ReadLanguage(language);
 
         await using var connection = await OpenAsync(ct).ConfigureAwait(false);
         var row = await connection.QuerySingleOrDefaultAsync<ContentPageRow>(new CommandDefinition(
@@ -61,6 +57,33 @@ internal sealed class ContentPageService : IContentPageService
             new { Slug = slug, Language = requested, Fallback = options.NormalisedFallback },
             cancellationToken: ct)).ConfigureAwait(false);
         return row?.ToPage();
+    }
+
+    public async Task<PagedResult<ContentCategoryEntry>> ListPublishedByCategoryAsync(
+        string category, string? language, int page, int limit, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(category);
+        ValidatePaging(page, limit);
+
+        if (!ContentCategories.IsValid(category))
+        {
+            return new PagedResult<ContentCategoryEntry> { Items = [], Total = 0 };
+        }
+
+        var parameters = new
+        {
+            Category = category,
+            Language = ReadLanguage(language),
+            Fallback = options.NormalisedFallback,
+            Offset = (page - 1) * limit,
+            Limit = limit,
+        };
+        await using var connection = await OpenAsync(ct).ConfigureAwait(false);
+        var rows = await connection.QueryAsync<ContentCategoryRow>(new CommandDefinition(
+            dialect.ListPublishedByCategorySql, parameters, cancellationToken: ct)).ConfigureAwait(false);
+        var total = await connection.ExecuteScalarAsync<long>(new CommandDefinition(
+            dialect.CountPublishedByCategorySql, parameters, cancellationToken: ct)).ConfigureAwait(false);
+        return new PagedResult<ContentCategoryEntry> { Items = rows.Select(r => r.ToEntry()).ToList(), Total = checked((int)total) };
     }
 
     public async Task<ContentPage?> GetForEditAsync(string slug, string language, CancellationToken ct = default)
@@ -123,13 +146,14 @@ internal sealed class ContentPageService : IContentPageService
 
         var key = new PageKey(save.Slug, ContentLanguage.Normalise(save.Language));
         var content = new PageContent(save.Title, save.Markdown, save.IsPublished);
+        var listing = new ListingFields(save.Category, save.Summary, save.SortOrder);
 
         await using var connection = await OpenAsync(ct).ConfigureAwait(false);
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct).ConfigureAwait(false);
 
         var result = save.ExpectedVersion == 0
-            ? await CreateAsync(connection, transaction, key, content, save.ChangeSummary, save.EditorId, ct).ConfigureAwait(false)
-            : await UpdateAsync(connection, transaction, key, content, save.ExpectedVersion, save.ChangeSummary, save.EditorId, ct).ConfigureAwait(false);
+            ? await CreateAsync(connection, transaction, key, content, listing, save.ChangeSummary, save.EditorId, ct).ConfigureAwait(false)
+            : await UpdateAsync(connection, transaction, key, content, listing, save.ExpectedVersion, save.ChangeSummary, save.EditorId, ct).ConfigureAwait(false);
 
         await FinishAsync(transaction, result, ct).ConfigureAwait(false);
         return Logged(result, key.Slug, key.Language, "save");
@@ -166,6 +190,7 @@ internal sealed class ContentPageService : IContentPageService
                 transaction,
                 key,
                 new PageContent(target.Title, target.Markdown, current.IsPublished),
+                default,
                 revert.ExpectedVersion,
                 revert.ChangeSummary ?? $"Reverted to version {revert.TargetVersion}",
                 revert.EditorId,
@@ -177,7 +202,7 @@ internal sealed class ContentPageService : IContentPageService
 
     private async Task<ContentSaveResult> CreateAsync(
         DbConnection connection, DbTransaction transaction, PageKey key, PageContent content,
-        string? changeSummary, string? editorId, CancellationToken ct)
+        ListingFields listing, string? changeSummary, string? editorId, CancellationToken ct)
     {
         var now = time.GetUtcNow();
         await transaction.SaveAsync(CreateSavepoint, ct).ConfigureAwait(false);
@@ -186,7 +211,16 @@ internal sealed class ContentPageService : IContentPageService
         {
             await connection.ExecuteAsync(new CommandDefinition(
                 dialect.InsertPageSql,
-                new { key.Slug, key.Language, content.Title, content.Markdown, content.IsPublished, Now = now, EditorId = editorId },
+                new
+                {
+                    key.Slug,
+                    key.Language,
+                    content.Title,
+                    content.Markdown,
+                    content.IsPublished,
+                    Now = now,
+                    EditorId = editorId,
+                },
                 transaction,
                 cancellationToken: ct)).ConfigureAwait(false);
         }
@@ -199,6 +233,7 @@ internal sealed class ContentPageService : IContentPageService
             return ContentSaveResult.Conflict(existing.CurrentVersion, existing.UpdatedBy, existing.UpdatedAt);
         }
 
+        await SetListingAsync(dialect, connection, transaction, key, listing, ct).ConfigureAwait(false);
         var page = await SelectPageAsync(connection, transaction, key, ct).ConfigureAwait(false)
             ?? throw new InvalidOperationException($"Content page {key.Slug}/{key.Language} was inserted but cannot be read back.");
         await InsertRevisionAsync(connection, transaction, page, changeSummary, now, editorId, ct).ConfigureAwait(false);
@@ -206,7 +241,8 @@ internal sealed class ContentPageService : IContentPageService
     }
 
     private async Task<ContentSaveResult> UpdateAsync(
-        DbConnection connection, DbTransaction transaction, PageKey key, PageContent content, int expectedVersion,
+        DbConnection connection, DbTransaction transaction, PageKey key, PageContent content, ListingFields listing,
+        int expectedVersion,
         string? changeSummary, string? editorId, CancellationToken ct)
     {
         var now = time.GetUtcNow();
@@ -226,6 +262,11 @@ internal sealed class ContentPageService : IContentPageService
             transaction,
             cancellationToken: ct)).ConfigureAwait(false);
 
+        if (updated > 0)
+        {
+            await SetListingAsync(dialect, connection, transaction, key, listing, ct).ConfigureAwait(false);
+        }
+
         var page = await SelectPageAsync(connection, transaction, key, ct).ConfigureAwait(false);
 
         if (updated == 0)
@@ -243,6 +284,28 @@ internal sealed class ContentPageService : IContentPageService
         await InsertRevisionAsync(connection, transaction, page, changeSummary, now, editorId, ct).ConfigureAwait(false);
         return ContentSaveResult.Saved(page.ToPage());
     }
+
+    // A statement of its own so a save that sets none of these needs nothing new from the dialect.
+    internal static Task SetListingAsync(
+        IContentPageDialect dialect, DbConnection connection, DbTransaction transaction, PageKey key,
+        ListingFields listing, CancellationToken ct) =>
+        listing == default
+            ? Task.CompletedTask
+            : connection.ExecuteAsync(new CommandDefinition(
+                dialect.SetPageListingSql,
+                new
+                {
+                    key.Slug,
+                    key.Language,
+                    CategorySet = listing.Category is not null,
+                    Category = NullIfEmpty(listing.Category),
+                    SummarySet = listing.Summary is not null,
+                    Summary = NullIfEmpty(listing.Summary),
+                    SortOrderSet = listing.SortOrder is not null,
+                    listing.SortOrder,
+                },
+                transaction,
+                cancellationToken: ct));
 
     private Task InsertRevisionAsync(
         DbConnection connection, DbTransaction transaction, ContentPageRow page, string? changeSummary,
@@ -293,6 +356,14 @@ internal sealed class ContentPageService : IContentPageService
         }
     }
 
+    private string ReadLanguage(string? language)
+    {
+        var requested = ContentLanguage.Normalise(language);
+        return options.IsConfigured(requested) ? requested : options.NormalisedFallback;
+    }
+
+    private static string? NullIfEmpty(string? value) => string.IsNullOrEmpty(value) ? null : value;
+
     private static void ValidatePaging(int page, int limit)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(page, 1);
@@ -310,4 +381,7 @@ internal sealed class ContentPageService : IContentPageService
     }
 
     private readonly record struct PageContent(string Title, string Markdown, bool IsPublished);
+
+    // Not part of a revision. null keeps the stored value on update; "" clears a text field.
+    internal readonly record struct ListingFields(string? Category, string? Summary, int? SortOrder);
 }

@@ -62,4 +62,16 @@ public interface IContentPageDialect
 
     /// <summary>Counts a page's revisions. Binds <c>@Slug @Language</c>.</summary>
     string CountRevisionsSql { get; }
+
+
+    /// <summary>Selects one page of a category list. Parameters: Category, Language, Fallback, Offset, Limit.</summary>
+    string ListPublishedByCategorySql => throw new NotSupportedException("This dialect does not list pages by category.");
+
+    /// <summary>Counts a category list. Parameters: Category, Language, Fallback.</summary>
+    string CountPublishedByCategorySql => throw new NotSupportedException("This dialect does not list pages by category.");
+
+    /// <summary>Sets a page's category, summary and sort order; a field whose flag is false keeps its value. Run in the
+    /// save's transaction after its guarded write. Parameters: Slug, Language, CategorySet, Category, SummarySet,
+    /// Summary, SortOrderSet, SortOrder.</summary>
+    string SetPageListingSql => throw new NotSupportedException("This dialect does not store category, summary or sort order.");
 }

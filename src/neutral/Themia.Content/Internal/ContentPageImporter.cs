@@ -70,6 +70,14 @@ internal sealed class ContentPageImporter : IContentPageImporter
                 transaction,
                 cancellationToken: ct)).ConfigureAwait(false);
 
+            var listing = new ContentPageService.ListingFields(
+                string.IsNullOrEmpty(page.Category) ? null : page.Category,
+                string.IsNullOrEmpty(page.Summary) ? null : page.Summary,
+                page.SortOrder == 0 ? null : page.SortOrder);
+            await ContentPageService.SetListingAsync(
+                dialect, connection, transaction, new PageKey(page.Slug, language), listing, ct)
+                .ConfigureAwait(false);
+
             var row = await connection.QuerySingleAsync<ContentPageRow>(new CommandDefinition(
                 dialect.SelectPageSql, new { page.Slug, Language = language }, transaction, cancellationToken: ct)).ConfigureAwait(false);
 
@@ -117,7 +125,9 @@ internal sealed class ContentPageImporter : IContentPageImporter
 
     private IEnumerable<ContentImportRule> ValidateOne(ContentPageImport page)
     {
-        if (!ContentPageValidator.IsValidSlug(page.Slug) || !options.IsConfigured(ContentLanguage.Normalise(page.Language)))
+        if (!ContentPageValidator.IsValidSlug(page.Slug) || !options.IsConfigured(ContentLanguage.Normalise(page.Language))
+            || (!string.IsNullOrEmpty(page.Category) && !ContentCategories.IsValid(page.Category))
+            || (page.Summary is not null && !ContentPageValidator.IsSingleLine(page.Summary)))
         {
             yield return ContentImportRule.InvalidSlugOrLanguage;
         }
@@ -125,6 +135,7 @@ internal sealed class ContentPageImporter : IContentPageImporter
         var revisions = page.Revisions ?? [];
         if (page.Title?.Length > ContentPageValidator.MaxTitleLength
             || page.UpdatedBy?.Length > ContentPageValidator.MaxEditorIdLength
+            || page.Summary?.Length > ContentPageValidator.MaxSummaryLength
             || revisions.Any(r => r.Title?.Length > ContentPageValidator.MaxTitleLength
                 || r.ChangeSummary?.Length > ContentPageValidator.MaxChangeSummaryLength
                 || r.CreatedBy?.Length > ContentPageValidator.MaxEditorIdLength))
