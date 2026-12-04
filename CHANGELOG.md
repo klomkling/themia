@@ -27,6 +27,14 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+### Fixed
+
+- `Themia.ETax`: a shutdown while the mailer was still sending could email the document twice. A send in flight now gets
+  `TaxDocumentSendOptions.ShutdownGrace` (new, default 5 seconds) to answer and be recorded, no new send starts once the run
+  is cancelled, and a failed result is recorded (and alerted) despite the cancellation. The host must cancel the job token on
+  shutdown and wait for `RunOnceAsync`. Delivery stays at-least-once: no answer within the grace, or a killed process, can
+  still send twice.
+
 ## [0.73.4] - 2026-12-04
 
 ### Added

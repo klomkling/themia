@@ -16,6 +16,14 @@ public sealed class TaxDocumentSendOptions
     /// </summary>
     public TimeSpan SendTimeout { get; set; } = TimeSpan.FromSeconds(60);
 
+    /// <summary>
+    /// How long a mailer call already in flight may still run after the run is cancelled, so that its answer can be recorded and the
+    /// document is not emailed again. Never extends <see cref="SendTimeout"/>. Zero cancels the send at once. Default 5 seconds.
+    /// It takes effect only when the host cancels the token given to <see cref="TaxDocumentSender.RunOnceAsync"/> on shutdown AND
+    /// waits for that call to return; keep it shorter than the host's shutdown timeout.
+    /// </summary>
+    public TimeSpan ShutdownGrace { get; set; } = TimeSpan.FromSeconds(5);
+
     /// <summary>Failed attempts after which a document with only transient errors becomes Failed. Default 5.</summary>
     public int MaxAttempts { get; set; } = 5;
 
@@ -36,6 +44,8 @@ public sealed class TaxDocumentSendOptions
             throw new InvalidOperationException($"{nameof(TaxDocumentSendOptions)}.{nameof(Lease)} must be positive.");
         if (SendTimeout <= TimeSpan.Zero || SendTimeout >= Lease)
             throw new InvalidOperationException($"{nameof(TaxDocumentSendOptions)}.{nameof(SendTimeout)} must be positive and shorter than {nameof(Lease)}.");
+        if (ShutdownGrace < TimeSpan.Zero)
+            throw new InvalidOperationException($"{nameof(TaxDocumentSendOptions)}.{nameof(ShutdownGrace)} must not be negative.");
         if (MaxAttempts < 1)
             throw new InvalidOperationException($"{nameof(TaxDocumentSendOptions)}.{nameof(MaxAttempts)} must be at least 1.");
         if (InitialBackoff <= TimeSpan.Zero || MaxBackoff < InitialBackoff)
