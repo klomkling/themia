@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace Themia.ETax.Tests;
@@ -100,6 +101,65 @@ public sealed class TaxDocumentSenderCancellationTests
 
         Assert.Empty(_flow.Mailer.Sent);
     }
+
+    [Fact]
+    public async Task RunOnceAsync_ShouldNotWaitPastSendTimeout_WhenTheShutdownGraceIsLonger()
+    {
+        var flow = new Flow(new TaxDocumentSendOptions
+        {
+            RevenueDepartmentAddress = "rd@example.test",
+            SendTimeout = TimeSpan.FromMilliseconds(300),
+            ShutdownGrace = TimeSpan.FromHours(1),
+        });
+        var doc = await flow.IssuedAsync();
+        using var shutdown = new CancellationTokenSource();
+        flow.Mailer.ThenAsync(_ =>
+        {
+            shutdown.Cancel();
+            return new TaskCompletionSource<TaxDocumentSendResult>().Task;
+        });
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => flow.Sender.RunOnceAsync(shutdown.Token).WaitAsync(TimeSpan.FromSeconds(10)));
+
+        Assert.Equal(0, (await flow.GetAsync(doc.Id)).Attempts);
+    }
+
+    [Fact]
+    public async Task RunOnceAsync_ShouldLeaveTheRestOfTheBatchUntouched_WhenTheRunIsCancelled()
+    {
+        var first = await _flow.IssuedAsync("pay_1");
+        var second = await _flow.IssuedAsync("pay_2");
+        using var shutdown = new CancellationTokenSource();
+        _flow.Mailer.ThenAsync(_ =>
+        {
+            shutdown.Cancel();
+            return Task.FromResult(TaxDocumentSendResult.Sent);
+        });
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => _flow.Sender.RunOnceAsync(shutdown.Token));
+
+        var sentId = Assert.Single(_flow.Mailer.Sent).DocumentId;
+        Assert.Equal(TaxDocumentState.Sent, (await _flow.GetAsync(sentId)).State);
+        var untouched = sentId == first.Id ? second : first;
+        var after = await _flow.GetAsync(untouched.Id);
+        Assert.Equal((untouched.State, 0), (after.State, after.Attempts));
+        Assert.Empty(await _flow.Store.GetEvidenceAsync(untouched.Id));
+    }
+
+    [Fact]
+    public void ShutdownGrace_ShouldBeRefused_WhenNegative()
+    {
+        Assert.Throws<InvalidOperationException>(() => Register(TimeSpan.FromMilliseconds(-1)));
+        Register(TimeSpan.Zero);
+    }
+
+    private static void Register(TimeSpan grace) =>
+        new ServiceCollection().AddThemiaETaxDocuments(o =>
+        {
+            o.RevenueDepartmentAddress = "rd@example.test";
+            o.ShutdownGrace = grace;
+        });
 
     private static Flow FlowWithGrace(TimeSpan grace) =>
         new(new TaxDocumentSendOptions { RevenueDepartmentAddress = "rd@example.test", ShutdownGrace = grace });
