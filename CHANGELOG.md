@@ -27,6 +27,8 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+## [0.73.4] - 2026-12-04
+
 ### Added
 
 - `Themia.Content`: a page can carry a `category`, a plain-text `summary` and a `sortOrder`, and
