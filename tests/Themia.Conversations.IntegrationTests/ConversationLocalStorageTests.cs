@@ -20,6 +20,7 @@ namespace Themia.Conversations.IntegrationTests;
 /// storage provider and endpoint (coord #0256). Storage behaviour does not depend on the engine, so one engine is enough.
 /// </summary>
 [Collection(PostgresConversationCollection.Name)]
+[Trait("Category", "Integration")]
 public sealed class ConversationLocalStorageTests(PostgresConversationFixture fixture)
 {
     private const string SigningKey = "test-signing-key-that-is-long-enough-for-hmac";
