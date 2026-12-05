@@ -18,9 +18,12 @@ public enum LinePushStatus
     /// </summary>
     RateLimited,
 
-    /// <summary>A server error, network failure or timeout after all attempts. The message may or may not have been accepted.</summary>
+    /// <summary>A server error other than 501 or 505, a network failure or a timeout, after all attempts. The message may or may not have been accepted.</summary>
     TransientFailure,
 
-    /// <summary>LINE refused the request, for example an unknown user id or an invalid message. Retrying does not help.</summary>
+    /// <summary>
+    /// LINE refused the request, for example an unknown user id or an invalid message, or answered 501 or 505.
+    /// Retrying does not help.
+    /// </summary>
     Rejected,
 }

@@ -13,7 +13,7 @@ public sealed class LineMessagingOptions
     public string ChannelAccessToken { get; set; } = string.Empty;
 
     /// <summary>
-    /// Retries after a server error, network failure or timeout, from 0 to 5. Set 0 when the caller has its own
+    /// Retries after a server error other than 501 or 505, a network failure or a timeout, from 0 to 5. Set 0 when the caller has its own
     /// outbox and retry schedule.
     /// </summary>
     public int MaxRetries { get; set; } = 2;

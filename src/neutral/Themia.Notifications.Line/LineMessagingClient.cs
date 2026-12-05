@@ -44,7 +44,7 @@ internal sealed partial class LineMessagingClient(
 
         return status switch
         {
-            null or >= 500 => LinePushStatus.TransientFailure,
+            _ when IsTransient(status) => LinePushStatus.TransientFailure,
             >= 200 and < 300 or (int)HttpStatusCode.Conflict => LinePushStatus.Accepted,
             (int)HttpStatusCode.TooManyRequests => LinePushStatus.RateLimited,
             _ => LinePushStatus.Rejected,
@@ -63,7 +63,7 @@ internal sealed partial class LineMessagingClient(
 
         return status switch
         {
-            null or >= 500 => LineReachability.TransientFailure,
+            _ when IsTransient(status) => LineReachability.TransientFailure,
             (int)HttpStatusCode.OK => LineReachability.Reachable,
             (int)HttpStatusCode.NotFound => LineReachability.Unreachable,
             (int)HttpStatusCode.TooManyRequests => LineReachability.RateLimited,
@@ -80,13 +80,18 @@ internal sealed partial class LineMessagingClient(
             var status = await SendOnceAsync(createRequest, cancellationToken).ConfigureAwait(false);
             if (status is (int)HttpStatusCode.Unauthorized or (int)HttpStatusCode.Forbidden)
                 throw new LineAuthorizationException(status.Value);
-            if (status is not (null or >= 500) || attempt >= options.Value.MaxRetries)
+            if (!IsTransient(status) || attempt >= options.Value.MaxRetries)
                 return status;
 
             var backoff = FirstRetryDelay * Math.Pow(2, attempt);
             await delay(backoff * (1 + Random.Shared.NextDouble() / 2), cancellationToken).ConfigureAwait(false);
         }
     }
+
+    // 501 and 505 are server errors that the same request will meet again.
+    private static bool IsTransient(int? status) =>
+        status is null
+            or (>= 500 and not ((int)HttpStatusCode.NotImplemented or (int)HttpStatusCode.HttpVersionNotSupported));
 
     private async Task<int?> SendOnceAsync(Func<HttpRequestMessage> createRequest, CancellationToken cancellationToken)
     {

@@ -33,6 +33,20 @@ var result = await line.PushAsync(userId, text, link, retryKey, cancellationToke
 - **`LineAuthorizationException`** (HTTP 401 or 403) is a deployment error. Do not count it as a failed
   message.
 
+## Retries and time limits
+
+The client retries a server error (except 501 and 505), a network failure or a timeout, `MaxRetries`
+times. One call, push or probe, can take:
+
+| Options | Worst case |
+|---|---|
+| Default (2 retries, 10 s per attempt) | about 33 s |
+| Limits (5 retries, 5 min per attempt) | more than 30 min |
+
+A resilience handler added to all HttpClients (for example through `ConfigureHttpClientDefaults`, as
+service-default templates do) retries on top of the client's own attempts and applies its own time
+limits, so these figures no longer hold. A push keeps its retry key across those repeats.
+
 ## Privacy
 
 The package writes no logs, and its HttpClient has request logging and HTTP tracing turned off,

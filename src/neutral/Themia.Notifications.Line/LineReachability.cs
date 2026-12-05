@@ -24,9 +24,9 @@ public enum LineReachability
     /// <summary>LINE answered 429.</summary>
     RateLimited,
 
-    /// <summary>A server error, network failure or timeout after all attempts.</summary>
+    /// <summary>A server error other than 501 or 505, a network failure or a timeout, after all attempts.</summary>
     TransientFailure,
 
-    /// <summary>LINE refused the request for another reason.</summary>
+    /// <summary>LINE refused the request for another reason, or answered 501 or 505.</summary>
     Rejected,
 }
