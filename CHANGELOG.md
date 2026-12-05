@@ -27,6 +27,8 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+## [0.74.0] - 2026-12-05
+
 ### Added
 
 - `Themia.Notifications.Line` (new package): LINE Messaging API sender. Pushes a text message with an
