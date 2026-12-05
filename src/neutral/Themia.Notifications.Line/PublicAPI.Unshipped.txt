@@ -1,0 +1,32 @@
+#nullable enable
+Themia.Notifications.Line.DependencyInjection.LineMessagingServiceCollectionExtensions
+static Themia.Notifications.Line.DependencyInjection.LineMessagingServiceCollectionExtensions.AddThemiaLineMessaging(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Themia.Notifications.Line.LineMessagingOptions!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Themia.Notifications.Line.ILineMessagingClient
+Themia.Notifications.Line.ILineMessagingClient.GetReachabilityAsync(string! userId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.Notifications.Line.LineReachability>!
+Themia.Notifications.Line.ILineMessagingClient.PushAsync(string! userId, string! text, System.Uri? link, System.Guid retryKey, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.Notifications.Line.LinePushStatus>!
+Themia.Notifications.Line.LineAuthorizationException
+Themia.Notifications.Line.LineAuthorizationException.LineAuthorizationException(int statusCode) -> void
+Themia.Notifications.Line.LineAuthorizationException.StatusCode.get -> int
+Themia.Notifications.Line.LineMessagingOptions
+Themia.Notifications.Line.LineMessagingOptions.LineMessagingOptions() -> void
+Themia.Notifications.Line.LineMessagingOptions.ChannelAccessToken.get -> string!
+Themia.Notifications.Line.LineMessagingOptions.ChannelAccessToken.set -> void
+Themia.Notifications.Line.LineMessagingOptions.Enabled.get -> bool
+Themia.Notifications.Line.LineMessagingOptions.Enabled.set -> void
+Themia.Notifications.Line.LineMessagingOptions.MaxRetries.get -> int
+Themia.Notifications.Line.LineMessagingOptions.MaxRetries.set -> void
+Themia.Notifications.Line.LineMessagingOptions.Timeout.get -> System.TimeSpan
+Themia.Notifications.Line.LineMessagingOptions.Timeout.set -> void
+Themia.Notifications.Line.LinePushStatus
+Themia.Notifications.Line.LinePushStatus.Disabled = 0 -> Themia.Notifications.Line.LinePushStatus
+Themia.Notifications.Line.LinePushStatus.Accepted = 1 -> Themia.Notifications.Line.LinePushStatus
+Themia.Notifications.Line.LinePushStatus.RateLimited = 2 -> Themia.Notifications.Line.LinePushStatus
+Themia.Notifications.Line.LinePushStatus.TransientFailure = 3 -> Themia.Notifications.Line.LinePushStatus
+Themia.Notifications.Line.LinePushStatus.Rejected = 4 -> Themia.Notifications.Line.LinePushStatus
+Themia.Notifications.Line.LineReachability
+Themia.Notifications.Line.LineReachability.Disabled = 0 -> Themia.Notifications.Line.LineReachability
+Themia.Notifications.Line.LineReachability.Reachable = 1 -> Themia.Notifications.Line.LineReachability
+Themia.Notifications.Line.LineReachability.Unreachable = 2 -> Themia.Notifications.Line.LineReachability
+Themia.Notifications.Line.LineReachability.RateLimited = 3 -> Themia.Notifications.Line.LineReachability
+Themia.Notifications.Line.LineReachability.TransientFailure = 4 -> Themia.Notifications.Line.LineReachability
+Themia.Notifications.Line.LineReachability.Rejected = 5 -> Themia.Notifications.Line.LineReachability

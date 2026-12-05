@@ -44,7 +44,7 @@ Framework core    Themia.Framework (metapackage) | .Core | .Data.Abstractions | 
 ─────────────────────────────────────────────────────────────────────────────────────────────
 Neutral cores     Themia.AspNetCore(.DataProtection.{SqlServer/MySql/PostgreSql}) | Themia.Quartz | Themia.Scheduling
 (no Framework dep) Themia.Exceptional(.SqlServer/.MySql/.PostgreSql/.AspNetCore) | Themia.Audit(+3 engines/.AspNetCore)
-                  Themia.Messaging(+3 engines/.Hmac/.Http/.AspNetCore) | Themia.Notifications | Themia.Pdf
+                  Themia.Messaging(+3 engines/.Hmac/.Http/.AspNetCore) | Themia.Notifications(.Line) | Themia.Pdf
                   Themia.Storage(.S3/.AspNetCore/.Cloudflare/.Configuration) | Themia.Export(.Excel) | Themia.Geo(.Google) | Themia.AI(.Gemini/.OpenAiCompatible)
                   Themia.Challenges(+3 engines) | Themia.Totp | Themia.WebAuthn | Themia.PromptPay | Themia.Imaging
                   Themia.Data.Migrations(+3 engines) | Themia.Data.Probes | Themia.DependencyInjection
