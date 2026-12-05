@@ -27,6 +27,8 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+## [0.74.1] - 2026-12-05
+
 ### Changed
 
 - `Themia.Notifications.Line`: HTTP 501 and 505 are no longer retried, and are reported as `Rejected` instead of
