@@ -34,7 +34,7 @@ Framework core (net10.0)               Themia.Framework (metapackage) | .Core | 
                                        Themia.Caching | Themia.Logging | Themia.Services
 Neutral cores (net8.0;net10.0)         Themia.AspNetCore(.DataProtection + 3 engines) | Themia.Quartz | Themia.Scheduling
                                        Themia.Exceptional(3 engines/.AspNetCore) | Themia.Audit(3 engines/.AspNetCore)
-                                       Themia.Messaging(3 engines/.Hmac/.Http/.AspNetCore) | Themia.Notifications | Themia.Pdf
+                                       Themia.Messaging(3 engines/.Hmac/.Http/.AspNetCore) | Themia.Notifications(.Line) | Themia.Pdf
                                        Themia.Storage(.S3) | Themia.Export(.Excel) | Themia.Geo(.Google) | Themia.AI(.Gemini/.OpenAiCompatible)
                                        Themia.Challenges(3 engines) | Themia.Totp | Themia.WebAuthn | Themia.PromptPay | Themia.Imaging
                                        Themia.Data.Migrations(3 engines) | Themia.Data.Probes | Themia.DependencyInjection

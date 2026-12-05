@@ -27,6 +27,13 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+### Added
+
+- `Themia.Notifications.Line` (new package): LINE Messaging API sender. Pushes a text message with an
+  optional link under a retry key, probes whether a user is reachable, returns typed results, retries
+  server errors and timeouts up to a cap, and keeps user ids and tokens out of logs and HTTP traces
+  (coord #0264).
+
 ## [0.73.5] - 2026-12-04
 
 ### Fixed
