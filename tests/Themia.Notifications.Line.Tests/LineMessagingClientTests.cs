@@ -39,6 +39,8 @@ public class LineMessagingClientTests
     [InlineData(HttpStatusCode.BadRequest, LinePushStatus.Rejected)]
     [InlineData(HttpStatusCode.NotFound, LinePushStatus.Rejected)]
     [InlineData(HttpStatusCode.Found, LinePushStatus.Rejected)]
+    [InlineData(HttpStatusCode.NotImplemented, LinePushStatus.Rejected)]
+    [InlineData(HttpStatusCode.HttpVersionNotSupported, LinePushStatus.Rejected)]
     public async Task PushAsync_MapsStatusCode(HttpStatusCode status, LinePushStatus expected)
     {
         Assert.Equal(expected, await Push(Client(StubHandler.Returning(status))));
@@ -51,6 +53,8 @@ public class LineMessagingClientTests
     [InlineData(HttpStatusCode.BadGateway, LineReachability.TransientFailure)]
     [InlineData(HttpStatusCode.BadRequest, LineReachability.Rejected)]
     [InlineData(HttpStatusCode.Conflict, LineReachability.Rejected)]
+    [InlineData(HttpStatusCode.NotImplemented, LineReachability.Rejected)]
+    [InlineData(HttpStatusCode.HttpVersionNotSupported, LineReachability.Rejected)]
     public async Task GetReachabilityAsync_MapsStatusCode(HttpStatusCode status, LineReachability expected)
     {
         var handler = StubHandler.Returning(status);
@@ -115,6 +119,8 @@ public class LineMessagingClientTests
     [InlineData(HttpStatusCode.TooManyRequests)]
     [InlineData(HttpStatusCode.BadRequest)]
     [InlineData(HttpStatusCode.Conflict)]
+    [InlineData(HttpStatusCode.NotImplemented)]
+    [InlineData(HttpStatusCode.HttpVersionNotSupported)]
     public async Task PushAsync_DoesNotRetry_NonTransientStatus(HttpStatusCode status)
     {
         var handler = StubHandler.Returning(status);

@@ -17,8 +17,10 @@ public interface ILineMessagingClient
     /// <param name="cancellationToken">Cancels the call, including any wait between attempts.</param>
     /// <returns>What LINE did with the request.</returns>
     /// <remarks>
-    /// With the default options a call can take three attempts of up to 10 seconds each, plus the waits between them.
-    /// Set a job timeout above that.
+    /// With the default options a call can take three attempts of up to 10 seconds each, plus the waits between them:
+    /// about 33 seconds. At the option limits (five retries, a five-minute timeout) it can take more than 30 minutes.
+    /// Set a job timeout above your worst case. These figures cover this client only: a resilience handler the host
+    /// adds to all HttpClients retries on top of these attempts and applies its own time limits.
     /// </remarks>
     /// <exception cref="ArgumentException">An argument is invalid.</exception>
     /// <exception cref="LineAuthorizationException">LINE refused the channel access token.</exception>

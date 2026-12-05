@@ -27,6 +27,11 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+### Changed
+
+- `Themia.Notifications.Line`: HTTP 501 and 505 are no longer retried, and are reported as `Rejected` instead of
+  `TransientFailure`. The docs now state the worst-case call time and the effect of a host-wide resilience handler.
+
 ## [0.74.0] - 2026-12-05
 
 ### Added
