@@ -69,8 +69,10 @@ public sealed class TaxDocumentSender
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                // Unexpected (the store itself failed). The lease lapses and the document is claimed again; type only, never the message.
-                _logger.LogError("Tax document {DocumentId} processing aborted: {ExceptionType}.", document.Id, ex.GetType().Name);
+                // Unexpected (the store itself failed). The lease lapses and the document is claimed again. The event carries a fresh exception
+                // (type name only, never the message) so an alert sink does not drop it.
+                var exceptionType = ex.GetType().Name;
+                _logger.LogError(new TaxDocumentProcessingException(document.Id, exceptionType), "Tax document {DocumentId} processing aborted: {ExceptionType}.", document.Id, exceptionType);
             }
         }
 
@@ -272,7 +274,7 @@ public sealed class TaxDocumentSender
         if (marked)
             _logger.LogInformation("Tax document {DocumentId} ({Kind}) sent.", document.Id, document.Kind);
         else
-            _logger.LogWarning("Tax document {DocumentId} was sent but its lease was lost before it could be marked; it will be resent.", document.Id);
+            _logger.LogError(new TaxDocumentMarkLostException(document.Id), "Tax document {DocumentId} was sent but its lease was lost before it could be marked; it will be resent.", document.Id);
     }
 
     // After a send timeout the mailer may still be delivering (one that ignored its token). The lease is all that keeps a cancel out, so it

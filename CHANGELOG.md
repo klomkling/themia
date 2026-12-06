@@ -27,6 +27,12 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+### Fixed
+
+- `Themia.ETax`: `TaxDocumentSender` now logs a store failure during a run and a sent-but-unmarked document at `Error` with an
+  exception, so an alert sink such as `ExceptionalSerilogSink` no longer drops them. The exception holds a fixed message, the
+  document id and the original exception type name only: no inner exception and no original message (PII).
+
 ## [0.74.1] - 2026-12-05
 
 ### Changed
