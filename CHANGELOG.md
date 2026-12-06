@@ -27,6 +27,8 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+## [0.74.2] - 2026-12-06
+
 ### Fixed
 
 - `Themia.ETax`: `TaxDocumentSender` now logs a store failure during a run and a sent-but-unmarked document at `Error` with an
