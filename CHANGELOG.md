@@ -27,6 +27,14 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+### Added
+
+- `Themia.Pdf.Typst`: the new immutable module `/themia/report/v1/report.typ` prints a titled A4 report of tables from
+  JSON of final display strings (title, optional subtitle, issuer, red banner, meta lines; per section a heading, a table
+  with per-column alignment and width, an optional total row and notes). The header repeats on every page and free text is
+  printed literally, never parsed as Typst markup. It replaces a Chromium HTML print for reports such as a commission payout
+  (coord #0267, the Chromium exit).
+
 ## [0.74.2] - 2026-12-06
 
 ### Fixed
