@@ -9,9 +9,17 @@ public static class WithholdingTemplates
     private static readonly Lazy<string> Version1 = new(() => ReadResource("Templates.withholding-certificate.v1.hbs"));
     private static readonly Lazy<string> Version2 = new(() => ReadResource("Templates.withholding-certificate.v2.hbs"));
 
-    /// <summary>Whether <paramref name="templateVersion"/> is a version this release can still render.</summary>
+    /// <summary>The stored id of the Typst certificate (module <c>wht/v1</c>). Only a renderer built with an <c>ITypstPdfRenderer</c> prints it.</summary>
+    public const string TypstVersion = "wht/v1";
+
+    /// <summary>
+    /// Whether <paramref name="templateVersion"/> is a version this release can still render. Static: <see cref="TypstVersion"/> answers true even
+    /// where no Typst renderer is registered (printing it then throws <see cref="InvalidOperationException"/>).
+    /// </summary>
     /// <param name="templateVersion">The version stored with a certificate.</param>
-    public static bool IsSupported(string? templateVersion) => templateVersion is "1" or "2";
+    public static bool IsSupported(string? templateVersion) => templateVersion is "1" or "2" or TypstVersion;
+
+    internal static bool IsTypst(string templateVersion) => templateVersion == TypstVersion;
 
     internal static string Get(string templateVersion) => templateVersion switch
     {

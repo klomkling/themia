@@ -203,6 +203,7 @@ Themia.ETax.Withholding.IWithholdingCertificateStore.GetAsync(System.Data.Common
 Themia.ETax.Withholding.IWithholdingCertificateStore.InsertAsync(System.Data.Common.DbTransaction! tx, Themia.ETax.Withholding.NewWithholdingCertificate! document, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Themia.ETax.Withholding.WithholdingTemplates
 const Themia.ETax.Withholding.WithholdingTemplates.CurrentVersion = "2" -> string!
+const Themia.ETax.Withholding.WithholdingTemplates.TypstVersion = "wht/v1" -> string!
 Themia.ETax.Withholding.IssueWithholdingCertificateRequest
 Themia.ETax.Withholding.IssueWithholdingCertificateRequest.Key.get -> Themia.ETax.Withholding.WithholdingCertificateKey
 Themia.ETax.Withholding.IssueWithholdingCertificateRequest.Key.init -> void
@@ -262,6 +263,7 @@ Themia.ETax.Withholding.WithholdingCertificateRenderer
 Themia.ETax.Withholding.WithholdingCertificateRenderer.RenderAsync(Themia.ETax.Withholding.WithholdingCertificateSnapshot! snapshot, string! templateVersion, Themia.ETax.Withholding.WithholdingCopy copy, Themia.ETax.Withholding.WithholdingRenderMode mode, Themia.ETax.Withholding.WithholdingSignatureImage? signature = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.ETax.TaxDocumentRender!>!
 Themia.ETax.Withholding.WithholdingCertificateRenderer.RenderStoredAsync(Themia.ETax.Withholding.WithholdingCertificateRecord! record, Themia.ETax.Withholding.WithholdingCopy copy, Themia.ETax.Withholding.WithholdingRenderMode mode = Themia.ETax.Withholding.WithholdingRenderMode.Issued, Themia.ETax.Withholding.WithholdingSignatureImage? signature = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.ETax.TaxDocumentRender!>!
 Themia.ETax.Withholding.WithholdingCertificateRenderer.WithholdingCertificateRenderer(Themia.Pdf.IVersionedPdfRenderer! pdf) -> void
+Themia.ETax.Withholding.WithholdingCertificateRenderer.WithholdingCertificateRenderer(Themia.Pdf.IVersionedPdfRenderer! pdf, Themia.Pdf.Typst.ITypstPdfRenderer! typst) -> void
 Microsoft.Extensions.DependencyInjection.ThemiaETaxWithholdingRenderingExtensions
 static Microsoft.Extensions.DependencyInjection.ThemiaETaxWithholdingRenderingExtensions.AddThemiaETaxWithholdingRendering(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Themia.Pdf.ThemiaPdfOptions!>? configurePdf = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 Themia.ETax.Withholding.IWithholdingNumberSource.NextNumberInSeriesAsync(System.Data.Common.DbTransaction! tx, string! payerId, string? series, System.DateOnly issueDate, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!

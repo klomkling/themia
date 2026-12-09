@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using HandlebarsDotNet;
 using Themia.Pdf;
+using Themia.Pdf.Typst;
 
 namespace Themia.ETax.Withholding;
 
@@ -30,12 +31,22 @@ public sealed class WithholdingCertificateRenderer
     private static readonly IHandlebars Handlebars = HandlebarsDotNet.Handlebars.Create();
 
     private readonly IVersionedPdfRenderer _pdf;
+    private readonly ITypstPdfRenderer? _typst;
 
     /// <summary>Creates the renderer.</summary>
     /// <param name="pdf">The PDF renderer (Themia.Pdf's Puppeteer renderer when registered with <c>AddThemiaETaxWithholdingRendering</c>).</param>
     public WithholdingCertificateRenderer(IVersionedPdfRenderer pdf)
     {
         _pdf = pdf ?? throw new ArgumentNullException(nameof(pdf));
+    }
+
+    /// <summary>Creates a renderer that also prints <see cref="WithholdingTemplates.TypstVersion"/> with Typst.</summary>
+    /// <param name="pdf">The PDF renderer for the Chromium template versions "1" and "2".</param>
+    /// <param name="typst">The Typst renderer (<c>AddThemiaTypst</c>) for <see cref="WithholdingTemplates.TypstVersion"/>.</param>
+    public WithholdingCertificateRenderer(IVersionedPdfRenderer pdf, ITypstPdfRenderer typst)
+        : this(pdf)
+    {
+        _typst = typst ?? throw new ArgumentNullException(nameof(typst));
     }
 
     /// <summary>Renders a snapshot with <paramref name="templateVersion"/>.</summary>
@@ -53,6 +64,9 @@ public sealed class WithholdingCertificateRenderer
         ArgumentNullException.ThrowIfNull(snapshot);
         ArgumentNullException.ThrowIfNull(templateVersion);
 
+        if (WithholdingTemplates.IsTypst(templateVersion))
+            return await RenderTypstAsync(snapshot, copy, mode, signature, ct).ConfigureAwait(false);
+
         var html = RenderHtml(snapshot, templateVersion, copy, mode, signature);
         var printed = await _pdf.RenderHtmlWithVersionAsync(html, PrintOptions, ct).ConfigureAwait(false);
         var pdf = TaxDocumentPdfNormaliser.NormaliseDates(printed.Bytes, snapshot.IssueDate);
@@ -60,6 +74,28 @@ public sealed class WithholdingCertificateRenderer
             pdf,
             Convert.ToHexString(SHA256.HashData(pdf)).ToLowerInvariant(),
             $"{printed.RendererVersion}|{TaxDocumentPdfNormaliser.Version}");
+    }
+
+    // The certificate is checked the same way for every version; only the printing differs. Typst output has no dates to rewrite,
+    // so TaxDocumentPdfNormaliser is not used and the renderer version is the Typst fingerprint.
+    private async Task<TaxDocumentRender> RenderTypstAsync(
+        WithholdingCertificateSnapshot snapshot, WithholdingCopy copy, WithholdingRenderMode mode, WithholdingSignatureImage? signature, CancellationToken ct)
+    {
+        if (_typst is null)
+            throw new InvalidOperationException(
+                $"Template version '{WithholdingTemplates.TypstVersion}' needs an ITypstPdfRenderer: register AddThemiaTypst, or construct the renderer with one.");
+        ValidateOptions(copy, mode);
+
+        var rendered = await _typst.RenderAsync(WithholdingTypstData.Build(snapshot, copy, mode, signature), ct).ConfigureAwait(false);
+        return new TaxDocumentRender(rendered.Pdf, Convert.ToHexString(SHA256.HashData(rendered.Pdf)).ToLowerInvariant(), rendered.RendererVersion);
+    }
+
+    private static void ValidateOptions(WithholdingCopy copy, WithholdingRenderMode mode)
+    {
+        if (!Enum.IsDefined(copy))
+            throw new ArgumentOutOfRangeException(nameof(copy), copy, "Unknown copy.");
+        if (!Enum.IsDefined(mode))
+            throw new ArgumentOutOfRangeException(nameof(mode), mode, "Unknown render mode.");
     }
 
     /// <summary>
@@ -108,10 +144,7 @@ public sealed class WithholdingCertificateRenderer
     internal string RenderHtml(
         WithholdingCertificateSnapshot snapshot, string templateVersion, WithholdingCopy copy, WithholdingRenderMode mode, WithholdingSignatureImage? signature = null)
     {
-        if (!Enum.IsDefined(copy))
-            throw new ArgumentOutOfRangeException(nameof(copy), copy, "Unknown copy.");
-        if (!Enum.IsDefined(mode))
-            throw new ArgumentOutOfRangeException(nameof(mode), mode, "Unknown render mode.");
+        ValidateOptions(copy, mode);
 
         return Handlebars.Compile(WithholdingTemplates.Get(templateVersion))(
             WithholdingRenderModel.Build(snapshot, copy, mode, FontCss.Value, signature));
