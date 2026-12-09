@@ -27,6 +27,8 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+## [0.74.3] - 2026-12-09
+
 ### Added
 
 - `Themia.Pdf.Typst`: the new immutable module `/themia/report/v1/report.typ` prints a titled A4 report of tables from
