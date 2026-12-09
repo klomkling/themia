@@ -37,6 +37,16 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 - `Themia.Pdf.Typst`: the new immutable module `/themia/quotation/v1/quotation.typ` prints a priced A4 document (quotation or
   order confirmation): title, meta line, party boxes, a line-item table with summary rows, free-text blocks and footnotes. Every
   value is a final display string (no arithmetic or rounding in the module) and every label comes from the caller. No C# builder.
+- `Themia.Pdf.Typst`: the new immutable module `/themia/wht/v1/wht.typ` prints the Thai withholding tax certificate (50 ทวิ)
+  on one A4 page in the look of Chromium template v2: the 13-digit tax id boxes, 18 income lines, funds line, payer
+  conditions, cancelled watermark and replacement-copy mark. Display strings only; no arithmetic.
+- `Themia.ETax.Withholding`: template version `wht/v1` (`WithholdingTemplates.TypstVersion`) prints with Typst through a new
+  `WithholdingCertificateRenderer(IVersionedPdfRenderer, ITypstPdfRenderer)` constructor. The existing constructor and the
+  Chromium versions "1" and "2" are unchanged. `CurrentVersion` stays "2": this release adds the print path only, so a
+  certificate is issued under `wht/v1` only when the app asks for it. `IsSupported("wht/v1")` is static and true even where no
+  Typst renderer is registered; printing then throws `InvalidOperationException` naming `AddThemiaTypst`. The stored id is 6
+  characters, so an adopter `template_version` column needs at least that width. `Themia.ETax.Withholding` now references
+  `Themia.Pdf.Typst` (coord #0267, the Chromium exit).
 
 ## [0.74.2] - 2026-12-06
 

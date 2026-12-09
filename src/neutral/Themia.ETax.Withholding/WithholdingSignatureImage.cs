@@ -41,5 +41,10 @@ public sealed class WithholdingSignatureImage
     /// <summary>The lowercase hex SHA-256 of the image bytes: what is recorded when a certificate is issued with this signature.</summary>
     public string Sha256 => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(_bytes)).ToLowerInvariant();
 
+    // The file name the Typst module reads the image under. The extension comes from the magic-byte check, never from the caller.
+    internal string TypstFileName => MediaType == "image/png" ? "signature.png" : "signature.jpg";
+
+    internal byte[] CopyBytes() => (byte[])_bytes.Clone();
+
     internal string ToDataUri() => $"data:{MediaType};base64,{Convert.ToBase64String(_bytes)}";
 }

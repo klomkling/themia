@@ -141,6 +141,20 @@ A missing registration surfaces at the first resolution of `TaxDocumentService`,
 - A `NotSupportedException` from the builder reaches the sender as a retried `render_error` (up to `MaxAttempts`), as it does for
   Chromium. `TypstCatalogBuilderMatrixTests` is what keeps the catalog from accepting a document the builder cannot print.
 
+### wht/v1 (withholding certificate)
+
+`wht/v1` prints the 50 ทวิ certificate on one A4 page. `Themia.ETax.Withholding` builds its data from the same
+`WithholdingRenderModel` the Chromium templates use (labels, baht/satang split, words), without the font CSS; a signature goes in
+as the file `signature.png` or `signature.jpg` next to `main.typ`. The PDF creation date is the issue date at 00:00 UTC.
+
+- Select it by storing the template version `wht/v1` (6 characters: check the `template_version` column width) and constructing
+  `WithholdingCertificateRenderer` with an `ITypstPdfRenderer` (`AddThemiaTypst`). Without one, printing throws
+  `InvalidOperationException`.
+- `WithholdingTemplates.CurrentVersion` is still "2": nothing issues under `wht/v1` unless the app chooses it.
+- The module asserts its shape (tax id group sizes, 18 lines, amounts on every amount line); a wrong shape is a
+  `TypstCompileException`, never a silently misprinted certificate.
+- Layout limit: one page holds payer and payee addresses of about two wrapped lines each; much longer text would spill to a second page.
+
 ### Versioning rule
 
 A released `vN` is **immutable**. A change, however small, is a new `vN+1`; the app moves its template to it by

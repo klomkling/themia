@@ -16,6 +16,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Themia.ETax/Themia.ETax.csproj" />
+    <ProjectReference Include="../Themia.Pdf.Typst/Themia.Pdf.Typst.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Handlebars.Net" />
