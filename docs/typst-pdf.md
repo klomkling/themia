@@ -166,6 +166,21 @@ formatting and the caller owns money and date formats.
 - Pinned by hash on seven cases (one section, void + supplement, 60 rows over two pages, header only, no sections, a heading at a page bottom, and no issuer/meta + centred column + one-column total).
 - Fits any "label, rows, total" report. It does not do page-budget layout: a long table simply flows to the next page.
 
+### quotation/v1
+
+`quotation/v1` prints a **priced document** (a quotation or an order confirmation) on A4 portrait. There is no C# builder:
+the caller writes the JSON (`#quotation-document(json("data.json"))`). Every value is a final display string, so the module
+does no arithmetic, rounding or formatting: the caller owns money, VAT lines and date formats, and the module has no language
+of its own (every label comes from the caller).
+
+- Data: `title`; `meta` (`[{label, value}]`, printed on one line); `parties` (`[{heading, lines}]`, boxes side by side);
+  `columns` (`[{label, align, width}]`, at least one) and `rows` (one string per column); `summary` (`[{label, value}]`, bold
+  rows under the table: the label spans every column but the last); `blocks` (`[{heading, text}]`, newlines kept);
+  `footnotes` (`[string]`). The full contract is the header comment of the module.
+- Layout: the table header repeats on every page, long Thai lines and long URLs wrap, the page number prints as "n / N".
+  Text is inserted as text, so markup characters in a name or scope print literally (a test pins this).
+- Pinned by hash on nine cases (typical, minimal, header only, long Thai wrap, 60 rows over two pages, banner, narrow Thai column, centre-aligned column, markup). A short row and a one-column summary are failure cases: they fail the render.
+
 ## Runtime image
 
 No sidecar and no font install: the package carries Sarabun. Example for `docker/api-runtime.Dockerfile`:

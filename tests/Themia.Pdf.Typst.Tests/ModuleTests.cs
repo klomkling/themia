@@ -19,7 +19,7 @@ public sealed partial class ModuleTests
 
         await renderer.RenderAsync(new TypstDocument("#let x = 1", "{}", Issued));
 
-        Assert.Equal(["report/v1/report.typ", "tax/v1/tax.typ", "tax/v2/tax.typ", "taxnote/v2/taxnote.typ", "th/v1/th.typ"], fake.Lines("mod=").Order());
+        Assert.Equal(["quotation/v1/quotation.typ", "report/v1/report.typ", "tax/v1/tax.typ", "tax/v2/tax.typ", "taxnote/v2/taxnote.typ", "th/v1/th.typ"], fake.Lines("mod=").Order());
     }
 
     [Fact]

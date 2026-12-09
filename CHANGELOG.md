@@ -34,6 +34,9 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
   with per-column alignment and width, an optional total row and notes). The header repeats on every page and free text is
   printed literally, never parsed as Typst markup. It replaces a Chromium HTML print for reports such as a commission payout
   (coord #0267, the Chromium exit).
+- `Themia.Pdf.Typst`: the new immutable module `/themia/quotation/v1/quotation.typ` prints a priced A4 document (quotation or
+  order confirmation): title, meta line, party boxes, a line-item table with summary rows, free-text blocks and footnotes. Every
+  value is a final display string (no arithmetic or rounding in the module) and every label comes from the caller. No C# builder.
 
 ## [0.74.2] - 2026-12-06
 
