@@ -13,7 +13,7 @@
 //  * sections: [{heading, columns, rows, total, notes}]
 //      heading: null or string.
 //      columns: [{label, align, width}]: align is "left" (default), "right" or "center"; width is null or a number (relative, default 1).
-//      rows: [[string, ...]], each row one string per column. A table with no rows prints its header only.
+//      rows: [[string, ...]], each row EXACTLY one string per column (the render fails otherwise: a short row would shift an amount under the wrong heading). A table with no rows prints its header only.
 //      total: null or {label, value}: label spans every column but the last, value sits in the last column. With one column
 //        the label and value share that column ("label value"). A section needs at least one column.
 //      notes: [string] printed under the table, one line each.
@@ -35,6 +35,7 @@
 
   let cells = ()
   for row in sec.rows {
+    assert(row.len() == n, message: "report/v1: a row must have one string per column")
     for (i, v) in row.enumerate() { cells.push(table.cell(align: int-align(cols.at(i).align), v)) }
   }
   if sec.total != none {

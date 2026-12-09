@@ -119,6 +119,24 @@ public sealed partial class ReportV1RenderTests
         Assert.NotEmpty(result.Pdf);
     }
 
+    [Fact]
+    public async Task Report_ShouldFailTheRender_WhenARowHasTooFewCells()
+    {
+        if (!RealTypstTests.TryGetTypst(out var typst))
+            return;
+        using var renderer = TaxDocumentTypstDataRenderTests.CreateRenderer(typst);
+        var shortRow = Json(null, null, new
+        {
+            heading = (string?)null,
+            columns = new[] { Column("Deal"), Column("Amount", "right") },
+            rows = new[] { new[] { "#1" } },
+            total = (object?)null,
+            notes = Array.Empty<string>(),
+        });
+
+        await Assert.ThrowsAsync<TypstCompileException>(() => renderer.RenderAsync(new TypstDocument(Main, shortRow, Issued)));
+    }
+
     private static int PageCount(byte[] pdf) => PagesCountRegex().Matches(Encoding.Latin1.GetString(pdf)).Max(m => int.Parse(m.Groups[1].Value));
 
     [GeneratedRegex(@"/Count (\d+)")]
