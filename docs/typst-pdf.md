@@ -159,11 +159,11 @@ formatting and the caller owns money and date formats.
 - Data: `title`; `subtitle`, `issuer`, `banner` (null or text; the banner is a red box, e.g. a VOID notice); `meta`
   (`[{label, value}]`); `sections` (`[{heading, columns, rows, total, notes}]`). A column is `{label, align, width}` with
   `align` `left` (default), `right` or `center` and `width` a relative number or null. A row is one string per column.
-  `total` is null or `{label, value}`; the label spans every column but the last. The full contract is the header
+  `total` is null or `{label, value}`; the label spans every column but the last (with one column, label and value share it). A section needs at least one column. The full contract is the header
   comment of the module.
 - Layout: the table header repeats on every page, a section heading stays with its table, the page number prints as
   "n / N". Text is inserted as text, so `*`, `#`, `$` and `_` in a name or reason print literally (a test pins this).
-- Pinned by hash on five cases (one section, void + supplement, 60 rows over two pages, header only, no sections).
+- Pinned by hash on seven cases (one section, void + supplement, 60 rows over two pages, header only, no sections, a heading at a page bottom, and no issuer/meta + centred column + one-column total).
 - Fits any "label, rows, total" report. It does not do page-budget layout: a long table simply flows to the next page.
 
 ## Runtime image

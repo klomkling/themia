@@ -14,7 +14,8 @@
 //      heading: null or string.
 //      columns: [{label, align, width}]: align is "left" (default), "right" or "center"; width is null or a number (relative, default 1).
 //      rows: [[string, ...]], each row one string per column. A table with no rows prints its header only.
-//      total: null or {label, value}: label spans every column but the last, value sits in the last column.
+//      total: null or {label, value}: label spans every column but the last, value sits in the last column. With one column
+//        the label and value share that column ("label value"). A section needs at least one column.
 //      notes: [string] printed under the table, one line each.
 // The table header repeats on every page. Page numbers print in the footer as "n / N".
 
@@ -37,8 +38,12 @@
     for (i, v) in row.enumerate() { cells.push(table.cell(align: int-align(cols.at(i).align), v)) }
   }
   if sec.total != none {
-    cells.push(table.cell(colspan: n - 1, align: right + horizon, fill: int-tint, bold(sec.total.label)))
-    cells.push(table.cell(align: right + horizon, fill: int-tint, bold(sec.total.value)))
+    if n == 1 {
+      cells.push(table.cell(align: right + horizon, fill: int-tint, bold[#sec.total.label #sec.total.value]))
+    } else {
+      cells.push(table.cell(colspan: n - 1, align: right + horizon, fill: int-tint, bold(sec.total.label)))
+      cells.push(table.cell(align: right + horizon, fill: int-tint, bold(sec.total.value)))
+    }
   }
 
   table(
