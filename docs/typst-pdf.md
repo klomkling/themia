@@ -147,10 +147,13 @@ A missing registration surfaces at the first resolution of `TaxDocumentService`,
 `WithholdingRenderModel` the Chromium templates use (labels, baht/satang split, words), without the font CSS; a signature goes in
 as the file `signature.png` or `signature.jpg` next to `main.typ`. The PDF creation date is the issue date at 00:00 UTC.
 
-- Select it by storing the template version `wht/v1` (6 characters: check the `template_version` column width) and constructing
-  `WithholdingCertificateRenderer` with an `ITypstPdfRenderer` (`AddThemiaTypst`). Without one, printing throws
-  `InvalidOperationException`.
-- `WithholdingTemplates.CurrentVersion` is still "2": nothing issues under `wht/v1` unless the app chooses it.
+- New certificates are issued under `wht/v1` only when the app says so:
+  `services.ConfigureThemiaETaxWithholdingTemplates(o => o.TemplateVersion = WithholdingTemplates.TypstVersion)`
+  (6 characters: check the `template_version` column width). The default stays `CurrentVersion` ("2"), and a certificate already
+  issued keeps the version it stored.
+- Printing it needs `AddThemiaTypst` and `AddThemiaETaxWithholdingRendering`. With `wht/v1` configured and either missing,
+  resolving `WithholdingCertificateService` throws, before any number is consumed. A hand-built service (public constructor) is not
+  checked for this: check `WithholdingCertificateRenderer.Supports(version)` yourself.
 - The module asserts its shape (tax id group sizes, 18 lines, amounts on every amount line); a wrong shape is a
   `TypstCompileException`, never a silently misprinted certificate.
 - Layout limit: one page holds payer and payee addresses of about two wrapped lines each; much longer text would spill to a second page.

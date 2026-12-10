@@ -296,3 +296,10 @@ Themia.ETax.Withholding.WithholdingFilingCsvResult.RowCount.get -> int
 Themia.ETax.Withholding.WithholdingFilingCsvResult.ToUtf8Bytes() -> byte[]!
 Themia.ETax.Withholding.WithholdingFilingCsvResult.WithheldSatang.get -> long
 static Themia.ETax.Withholding.WithholdingFilingCsv.Build(System.Collections.Generic.IEnumerable<Themia.ETax.Withholding.WithholdingCertificateRecord!>! certificates, Themia.ETax.Withholding.WithholdingFilingForm form, int year, int month) -> Themia.ETax.Withholding.WithholdingFilingCsvResult!
+static Microsoft.Extensions.DependencyInjection.ThemiaETaxWithholdingServiceCollectionExtensions.ConfigureThemiaETaxWithholdingTemplates(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Themia.ETax.Withholding.WithholdingIssueOptions!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Themia.ETax.Withholding.WithholdingCertificateRenderer.Supports(string? templateVersion) -> bool
+Themia.ETax.Withholding.WithholdingCertificateService.WithholdingCertificateService(Themia.ETax.Withholding.IWithholdingCertificateStore! store, Themia.ETax.Withholding.IWithholdingNumberSource! numbers, Themia.ETax.Withholding.IncomeTypeCatalogue! catalogue, Themia.ETax.Withholding.WithholdingValidationOptions! validation, System.TimeProvider! clock, Microsoft.Extensions.Logging.ILogger<Themia.ETax.Withholding.WithholdingCertificateService!>! logger, Themia.ETax.Withholding.WithholdingIssueOptions! options) -> void
+Themia.ETax.Withholding.WithholdingIssueOptions
+Themia.ETax.Withholding.WithholdingIssueOptions.TemplateVersion.get -> string!
+Themia.ETax.Withholding.WithholdingIssueOptions.TemplateVersion.set -> void
+Themia.ETax.Withholding.WithholdingIssueOptions.WithholdingIssueOptions() -> void
