@@ -30,6 +30,10 @@
          EnvelopedCms). Targets net8.0 use 8.0.2, net10.0 use 10.0.13. -->
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="8.0.2" Condition="'$(TargetFramework)' == 'net8.0' or '$(TargetFramework)' == ''" />
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.13" Condition="'$(TargetFramework)' == 'net10.0'" />
+    <!-- Transitive pins (the graph brings Microsoft.Bcl.Cryptography 10.0.2 and System.Text.Json 10.0.9): clear
+         GHSA-jhxf-6qff-p2jg (DoS, patched in 10.0.16). Drop once the graph resolves 10.0.16 or later. -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <PackageVersion Include="System.Text.Json" Version="10.0.16" />
     <!-- Transitive pin (via Fido2 4.0.1): force System.Formats.Cbor to 9.0.24 to clear advisory
          GHSA-vmv3-wvjp-wqpj (patched in 9.0.24). Remove once Fido2 depends on a patched version. -->
     <PackageVersion Include="System.Formats.Cbor" Version="9.0.24" />

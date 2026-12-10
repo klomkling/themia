@@ -49,6 +49,14 @@ public sealed class WithholdingCertificateRenderer
         _typst = typst ?? throw new ArgumentNullException(nameof(typst));
     }
 
+    /// <summary>
+    /// Whether THIS renderer can print <paramref name="templateVersion"/>: like <see cref="WithholdingTemplates.IsSupported"/>, but
+    /// <see cref="WithholdingTemplates.TypstVersion"/> answers true only when the renderer was built with an <c>ITypstPdfRenderer</c>.
+    /// </summary>
+    /// <param name="templateVersion">The version stored with a certificate.</param>
+    public bool Supports(string? templateVersion) =>
+        WithholdingTemplates.IsSupported(templateVersion) && (templateVersion != WithholdingTemplates.TypstVersion || _typst is not null);
+
     /// <summary>Renders a snapshot with <paramref name="templateVersion"/>.</summary>
     /// <param name="snapshot">The certificate content.</param>
     /// <param name="templateVersion">The template version stored with the certificate (see <see cref="WithholdingTemplates.IsSupported"/>).</param>

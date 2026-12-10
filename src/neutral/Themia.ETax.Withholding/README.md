@@ -28,6 +28,10 @@ Dates are supplied by the caller (the Bangkok business date). Never log snapshot
 
 ## Issuing
 
+New certificates are issued under template version "2". To issue under the Typst module `wht/v1` instead, call
+`services.ConfigureThemiaETaxWithholdingTemplates(o => o.TemplateVersion = WithholdingTemplates.TypstVersion)` and register
+`AddThemiaTypst` plus `AddThemiaETaxWithholdingRendering` (see `docs/typst-pdf.md`). Issued certificates keep their stored version.
+
 `WithholdingCertificateService.IssueAsync(tx, request)` issues inside **your** transaction (READ COMMITTED) and commits nothing.
 **Adopter checklist: roll back on every outcome except `Issued` / `AlreadyIssued`; a refused replacement may already have written in
 your transaction** (the replaced certificate is cancelled before the new number and the final validation, so a later refusal leaves that

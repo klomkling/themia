@@ -21,6 +21,7 @@ public sealed class WithholdingCertificateService
     private readonly WithholdingValidationOptions _validation;
     private readonly TimeProvider _clock;
     private readonly ILogger<WithholdingCertificateService> _logger;
+    private readonly string _templateVersion;
 
     /// <summary>Creates the service.</summary>
     /// <param name="store">The app's store.</param>
@@ -36,6 +37,27 @@ public sealed class WithholdingCertificateService
         WithholdingValidationOptions validation,
         TimeProvider clock,
         ILogger<WithholdingCertificateService> logger)
+        : this(store, numbers, catalogue, validation, clock, logger, new WithholdingIssueOptions())
+    {
+    }
+
+    /// <summary>Creates the service with the app's issue options.</summary>
+    /// <param name="store">The app's store.</param>
+    /// <param name="numbers">The gapless number source.</param>
+    /// <param name="catalogue">The income-type catalogue new certificates are selected from.</param>
+    /// <param name="validation">Validation options for new input.</param>
+    /// <param name="clock">The clock.</param>
+    /// <param name="logger">The logger.</param>
+    /// <param name="options">The template version for new certificates, read once here. A hand-built service must be able to print it.</param>
+    /// <exception cref="InvalidOperationException">The template version is not supported.</exception>
+    public WithholdingCertificateService(
+        IWithholdingCertificateStore store,
+        IWithholdingNumberSource numbers,
+        IncomeTypeCatalogue catalogue,
+        WithholdingValidationOptions validation,
+        TimeProvider clock,
+        ILogger<WithholdingCertificateService> logger,
+        WithholdingIssueOptions options)
     {
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _numbers = numbers ?? throw new ArgumentNullException(nameof(numbers));
@@ -43,6 +65,16 @@ public sealed class WithholdingCertificateService
         _validation = validation ?? throw new ArgumentNullException(nameof(validation));
         _clock = clock ?? throw new ArgumentNullException(nameof(clock));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        ArgumentNullException.ThrowIfNull(options);
+        _templateVersion = options.TemplateVersion;
+        ThrowIfUnsupported(_templateVersion);
+    }
+
+    internal static void ThrowIfUnsupported(string templateVersion)
+    {
+        if (!WithholdingTemplates.IsSupported(templateVersion))
+            throw new InvalidOperationException(
+                $"{nameof(WithholdingIssueOptions)}.{nameof(WithholdingIssueOptions.TemplateVersion)} '{templateVersion}' is not a supported template version.");
     }
 
     /// <summary>
@@ -110,12 +142,12 @@ public sealed class WithholdingCertificateService
             SnapshotJson = json,
             SnapshotSchemaVersion = snapshot.SchemaVersion,
             SnapshotSha256 = WithholdingSnapshotSerializer.ComputeHash(json),
-            TemplateVersion = WithholdingTemplates.CurrentVersion,
+            TemplateVersion = _templateVersion,
             SignatureSha256 = request.Signature?.Sha256,
             CreatedAt = _clock.GetUtcNow(),
         }, ct).ConfigureAwait(false);
 
-        _logger.LogInformation("Withholding certificate {DocumentId} issued.", id);
+        _logger.LogInformation("Withholding certificate {DocumentId} issued under {TemplateVersion}.", id, _templateVersion);
         return new WithholdingIssueResult { Outcome = WithholdingIssueOutcome.Issued, DocumentId = id };
     }
 

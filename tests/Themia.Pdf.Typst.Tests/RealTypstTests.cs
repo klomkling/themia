@@ -39,6 +39,21 @@ public sealed class RealTypstTests
         Assert.Equal(expectedSha256, Convert.ToHexString(SHA256.HashData(first.Pdf)).ToLowerInvariant());
     }
 
+    // The package exists on Typst Universe, so without the dead proxy a networked machine downloads it and compiles.
+    [Theory]
+    [InlineData("#import \"@preview/example:0.1.0\": *")]
+    [InlineData("#let spec = \"@pre\" + \"view/example:0.1.0\"\n#import spec: *")]
+    public async Task RenderAsync_ShouldNotDownloadAPackage(string source)
+    {
+        if (!TryGetTypst(out var typst))
+            return;
+        using var renderer = new TypstPdfRenderer(
+            Microsoft.Extensions.Options.Options.Create(new ThemiaTypstOptions { ExecutablePath = typst, ExpectedVersion = PinnedVersion }),
+            NullLogger<TypstPdfRenderer>.Instance);
+
+        await Assert.ThrowsAsync<TypstCompileException>(() => renderer.RenderAsync(new TypstDocument(source, "{}", Issued)));
+    }
+
     internal static bool TryGetTypst(out string path)
     {
         path = Environment.GetEnvironmentVariable("TYPST_PATH") ?? "";

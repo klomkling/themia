@@ -3,7 +3,7 @@ namespace Themia.ETax.Withholding;
 /// <summary>The certificate template versions. A template change ships as a NEW version, never an edit.</summary>
 public static class WithholdingTemplates
 {
-    /// <summary>The version new certificates are issued under.</summary>
+    /// <summary>The default version new certificates are issued under (see <see cref="WithholdingIssueOptions"/>).</summary>
     public const string CurrentVersion = "2";
 
     private static readonly Lazy<string> Version1 = new(() => ReadResource("Templates.withholding-certificate.v1.hbs"));

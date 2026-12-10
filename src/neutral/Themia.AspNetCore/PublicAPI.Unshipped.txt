@@ -22,3 +22,5 @@ Themia.AspNetCore.ServiceCollectionExtensions.AddThemiaProblemMapping<TException
 Themia.AspNetCore.Exceptions.RateLimitException
 Themia.AspNetCore.Exceptions.RateLimitException.RateLimitException(string! message, int retryAfterSeconds, string? errorCode = null, System.Collections.Generic.IReadOnlyDictionary<string!, object?>? metadata = null) -> void
 Themia.AspNetCore.Exceptions.RateLimitException.RetryAfterSeconds.get -> int
+static Themia.AspNetCore.Mapping.ProblemLogLevel.For(System.Exception! exception, Themia.AspNetCore.Mapping.ProblemMappingRegistry? mappings) -> Microsoft.Extensions.Logging.LogLevel
+Themia.AspNetCore.Mapping.ProblemLogLevel

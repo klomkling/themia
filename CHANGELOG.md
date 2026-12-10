@@ -27,6 +27,34 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+### Added
+
+- `Themia.ETax.Withholding`: `ConfigureThemiaETaxWithholdingTemplates` chooses the template version new certificates are issued under
+  (default unchanged, "2"), so an app can opt into `wht/v1`. With `wht/v1` and no Typst renderer, resolving
+  `WithholdingCertificateService` throws before a number is consumed. Adds `WithholdingCertificateRenderer.Supports`.
+- `Themia.ETax.Withholding`: `WithholdingCertificateService` is now registered through a factory, so `ValidateOnBuild` no longer
+  checks its dependencies at host start; a missing store or number source surfaces at the first resolve.
+- `ProblemLogLevel.For(exception, mappings)` in `Themia.AspNetCore`.
+- New package `Themia.Logging.Abstractions` (`net8.0;net10.0`) with `IExceptionLogLevel`. `Themia.AspNetCore` implements it
+  and `AddThemiaProblemMapping` registers it.
+
+### Changed
+- **`LoggingBehavior` can log a client error as `Warning`.** It asks the registered `IExceptionLogLevel` and logs
+  `Error` when there is none. `AddThemiaProblemMapping` registers one that follows `ProblemDetailsMiddleware`: a status
+  below 500 (a Themia 4xx exception, `IProblemMappable`, or a mapping) is a `Warning`; unmapped and 5xx stay `Error`.
+  **An app that never calls `AddThemiaProblemMapping` sees no change.** **A mapping on a broad base type lowers the
+  pipeline log too:** if you map `ArgumentException` to 400, an `ArgumentNullException` raised by a bug in a handler is
+  a `Warning` and raises no alert. Narrow the mapping to your own exception types if those must alert.
+- `Themia.Mediator` and `Themia.AspNetCore` now depend on `Themia.Logging.Abstractions`.
+
+### Security
+
+- **`Themia.Pdf.Typst`: typst can no longer download packages.** A document importing `@preview/...`, also through a
+  computed path, made the renderer fetch it from `packages.typst.org`. The renderer now points typst at a refused
+  proxy, so such an import fails the render.
+- Pin `Microsoft.Bcl.Cryptography` and `System.Text.Json` to 10.0.16 (GHSA-jhxf-6qff-p2jg, denial of service; the graph
+  resolved 10.0.2 and 10.0.9).
+
 ## [0.74.3] - 2026-12-09
 
 ### Added

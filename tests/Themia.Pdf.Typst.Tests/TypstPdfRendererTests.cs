@@ -47,6 +47,29 @@ public sealed class TypstPdfRendererTests
     }
 
     [Fact]
+    public async Task RenderAsync_ShouldPointTypstAtADeadProxy_SoItCannotDownloadPackages()
+    {
+        var previous = Environment.GetEnvironmentVariable("NO_PROXY");
+        Environment.SetEnvironmentVariable("NO_PROXY", "*");
+        try
+        {
+            using var fake = FakeTypst.Succeeding();
+            using var renderer = FakeTypst.Renderer(fake.Options());
+
+            await renderer.RenderAsync(new TypstDocument("#let x = 1", "{}", DateTimeOffset.UnixEpoch));
+
+            var env = fake.Lines("env=");
+            foreach (var name in (string[])["HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy"])
+                Assert.Contains($"{name}=http://127.0.0.1:1", env);
+            Assert.DoesNotContain(env, e => e.StartsWith("NO_PROXY=", StringComparison.OrdinalIgnoreCase));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("NO_PROXY", previous);
+        }
+    }
+
+    [Fact]
     public async Task RenderAsync_ShouldNotPassTheHostEnvironment_ToTypst()
     {
         const string sentinel = "THEMIA_TYPST_SENTINEL";
