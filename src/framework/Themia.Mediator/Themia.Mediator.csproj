@@ -27,7 +27,7 @@
     <ProjectReference Include="../Themia.Framework.Core/Themia.Framework.Core.csproj" />
     <ProjectReference Include="../Themia.Logging/Themia.Logging.csproj" />
     <ProjectReference Include="../../neutral/Themia.DependencyInjection/Themia.DependencyInjection.csproj" />
-    <ProjectReference Include="../../neutral/Themia.AspNetCore/Themia.AspNetCore.csproj" />
+    <ProjectReference Include="../../neutral/Themia.Logging.Abstractions/Themia.Logging.Abstractions.csproj" />
     <!-- Generator as analyzer: emits the dispatcher/registration from [GenerateMediatorHandlers] -->
     <!-- Generators.Abstractions must be listed first so Roslyn's load context can resolve it as a dep -->
     <ProjectReference Include="../../tooling/Themia.Generators.Abstractions/Themia.Generators.Abstractions.csproj"

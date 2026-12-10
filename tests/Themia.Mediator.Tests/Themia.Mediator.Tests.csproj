@@ -23,6 +23,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/framework/Themia.Mediator/Themia.Mediator.csproj" />
+    <ProjectReference Include="../../src/neutral/Themia.AspNetCore/Themia.AspNetCore.csproj" />
     <ProjectReference Include="../../src/neutral/Themia.DependencyInjection/Themia.DependencyInjection.csproj" />
     <!-- Generator as analyzer so [assembly: GenerateMediatorHandlers] emits the dispatcher -->
     <ProjectReference Include="../../src/tooling/Themia.Generators.Abstractions/Themia.Generators.Abstractions.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />

@@ -35,18 +35,17 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 - `Themia.ETax.Withholding`: `WithholdingCertificateService` is now registered through a factory, so `ValidateOnBuild` no longer
   checks its dependencies at host start; a missing store or number source surfaces at the first resolve.
 - `ProblemLogLevel.For(exception, mappings)` in `Themia.AspNetCore`.
+- New package `Themia.Logging.Abstractions` (`net8.0;net10.0`) with `IExceptionLogLevel`. `Themia.AspNetCore` implements it
+  and `AddThemiaProblemMapping` registers it.
 
 ### Changed
-- **`LoggingBehavior` no longer logs a client error at `Error`.** An exception that `ProblemDetailsMiddleware`
-  answers with a status below 500 (a Themia 4xx exception, `IProblemMappable`, or an
-  `AddThemiaProblemMapping` registration) is logged at `Warning`, so error sinks no longer report business
-  refusals. Unmapped exceptions and 5xx stay `Error`. **A mapping on a broad base type now lowers the pipeline
-  log too:** if you map `ArgumentException` to 400, an `ArgumentNullException` or
-  `ArgumentOutOfRangeException` raised by a bug in a handler is a `Warning` and raises no alert. Narrow the
-  mapping to your own exception types if those must alert.
-- `Themia.Mediator` now references `Themia.AspNetCore`, and with it the `Microsoft.AspNetCore.App` shared
-  framework.
-- The `LoggingBehavior` constructor takes an optional `ProblemMappingRegistry`.
+- **`LoggingBehavior` can log a client error as `Warning`.** It asks the registered `IExceptionLogLevel` and logs
+  `Error` when there is none. `AddThemiaProblemMapping` registers one that follows `ProblemDetailsMiddleware`: a status
+  below 500 (a Themia 4xx exception, `IProblemMappable`, or a mapping) is a `Warning`; unmapped and 5xx stay `Error`.
+  **An app that never calls `AddThemiaProblemMapping` sees no change.** **A mapping on a broad base type lowers the
+  pipeline log too:** if you map `ArgumentException` to 400, an `ArgumentNullException` raised by a bug in a handler is
+  a `Warning` and raises no alert. Narrow the mapping to your own exception types if those must alert.
+- `Themia.Mediator` and `Themia.AspNetCore` now depend on `Themia.Logging.Abstractions`.
 
 ### Security
 

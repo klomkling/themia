@@ -4,5 +4,4 @@ Themia.Mediator.Configuration.MediatorCachingOptions.KnownTypeSuffixes.set -> vo
 Themia.Mediator.Configuration.MediatorCachingOptions.KnownVerbPrefixes.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Themia.Mediator.Configuration.MediatorCachingOptions.KnownVerbPrefixes.set -> void
 static Themia.Mediator.Extensions.ServiceCollectionExtension.ValidateThemiaCachingSerialization(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
-*REMOVED*Themia.Mediator.Behaviors.LoggingBehavior<TRequest, TResponse>.LoggingBehavior(Microsoft.Extensions.Logging.ILogger<Themia.Mediator.Behaviors.LoggingBehavior<TRequest, TResponse>!>! logger) -> void
-Themia.Mediator.Behaviors.LoggingBehavior<TRequest, TResponse>.LoggingBehavior(Microsoft.Extensions.Logging.ILogger<Themia.Mediator.Behaviors.LoggingBehavior<TRequest, TResponse>!>! logger, Themia.AspNetCore.Mapping.ProblemMappingRegistry? mappings = null) -> void
+Themia.Mediator.Behaviors.LoggingBehavior<TRequest, TResponse>.LoggingBehavior(Microsoft.Extensions.Logging.ILogger<Themia.Mediator.Behaviors.LoggingBehavior<TRequest, TResponse>!>! logger, Themia.Logging.Abstractions.IExceptionLogLevel? levels) -> void
