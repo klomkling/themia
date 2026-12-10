@@ -32,6 +32,8 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 - `Themia.ETax.Withholding`: `ConfigureThemiaETaxWithholdingTemplates` chooses the template version new certificates are issued under
   (default unchanged, "2"), so an app can opt into `wht/v1`. With `wht/v1` and no Typst renderer, resolving
   `WithholdingCertificateService` throws before a number is consumed. Adds `WithholdingCertificateRenderer.Supports`.
+- `Themia.ETax.Withholding`: `WithholdingCertificateService` is now registered through a factory, so `ValidateOnBuild` no longer
+  checks its dependencies at host start; a missing store or number source surfaces at the first resolve.
 
 ### Security
 
