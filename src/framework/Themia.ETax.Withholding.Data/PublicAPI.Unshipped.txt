@@ -55,3 +55,9 @@ Themia.ETax.Withholding.Data.WithholdingNumberOptions.Shape.get -> Themia.ETax.W
 Themia.ETax.Withholding.Data.WithholdingNumberOptions.Shape.set -> void
 Themia.ETax.Withholding.Data.WithholdingCertificateTableMap.SignatureSha256Column.get -> string!
 Themia.ETax.Withholding.Data.WithholdingCertificateTableMap.SignatureSha256Column.init -> void
+static Themia.ETax.Withholding.Data.WithholdingCertificateGuards.ApplyRetentionPurge(FluentMigrator.MigrationBase! migration, Themia.ETax.Withholding.Data.WithholdingCertificateTableMap! map, int minimumRetentionYears) -> void
+static Themia.ETax.Withholding.Data.WithholdingCertificateRetentionPurge.CountAsync(System.Data.Common.DbTransaction! transaction, Themia.ETax.Withholding.Data.WithholdingCertificateTableMap! map, Themia.ETax.Data.RetentionPurgeRequest! request, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.ETax.Data.RetentionPurgePlan!>!
+static Themia.ETax.Withholding.Data.WithholdingCertificateRetentionPurge.PurgeAsync(System.Data.Common.DbTransaction! transaction, Themia.ETax.Withholding.Data.WithholdingCertificateTableMap! map, Themia.ETax.Data.RetentionPurgeRequest! request, System.Collections.Generic.IReadOnlyCollection<System.Guid>! expectedRowIds, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+Themia.ETax.Withholding.Data.WithholdingCertificateRetentionPurge
+Themia.ETax.Withholding.Data.WithholdingCertificateTableMap.IssueDateColumn.get -> string!
+Themia.ETax.Withholding.Data.WithholdingCertificateTableMap.IssueDateColumn.init -> void
