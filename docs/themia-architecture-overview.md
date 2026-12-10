@@ -47,7 +47,7 @@ Neutral cores     Themia.AspNetCore(.DataProtection.{SqlServer/MySql/PostgreSql}
                   Themia.Messaging(+3 engines/.Hmac/.Http/.AspNetCore) | Themia.Notifications(.Line) | Themia.Pdf
                   Themia.Storage(.S3/.AspNetCore/.Cloudflare/.Configuration) | Themia.Export(.Excel) | Themia.Geo(.Google) | Themia.AI(.Gemini/.OpenAiCompatible)
                   Themia.Challenges(+3 engines) | Themia.Totp | Themia.WebAuthn | Themia.PromptPay | Themia.Imaging
-                  Themia.Data.Migrations(+3 engines) | Themia.Data.Probes | Themia.DependencyInjection
+                  Themia.Data.Migrations(+3 engines) | Themia.Data.Probes | Themia.DependencyInjection | Themia.Logging.Abstractions
                   Themia.Content(+3 engines/.AspNetCore) | Themia.ETax(.Testing, .Withholding(.Testing); framework side: Themia.ETax.Data, Themia.ETax.Withholding.Data)
                   → consumable by BOTH Themia apps and Serenity (PowerACC)
 ─────────────────────────────────────────────────────────────────────────────────────────────

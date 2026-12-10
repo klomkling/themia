@@ -17,7 +17,7 @@ WithholdingCertificateGuards.ApplyIssueKey(this, map);
 
 - **`ApplyImmutability`** reuses the tax document guard SQL (`Themia.ETax.Data`). An `Issued` certificate may leave `Issued` only by being
   cancelled with a replacement (the rule the tax document guard applies to a *sent* document), so refusal messages say "tax document" and
-  "sent" for certificates too. Cancelled is final, the replacement is write-once, no delete, no truncate. Rows without a snapshot (legacy
+  "sent" for certificates too. Cancelled is final, the replacement is write-once, no delete (outside the retention purge below), no truncate. Rows without a snapshot (legacy
   rows) are guarded against delete only. The default immutable list follows the id, payer, source event, revision and snapshot columns you
   configure; a table that names the others differently lists its own `ImmutableColumns` (which must contain the snapshot column).
 - **`ApplySamePayerReplacementKey`** adds a unique index on (id, payer) and a composite foreign key (replaced-by, payer) to (id, payer),
@@ -28,6 +28,12 @@ WithholdingCertificateGuards.ApplyIssueKey(this, map);
 - Identifiers are validated, then quoted; the table name is capped at 39 characters so every derived name stays within PostgreSQL's 63.
   Other engines: the migration throws `NotSupportedException` rather than leave issued certificates editable.
 - **Run the application as a role that does NOT own the table**: the trigger stops application bugs, not someone with DDL rights.
+
+## Retention purge
+
+`WithholdingCertificateGuards.ApplyRetentionPurge(this, map, minimumRetentionYears: 7)` after `ApplyImmutability`, then
+`WithholdingCertificateRetentionPurge.CountAsync` and `PurgeAsync`. The rules, the call order and the audit table are those in the
+`Themia.ETax.Data` README; the request's seller is the payer, and Issued or Cancelled certificates can be purged.
 
 ## Certificate numbers (`SequenceWithholdingNumberSource`)
 

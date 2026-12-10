@@ -44,6 +44,12 @@ public sealed partial record TaxDocumentTableMap
     /// <summary>The column holding the replacement's id on a cancelled document. Default <c>replaced_by_document_id</c>.</summary>
     public string ReplacedByColumn { get; init; } = "replaced_by_document_id";
 
+    /// <summary>The column holding the triggering event's id, read by the retention purge. Default <c>source_event_id</c>.</summary>
+    public string SourceEventIdColumn { get; init; } = "source_event_id";
+
+    /// <summary>The issue date column (a <c>date</c>), read by the retention purge. Default <c>issue_date</c>.</summary>
+    public string IssueDateColumn { get; init; } = "issue_date";
+
     /// <summary>The snapshot text column. Rows whose snapshot is NULL are legacy rows and are not guarded against update. Default <c>snapshot_json</c>.</summary>
     public string SnapshotJsonColumn { get; init; } = "snapshot_json";
 
@@ -68,6 +74,7 @@ public sealed partial record TaxDocumentTableMap
                  {
                      (nameof(IdColumn), IdColumn), (nameof(SellerIdColumn), SellerIdColumn), (nameof(StateColumn), StateColumn),
                      (nameof(ReplacedByColumn), ReplacedByColumn), (nameof(SnapshotJsonColumn), SnapshotJsonColumn),
+                     (nameof(SourceEventIdColumn), SourceEventIdColumn), (nameof(IssueDateColumn), IssueDateColumn),
                  })
         {
             CheckIdentifier(value, name, MaxIdentifierLength);

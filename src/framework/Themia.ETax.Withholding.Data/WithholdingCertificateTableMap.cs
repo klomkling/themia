@@ -19,7 +19,7 @@ public sealed partial record WithholdingCertificateTableMap
 
     private static readonly string[] FixedImmutableColumns =
     [
-        "document_number", "issue_date", "snapshot_sha256", "snapshot_schema_version", "template_version",
+        "document_number", "snapshot_sha256", "snapshot_schema_version", "template_version",
     ];
 
     /// <summary>The table, unqualified. A table in the connection's <c>search_path</c> needs no schema.</summary>
@@ -49,12 +49,15 @@ public sealed partial record WithholdingCertificateTableMap
     /// <summary>The column holding the replacement's id on a cancelled certificate. Default <c>replaced_by_certificate_id</c>.</summary>
     public string ReplacedByColumn { get; init; } = "replaced_by_certificate_id";
 
+    /// <summary>The issue date column (a <c>date</c>), read by the retention purge. Default <c>issue_date</c>.</summary>
+    public string IssueDateColumn { get; init; } = "issue_date";
+
     /// <summary>The snapshot text column. Default <c>snapshot_json</c>.</summary>
     public string SnapshotJsonColumn { get; init; } = "snapshot_json";
 
     /// <summary>
     /// Columns that may never change once a snapshot exists. When <see langword="null"/> (the default): the id, payer, source event, revision, snapshot and signature-hash
-    /// columns as configured here, plus <c>document_number</c>, <c>issue_date</c>, <c>snapshot_sha256</c>, <c>snapshot_schema_version</c> and
+    /// columns as configured here, plus <c>document_number</c>, <c>snapshot_sha256</c>, <c>snapshot_schema_version</c> and
     /// <c>template_version</c>. A table that names those differently must list its own columns here, and the
     /// list must contain <see cref="SnapshotJsonColumn"/>.
     /// </summary>
@@ -77,7 +80,9 @@ public sealed partial record WithholdingCertificateTableMap
         StateColumn = StateColumn,
         ReplacedByColumn = ReplacedByColumn,
         SnapshotJsonColumn = SnapshotJsonColumn,
-        ImmutableColumns = ImmutableColumns ?? [IdColumn, PayerIdColumn, SourceEventIdColumn, RevisionColumn, SnapshotJsonColumn, SignatureSha256Column, .. FixedImmutableColumns],
+        SourceEventIdColumn = SourceEventIdColumn,
+        IssueDateColumn = IssueDateColumn,
+        ImmutableColumns = ImmutableColumns ?? [IdColumn, PayerIdColumn, SourceEventIdColumn, RevisionColumn, SnapshotJsonColumn, SignatureSha256Column, IssueDateColumn, .. FixedImmutableColumns],
         SentStateValue = IssuedStateValue,
         CancelledStateValue = CancelledStateValue,
     };
