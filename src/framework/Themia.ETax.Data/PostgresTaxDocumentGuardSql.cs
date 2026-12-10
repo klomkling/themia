@@ -47,16 +47,14 @@ internal static class PostgresTaxDocumentGuardSql
         var state = TaxDocumentTableMap.Quote(map.StateColumn);
         var replacedBy = TaxDocumentTableMap.Quote(map.ReplacedByColumn);
         var snapshot = TaxDocumentTableMap.Quote(map.SnapshotJsonColumn);
-        var changed = string.Join(
-            " OR ",
-            map.ImmutableColumns.Select(c => $"NEW.{TaxDocumentTableMap.Quote(c)} IS DISTINCT FROM OLD.{TaxDocumentTableMap.Quote(c)}"));
-
-        // Only an opted-in table can be deleted from, so a table without the purge keeps its functions as they were.
-        var searchPath = purgeFloorYears is null ? string.Empty : PinnedSearchPath;
+        // The stored values are compared, not the column types' own equality: with the search path pinned, an extension type's "=" (ltree's, say)
+        // cannot be found, and every UPDATE would fail.
+        string Row(string record) => $"ROW({string.Join(", ", map.ImmutableColumns.Select(c => $"{record}.{TaxDocumentTableMap.Quote(c)}"))})::record";
+        var changed = $"{Row("NEW")} OPERATOR(pg_catalog.*<>) {Row("OLD")}";
 
         // The messages carry no row data: they can reach logs and users.
         var guardBody = new StringBuilder()
-            .AppendLine($"CREATE OR REPLACE FUNCTION {guardFn}() RETURNS trigger LANGUAGE plpgsql{searchPath} AS {Delimiter}")
+            .AppendLine($"CREATE OR REPLACE FUNCTION {guardFn}() RETURNS trigger LANGUAGE plpgsql{PinnedSearchPath} AS {Delimiter}")
             .AppendLine("BEGIN")
             .AppendLine("  IF TG_OP = 'DELETE' THEN")
             .Append(purgeFloorYears is { } floor ? PurgeClause(map, floor, sent, cancelled) : string.Empty)
@@ -86,7 +84,7 @@ internal static class PostgresTaxDocumentGuardSql
             .ToString();
 
         var truncateBody = new StringBuilder()
-            .AppendLine($"CREATE OR REPLACE FUNCTION {truncateFn}() RETURNS trigger LANGUAGE plpgsql{searchPath} AS {Delimiter}")
+            .AppendLine($"CREATE OR REPLACE FUNCTION {truncateFn}() RETURNS trigger LANGUAGE plpgsql{PinnedSearchPath} AS {Delimiter}")
             .AppendLine("BEGIN")
             .AppendLine($"  RAISE EXCEPTION 'Themia.ETax: issued tax documents cannot be truncated' USING ERRCODE = '{ErrorCode}';")
             .AppendLine("END;")
