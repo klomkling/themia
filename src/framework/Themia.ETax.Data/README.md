@@ -38,7 +38,7 @@ TaxDocumentGuards.ApplySameSellerReplacementKey(this, map);
 
   ```sql
   -- run by the migration role (the owner of tax_documents):
-  GRANT SELECT, INSERT, UPDATE ON tax_documents TO app_role;     -- no DELETE, TRUNCATE, TRIGGER or REFERENCES
+  GRANT SELECT, INSERT, UPDATE ON tax_documents TO app_role;     -- no DELETE (see "Retention purge"), TRUNCATE, TRIGGER or REFERENCES
   ```
 
   Row guards still apply to the application role; `ALTER TABLE` and `DROP` are refused to it because it is not the owner. Roles with
@@ -74,6 +74,10 @@ for tax documents, Sent or Cancelled (legacy rows without a snapshot follow the 
 never deleted. Each deleted row leaves one row (table, row id, seller, issue date, cutoff, time; no names or numbers) in the append-only
 `themia_etax_retention_purges` table, which is not itself purged. The transaction setting the guard reads is a safety against stray
 statements, not access control: restrict who can run SQL on the table with database privileges.
+
+The role that purges needs `DELETE` on the table and `INSERT` on `themia_etax_retention_purges`. Nothing in the package remembers a purged
+source event, and the audit row does not name it: issuing that event again creates a new document. Record purged events yourself and keep
+them out of any job that issues missing documents.
 
 ## Document numbers (`SequenceTaxDocumentNumberSource`)
 

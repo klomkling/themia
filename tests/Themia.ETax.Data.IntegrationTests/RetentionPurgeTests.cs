@@ -200,6 +200,36 @@ public sealed class RetentionPurgeTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task Database_ShouldKeepTheFloor_WhenTheCallersSearchPathShadowsABuiltIn()
+    {
+        var db = await PurgeDbAsync();
+        await InsertAsync(db, "a", Today.AddDays(-7));
+        await db.ExecuteAsync(
+            "CREATE FUNCTION public.make_interval(years integer) RETURNS interval LANGUAGE sql AS $$ SELECT interval '0' $$");
+
+        var ex = await db.RefusedAsync(
+            $"BEGIN; SET LOCAL search_path = public, pg_catalog; {Setting(Today.AddDays(-1))} DELETE FROM tax_documents; COMMIT");
+
+        Assert.Equal(IntegrityViolation, ex.SqlState);
+        Assert.Equal(1L, await RowsAsync(db));
+    }
+
+    [Fact]
+    public async Task OptIn_ShouldPinTheSearchPath_OfEveryGuardFunction()
+    {
+        var db = await PurgeDbAsync();
+
+        var pinned = await db.ScalarAsync<long>("""
+            SELECT count(*) FROM pg_proc p JOIN pg_trigger t ON t.tgfoid = p.oid
+             WHERE NOT t.tgisinternal AND p.proconfig = ARRAY['search_path=pg_catalog, pg_temp']
+            """);
+        var triggers = await db.ScalarAsync<long>("SELECT count(*) FROM pg_trigger WHERE NOT tgisinternal");
+
+        Assert.Equal(4L, triggers);
+        Assert.Equal(triggers, pinned);
+    }
+
+    [Fact]
     public async Task Database_ShouldAllowTheAppsDay_RunningOneDayAheadOfUtc()
     {
         var db = await PurgeDbAsync();

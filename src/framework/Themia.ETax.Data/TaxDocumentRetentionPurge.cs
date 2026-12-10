@@ -124,7 +124,8 @@ public static class TaxDocumentRetentionPurge
             ("ids", plan.RowIds.ToArray()));
         var deleted = await delete.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
 
-        await SetCutoffAsync(transaction, string.Empty, ct).ConfigureAwait(false);
+        // Not the caller's token: a cancellation here would leave the transaction usable with deletes still allowed.
+        await SetCutoffAsync(transaction, string.Empty, CancellationToken.None).ConfigureAwait(false);
         return deleted == plan.RowIds.Count
             ? deleted
             : throw new InvalidOperationException("The database did not delete every counted row. Roll the transaction back.");

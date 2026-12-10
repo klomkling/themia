@@ -16,6 +16,9 @@ internal static class PostgresTaxDocumentGuardSql
     internal const string PurgeSetting = "themia.etax.retention_purge_before";
     internal const string AuditTable = "themia_etax_retention_purges";
 
+    // Without it the caller's search_path decides what an unqualified name such as make_interval means, and the floor with it.
+    private const string PinnedSearchPath = " SET search_path = pg_catalog, pg_temp";
+
     /// <summary>The trigger functions and triggers: immutable columns, no delete, no truncate, Cancelled is final, the replacement is write-once, Sent only leaves for a replacement.</summary>
     public static IReadOnlyList<string> Immutability(TaxDocumentTableMap map) => Guard(map, purgeFloorYears: null);
 
@@ -48,9 +51,12 @@ internal static class PostgresTaxDocumentGuardSql
             " OR ",
             map.ImmutableColumns.Select(c => $"NEW.{TaxDocumentTableMap.Quote(c)} IS DISTINCT FROM OLD.{TaxDocumentTableMap.Quote(c)}"));
 
+        // Only an opted-in table can be deleted from, so a table without the purge keeps its functions as they were.
+        var searchPath = purgeFloorYears is null ? string.Empty : PinnedSearchPath;
+
         // The messages carry no row data: they can reach logs and users.
         var guardBody = new StringBuilder()
-            .AppendLine($"CREATE OR REPLACE FUNCTION {guardFn}() RETURNS trigger LANGUAGE plpgsql AS {Delimiter}")
+            .AppendLine($"CREATE OR REPLACE FUNCTION {guardFn}() RETURNS trigger LANGUAGE plpgsql{searchPath} AS {Delimiter}")
             .AppendLine("BEGIN")
             .AppendLine("  IF TG_OP = 'DELETE' THEN")
             .Append(purgeFloorYears is { } floor ? PurgeClause(map, floor, sent, cancelled) : string.Empty)
@@ -80,7 +86,7 @@ internal static class PostgresTaxDocumentGuardSql
             .ToString();
 
         var truncateBody = new StringBuilder()
-            .AppendLine($"CREATE OR REPLACE FUNCTION {truncateFn}() RETURNS trigger LANGUAGE plpgsql AS {Delimiter}")
+            .AppendLine($"CREATE OR REPLACE FUNCTION {truncateFn}() RETURNS trigger LANGUAGE plpgsql{searchPath} AS {Delimiter}")
             .AppendLine("BEGIN")
             .AppendLine($"  RAISE EXCEPTION 'Themia.ETax: issued tax documents cannot be truncated' USING ERRCODE = '{ErrorCode}';")
             .AppendLine("END;")
@@ -151,7 +157,7 @@ internal static class PostgresTaxDocumentGuardSql
               EXECUTE format('CREATE TABLE IF NOT EXISTS %I.{AuditTable} (
                 id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, table_name text NOT NULL, row_id text NOT NULL, seller_id text NOT NULL,
                 issue_date date NOT NULL, cutoff date NOT NULL, purged_at timestamptz NOT NULL DEFAULT now())', s);
-              EXECUTE format('CREATE OR REPLACE FUNCTION %I.{appendOnly}() RETURNS trigger LANGUAGE plpgsql AS $audit$
+              EXECUTE format('CREATE OR REPLACE FUNCTION %I.{appendOnly}() RETURNS trigger LANGUAGE plpgsql{PinnedSearchPath} AS $audit$
                 BEGIN RAISE EXCEPTION ''Themia.ETax: the retention purge audit is append-only'' USING ERRCODE = ''{ErrorCode}''; END $audit$', s);
               EXECUTE format('DROP TRIGGER IF EXISTS trg_{appendOnly} ON %I.{AuditTable}', s);
               EXECUTE format('CREATE TRIGGER trg_{appendOnly} BEFORE UPDATE OR DELETE ON %I.{AuditTable} FOR EACH ROW EXECUTE FUNCTION %I.{appendOnly}()', s, s);
