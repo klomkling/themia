@@ -75,7 +75,8 @@ public sealed class MigrationsPackTests
         Directory.CreateDirectory(outDir);
         try
         {
-            RunDotnet($"pack \"{project}\" --output \"{outDir}\" --disable-build-servers", repoRoot);
+            // Own artifacts dir: pack tests run concurrently (per assembly and TFM) and would otherwise build into the same bin/obj.
+            RunDotnet($"pack \"{project}\" --output \"{outDir}\" --artifacts-path \"{Path.Combine(outDir, "artifacts")}\" --disable-build-servers", repoRoot);
 
             var nupkg = Assert.Single(Directory.GetFiles(outDir, "*.nupkg"));
             using var zip = ZipFile.OpenRead(nupkg);
@@ -155,7 +156,8 @@ public sealed class MigrationsPackTests
         Directory.CreateDirectory(outDir);
         try
         {
-            RunDotnet($"pack \"{project}\" --output \"{outDir}\" --disable-build-servers", repoRoot);
+            // Own artifacts dir: pack tests run concurrently (per assembly and TFM) and would otherwise build into the same bin/obj.
+            RunDotnet($"pack \"{project}\" --output \"{outDir}\" --artifacts-path \"{Path.Combine(outDir, "artifacts")}\" --disable-build-servers", repoRoot);
 
             var nupkg = Directory.GetFiles(outDir, $"{packageId}.*.nupkg")
                 .Single(f => !f.EndsWith(".snupkg", StringComparison.Ordinal));
