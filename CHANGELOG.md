@@ -27,6 +27,11 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+### Security
+
+- Pin `Microsoft.Bcl.Cryptography` and `System.Text.Json` to 10.0.16 (GHSA-jhxf-6qff-p2jg, denial of service; the graph
+  resolved 10.0.2 and 10.0.9).
+
 ## [0.74.3] - 2026-12-09
 
 ### Added
