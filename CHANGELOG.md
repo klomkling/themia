@@ -35,6 +35,8 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
   with one append-only audit row per deleted row in `themia_etax_retention_purges`. Without the opt-in nothing can be deleted, as before.
   Opting in requires the issue date and source event columns in `ImmutableColumns` and freezes a legacy row's issue date.
 - `TaxDocumentTableMap.SourceEventIdColumn`, and `IssueDateColumn` on both table maps.
+- `Themia.Pdf.Typst`: `contract/v1` module (title, meta lines, preamble, numbered sections, signature lines, annex table)
+  on A4 portrait. All strings come from the caller; the module holds no legal text.
 - `Themia.ETax.Withholding`: `ConfigureThemiaETaxWithholdingTemplates` chooses the template version new certificates are issued under
   (default unchanged, "2"), so an app can opt into `wht/v1`. With `wht/v1` and no Typst renderer, resolving
   `WithholdingCertificateService` throws before a number is consumed. Adds `WithholdingCertificateRenderer.Supports`.
