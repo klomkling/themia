@@ -27,6 +27,12 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+### Added
+
+- `Themia.ETax.Withholding`: `ConfigureThemiaETaxWithholdingTemplates` chooses the template version new certificates are issued under
+  (default unchanged, "2"), so an app can opt into `wht/v1`. With `wht/v1` and no Typst renderer, resolving
+  `WithholdingCertificateService` throws before a number is consumed. Adds `WithholdingCertificateRenderer.Supports`.
+
 ### Security
 
 - Pin `Microsoft.Bcl.Cryptography` and `System.Text.Json` to 10.0.16 (GHSA-jhxf-6qff-p2jg, denial of service; the graph

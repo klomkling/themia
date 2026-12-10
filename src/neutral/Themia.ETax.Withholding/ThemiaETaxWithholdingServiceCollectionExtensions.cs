@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 using Themia.ETax.Withholding;
 
 namespace Microsoft.Extensions.DependencyInjection;
@@ -25,7 +26,58 @@ public static class ThemiaETaxWithholdingServiceCollectionExtensions
         services.TryAddSingleton(catalogue);
         services.TryAddSingleton(validation);
         services.TryAddSingleton(TimeProvider.System);
-        services.TryAddScoped<WithholdingCertificateService>();
+        services.TryAddScoped(CreateService);
         return services;
+    }
+
+    /// <summary>
+    /// Chooses the template version new certificates are issued under. Call in any order relative to <see cref="AddThemiaETaxWithholding"/>.
+    /// <see cref="WithholdingTemplates.TypstVersion"/> also needs <c>AddThemiaTypst</c> and <c>AddThemiaETaxWithholdingRendering</c>: without a
+    /// renderer that can print it, resolving <see cref="WithholdingCertificateService"/> throws, so no number is consumed.
+    /// </summary>
+    /// <param name="services">The service collection.</param>
+    /// <param name="configure">Changes the <see cref="WithholdingIssueOptions"/>; it runs now.</param>
+    /// <exception cref="InvalidOperationException">The template version is not supported.</exception>
+    public static IServiceCollection ConfigureThemiaETaxWithholdingTemplates(
+        this IServiceCollection services, Action<WithholdingIssueOptions> configure)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configure);
+
+        var options = IssueOptionsOf(services);
+        configure(options);
+        WithholdingCertificateService.ThrowIfUnsupported(options.TemplateVersion);
+        return services;
+    }
+
+    // One shared options instance per collection.
+    private static WithholdingIssueOptions IssueOptionsOf(IServiceCollection services)
+    {
+        var existing = services.LastOrDefault(d => d.ServiceType == typeof(WithholdingIssueOptions))?.ImplementationInstance as WithholdingIssueOptions;
+        if (existing is not null)
+            return existing;
+
+        var created = new WithholdingIssueOptions();
+        services.AddSingleton(created);
+        return created;
+    }
+
+    // Checked here, when the service is resolved: IssueAsync would otherwise consume a number for a certificate nothing can print.
+    private static WithholdingCertificateService CreateService(IServiceProvider provider)
+    {
+        var options = provider.GetService<WithholdingIssueOptions>() ?? new WithholdingIssueOptions();
+        var version = options.TemplateVersion;
+        if (WithholdingTemplates.IsTypst(version) && provider.GetService<WithholdingCertificateRenderer>()?.Supports(version) != true)
+            throw new InvalidOperationException(
+                $"Template version '{version}' cannot be printed: register AddThemiaTypst and AddThemiaETaxWithholdingRendering.");
+
+        return new WithholdingCertificateService(
+            provider.GetRequiredService<IWithholdingCertificateStore>(),
+            provider.GetRequiredService<IWithholdingNumberSource>(),
+            provider.GetRequiredService<IncomeTypeCatalogue>(),
+            provider.GetRequiredService<WithholdingValidationOptions>(),
+            provider.GetRequiredService<TimeProvider>(),
+            provider.GetRequiredService<ILogger<WithholdingCertificateService>>(),
+            options);
     }
 }
