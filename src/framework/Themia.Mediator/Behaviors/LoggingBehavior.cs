@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using Themia.AspNetCore.Mapping;
 using Themia.Logging;
 using Themia.Mediator.Abstractions;
 using Themia.Mediator.Pipelines;
@@ -14,14 +15,17 @@ public sealed class LoggingBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
     where TRequest : IRequest<TResponse>
 {
     private readonly ILogger<LoggingBehavior<TRequest, TResponse>> _logger;
+    private readonly ProblemMappingRegistry? _mappings;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="LoggingBehavior{TRequest, TResponse}"/> class.
     /// </summary>
     /// <param name="logger">The logger instance.</param>
-    public LoggingBehavior(ILogger<LoggingBehavior<TRequest, TResponse>> logger)
+    /// <param name="mappings">Consumer exception mappings, so a mapped client error is not logged as an error.</param>
+    public LoggingBehavior(ILogger<LoggingBehavior<TRequest, TResponse>> logger, ProblemMappingRegistry? mappings = null)
     {
         _logger = logger;
+        _mappings = mappings;
     }
 
     /// <summary>
@@ -63,7 +67,8 @@ public sealed class LoggingBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
 #pragma warning disable THEMIA101 // Deliberate: LoggingBehavior IS the pipeline-level error logger; logging before rethrow is its purpose.
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error handling {RequestName}", requestName);
+            var level = ProblemLogLevel.For(ex, _mappings);
+            _logger.Log(level, ex, "Error handling {RequestName}", requestName);
             throw;
         }
 #pragma warning restore THEMIA101

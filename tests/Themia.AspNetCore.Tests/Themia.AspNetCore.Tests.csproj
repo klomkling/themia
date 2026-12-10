@@ -13,5 +13,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/neutral/Themia.AspNetCore/Themia.AspNetCore.csproj" />
+    <ProjectReference Include="../Themia.TestSupport/Themia.TestSupport.csproj" />
   </ItemGroup>
 </Project>
