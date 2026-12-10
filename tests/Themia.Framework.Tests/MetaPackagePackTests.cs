@@ -37,7 +37,8 @@ public sealed class MetaPackagePackTests
         {
             // --disable-build-servers: run the child pack with no MSBuild/VBCSCompiler/Razor server so it
             // cannot deadlock against a build server the parent `dotnet test` process is holding.
-            RunDotnet($"pack \"{project}\" --output \"{outDir}\" --disable-build-servers", repoRoot);
+            // Own artifacts dir: pack tests run concurrently (per assembly and TFM) and would otherwise build into the same bin/obj.
+            RunDotnet($"pack \"{project}\" --output \"{outDir}\" --artifacts-path \"{Path.Combine(outDir, "artifacts")}\" --disable-build-servers", repoRoot);
 
             // Assembly-less: exactly one .nupkg, and no symbols package (IncludeSymbols
             // is overridden to false — there is no assembly to produce symbols for).
