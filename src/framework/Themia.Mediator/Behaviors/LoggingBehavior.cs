@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Themia.Logging;
+using Themia.Logging.Abstractions;
 using Themia.Mediator.Abstractions;
 using Themia.Mediator.Pipelines;
 
@@ -14,6 +15,7 @@ public sealed class LoggingBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
     where TRequest : IRequest<TResponse>
 {
     private readonly ILogger<LoggingBehavior<TRequest, TResponse>> _logger;
+    private readonly IExceptionLogLevel? _levels;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="LoggingBehavior{TRequest, TResponse}"/> class.
@@ -22,6 +24,17 @@ public sealed class LoggingBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
     public LoggingBehavior(ILogger<LoggingBehavior<TRequest, TResponse>> logger)
     {
         _logger = logger;
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="LoggingBehavior{TRequest, TResponse}"/> class.
+    /// </summary>
+    /// <param name="logger">The logger instance.</param>
+    /// <param name="levels">Decides the level of a failed request; <see cref="LogLevel.Error"/> when null.</param>
+    public LoggingBehavior(ILogger<LoggingBehavior<TRequest, TResponse>> logger, IExceptionLogLevel? levels)
+        : this(logger)
+    {
+        _levels = levels;
     }
 
     /// <summary>
@@ -63,7 +76,8 @@ public sealed class LoggingBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
 #pragma warning disable THEMIA101 // Deliberate: LoggingBehavior IS the pipeline-level error logger; logging before rethrow is its purpose.
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error handling {RequestName}", requestName);
+            var level = _levels?.For(ex) ?? LogLevel.Error;
+            _logger.Log(level, ex, "Error handling {RequestName}", requestName);
             throw;
         }
 #pragma warning restore THEMIA101

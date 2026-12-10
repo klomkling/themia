@@ -1,0 +1,3 @@
+#nullable enable
+Themia.Logging.Abstractions.IExceptionLogLevel
+Themia.Logging.Abstractions.IExceptionLogLevel.For(System.Exception! exception) -> Microsoft.Extensions.Logging.LogLevel
