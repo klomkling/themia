@@ -36,6 +36,20 @@ public static class WithholdingCertificateGuards
     }
 
     /// <summary>
+    /// Opts the table into the retention purge (<see cref="WithholdingCertificateRetentionPurge"/>), with the same rules as
+    /// <see cref="TaxDocumentGuards.ApplyRetentionPurge"/>: an Issued or Cancelled certificate older than the cutoff can be deleted.
+    /// </summary>
+    /// <param name="migration">The migration.</param>
+    /// <param name="map">The table.</param>
+    /// <param name="minimumRetentionYears">The shortest period the database will accept; at least <see cref="TaxDocumentRetentionPurge.MinimumRetentionYears"/>.</param>
+    /// <exception cref="NotSupportedException">The database is not PostgreSQL.</exception>
+    public static void ApplyRetentionPurge(MigrationBase migration, WithholdingCertificateTableMap map, int minimumRetentionYears)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        TaxDocumentGuards.ApplyRetentionPurge(migration, map.ToTaxDocumentTableMap(), minimumRetentionYears);
+    }
+
+    /// <summary>
     /// Adds a composite foreign key (replaced-by, payer) to (id, payer) on the same table, so a replacement must belong to the replaced
     /// certificate's payer. Deferred to commit, because the old certificate is cancelled before its replacement is inserted.
     /// </summary>

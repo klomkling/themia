@@ -49,3 +49,39 @@ Themia.ETax.Data.TaxDocumentNumberYearStyle.BuddhistEraTwoDigit = 1 -> Themia.ET
 Themia.ETax.Data.TaxDocumentNumberYearStyle.Gregorian = 0 -> Themia.ETax.Data.TaxDocumentNumberYearStyle
 Themia.ETax.Data.TaxDocumentNumberOptions.YearStyle.get -> Themia.ETax.Data.TaxDocumentNumberYearStyle
 Themia.ETax.Data.TaxDocumentNumberOptions.YearStyle.set -> void
+const Themia.ETax.Data.TaxDocumentRetentionPurge.MaxSourceEvents = 500 -> int
+const Themia.ETax.Data.TaxDocumentRetentionPurge.MinimumRetentionYears = 5 -> int
+static Themia.ETax.Data.TaxDocumentGuards.ApplyRetentionPurge(FluentMigrator.MigrationBase! migration, Themia.ETax.Data.TaxDocumentTableMap! map, int minimumRetentionYears) -> void
+static Themia.ETax.Data.TaxDocumentRetentionPurge.CountAsync(System.Data.Common.DbTransaction! transaction, Themia.ETax.Data.TaxDocumentTableMap! map, Themia.ETax.Data.RetentionPurgeRequest! request, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.ETax.Data.RetentionPurgePlan!>!
+static Themia.ETax.Data.TaxDocumentRetentionPurge.PurgeAsync(System.Data.Common.DbTransaction! transaction, Themia.ETax.Data.TaxDocumentTableMap! map, Themia.ETax.Data.RetentionPurgeRequest! request, System.Collections.Generic.IReadOnlyCollection<System.Guid>! expectedRowIds, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+Themia.ETax.Data.RetentionPurgePlan
+Themia.ETax.Data.RetentionPurgePlan.RetentionPurgePlan(System.Collections.Generic.IReadOnlyList<System.Guid>! RowIds, System.Collections.Generic.IReadOnlyList<Themia.ETax.Data.RetentionPurgeSkip!>! Skipped) -> void
+Themia.ETax.Data.RetentionPurgePlan.RowIds.get -> System.Collections.Generic.IReadOnlyList<System.Guid>!
+Themia.ETax.Data.RetentionPurgePlan.RowIds.init -> void
+Themia.ETax.Data.RetentionPurgePlan.Skipped.get -> System.Collections.Generic.IReadOnlyList<Themia.ETax.Data.RetentionPurgeSkip!>!
+Themia.ETax.Data.RetentionPurgePlan.Skipped.init -> void
+Themia.ETax.Data.RetentionPurgeRequest
+Themia.ETax.Data.RetentionPurgeRequest.AsOf.get -> System.DateOnly
+Themia.ETax.Data.RetentionPurgeRequest.AsOf.init -> void
+Themia.ETax.Data.RetentionPurgeRequest.RetentionYears.get -> int
+Themia.ETax.Data.RetentionPurgeRequest.RetentionYears.init -> void
+Themia.ETax.Data.RetentionPurgeRequest.SellerId.get -> string!
+Themia.ETax.Data.RetentionPurgeRequest.SellerId.init -> void
+Themia.ETax.Data.RetentionPurgeRequest.SourceEventIds.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Themia.ETax.Data.RetentionPurgeRequest.SourceEventIds.init -> void
+Themia.ETax.Data.RetentionPurgeSkip
+Themia.ETax.Data.RetentionPurgeSkip.Reason.get -> Themia.ETax.Data.RetentionPurgeSkipReason
+Themia.ETax.Data.RetentionPurgeSkip.Reason.init -> void
+Themia.ETax.Data.RetentionPurgeSkip.RetentionPurgeSkip(string! SourceEventId, Themia.ETax.Data.RetentionPurgeSkipReason Reason) -> void
+Themia.ETax.Data.RetentionPurgeSkip.SourceEventId.get -> string!
+Themia.ETax.Data.RetentionPurgeSkip.SourceEventId.init -> void
+Themia.ETax.Data.RetentionPurgeSkipReason
+Themia.ETax.Data.RetentionPurgeSkipReason.LinkedOutside = 4 -> Themia.ETax.Data.RetentionPurgeSkipReason
+Themia.ETax.Data.RetentionPurgeSkipReason.NoIssueDate = 3 -> Themia.ETax.Data.RetentionPurgeSkipReason
+Themia.ETax.Data.RetentionPurgeSkipReason.NotSent = 2 -> Themia.ETax.Data.RetentionPurgeSkipReason
+Themia.ETax.Data.RetentionPurgeSkipReason.TooRecent = 1 -> Themia.ETax.Data.RetentionPurgeSkipReason
+Themia.ETax.Data.TaxDocumentRetentionPurge
+Themia.ETax.Data.TaxDocumentTableMap.IssueDateColumn.get -> string!
+Themia.ETax.Data.TaxDocumentTableMap.IssueDateColumn.init -> void
+Themia.ETax.Data.TaxDocumentTableMap.SourceEventIdColumn.get -> string!
+Themia.ETax.Data.TaxDocumentTableMap.SourceEventIdColumn.init -> void
