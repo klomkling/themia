@@ -258,10 +258,12 @@ jobs:
 
       - name: Byte-pin tests against real typst
         # THEMIA_REQUIRE_TYPST=1: a missing binary fails the test instead of skipping it.
+        # The whole project, with no category filter: a render test without Category=Integration passes in the test
+        # shards without rendering (no TYPST_PATH there), so a filter here would leave its pins unchecked.
         env:
           TYPST_PATH: ${{ github.workspace }}/typst-bin/typst
           THEMIA_REQUIRE_TYPST: "1"
-        run: dotnet test tests/Themia.Pdf.Typst.Tests --filter "Category=Integration" --nologo
+        run: dotnet test tests/Themia.Pdf.Typst.Tests --nologo
 
       - name: Tax document tests against real typst
         # The test shards skip Category=Integration, so these (every payment method, the discount, a logo and a
