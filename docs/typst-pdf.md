@@ -213,6 +213,17 @@ the wording, the labels and their language are the caller's.
 - The render fails (`TypstCompileException`) when an annex row has more or fewer strings than there are columns.
 - A run of 40 or more ASCII characters with no space may wrap between any two characters. No character is added to the text layer, so copy and search return the input (a copy across a line break carries that break).
 
+### audit-appendix/v1
+
+`audit-appendix/v1` prints the **signature evidence** pages that follow a signed document
+(`#audit-appendix(json("data.json"))`). It starts on a new page with its own A4 setup, so it can follow
+`contract-document`, any other content, or stand alone.
+
+- Data: `heading`, `signers` (`[{title, image, lines, documents: [{label, digest}]}]`) and `footnote`.
+- `image` is null or the plain file name of a PNG/JPEG passed in `TypstDocument.Files`; a name with no file fails the
+  render. When the bytes are unavailable, pass null and say so in `lines`.
+- Signer lines can hold personal data (IP address, user agent): treat the PDF accordingly.
+
 ## Runtime image
 
 No sidecar and no font install: the package carries Sarabun. Example for `docker/api-runtime.Dockerfile`:
