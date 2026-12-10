@@ -37,6 +37,24 @@ public static class TaxDocumentGuards
     public static void ApplySameSellerReplacementKey(MigrationBase migration, TaxDocumentTableMap map) =>
         Run(migration, map, PostgresTaxDocumentGuardSql.SameSellerKey);
 
+    /// <summary>
+    /// Opts the table into the retention purge (<see cref="TaxDocumentRetentionPurge"/>): creates the append-only audit table
+    /// <c>themia_etax_retention_purges</c> beside it and lets the guard delete a row only inside a purge, when the row is older than the cutoff,
+    /// the cutoff is at least <paramref name="minimumRetentionYears"/> years back, and the document is Sent or Cancelled (a legacy row without a
+    /// snapshot follows the date rule only, and its issue date can no longer be changed). <c>ImmutableColumns</c> must contain the issue date
+    /// and source event columns. Call it after <see cref="ApplyImmutability"/>; a later migration that calls only
+    /// <see cref="ApplyImmutability"/> turns the purge off again.
+    /// </summary>
+    /// <param name="migration">The migration being run.</param>
+    /// <param name="map">The table and its column names.</param>
+    /// <param name="minimumRetentionYears">The shortest period the database will accept; at least <see cref="TaxDocumentRetentionPurge.MinimumRetentionYears"/>.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="minimumRetentionYears"/> is below the minimum.</exception>
+    public static void ApplyRetentionPurge(MigrationBase migration, TaxDocumentTableMap map, int minimumRetentionYears)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(minimumRetentionYears, TaxDocumentRetentionPurge.MinimumRetentionYears);
+        Run(migration, map, m => PostgresTaxDocumentGuardSql.RetentionPurge(m, minimumRetentionYears));
+    }
+
     private static void Run(MigrationBase migration, TaxDocumentTableMap map, Func<TaxDocumentTableMap, IReadOnlyList<string>> statements)
     {
         ArgumentNullException.ThrowIfNull(migration);
