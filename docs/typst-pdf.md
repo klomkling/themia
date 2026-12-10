@@ -211,7 +211,7 @@ the wording, the labels and their language are the caller's.
 - "n / N" counts the contract's pages only. Call `contract-document` once, first; content appended after it starts on a
   new page and does not change any contract page.
 - The render fails (`TypstCompileException`) when an annex row has more or fewer strings than there are columns.
-- A run of 40 or more ASCII characters with no space is allowed to wrap between any two characters.
+- A run of 40 or more ASCII characters with no space may wrap between any two characters. No character is added to the text layer, so copy and search return the input (a copy across a line break carries that break).
 
 ## Runtime image
 

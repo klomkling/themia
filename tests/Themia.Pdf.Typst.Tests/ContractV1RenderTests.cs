@@ -12,6 +12,7 @@ namespace Themia.Pdf.Typst.Tests;
 /// The renders need TYPST_PATH (see <see cref="RealTypstTests"/>). Pinned hashes freeze the module:
 /// a changed pixel is a new version (contract/v2).
 /// </summary>
+[Trait("Category", "Integration")]
 public sealed partial class ContractV1RenderTests
 {
     private static readonly DateTimeOffset Issued = new(2026, 12, 1, 0, 0, 0, TimeSpan.Zero);
@@ -73,7 +74,7 @@ public sealed partial class ContractV1RenderTests
     [InlineData("short", 1, "4ce3a05d5aa843a1d2aac7fbbc999f1d07c85d47790316f26749266062cdee35")]
     [InlineData("long", 3, "31ccab64aa3655909f63f753a8d2f756b9f4b9a762d3910350b1dc1922012e58")]
     [InlineData("empty-annex", 1, "aa981c95d4b29b8d283cb832bfcead5344f1ffcc8837242d1a9e555c7f0c7aab")]
-    [InlineData("unbroken-value", 1, "5a9f798c6d378169e464c6326d0df51ffcd0919a3d16461a35e1d64f3adf190a")]
+    [InlineData("unbroken-value", 1, "4a8af18bb8b854c7e8f56ef56d739f80f8086c75e14e8169557576b4b9502852")]
     [InlineData("markup", 1, "3367b3ddd788badcaec0aae9f0fe5473aa34a6ae2671fa78e3da888bfbfb29f5")]
     public async Task Contract_ShouldRenderThePinnedPdf_WhenRenderedTwice(string name, int pages, string expectedSha256)
     {
@@ -115,6 +116,26 @@ public sealed partial class ContractV1RenderTests
 
         Assert.Equal(alone.Count + 2, appended.Count);
         Assert.Equal(alone, appended.Take(alone.Count));
+    }
+
+    // v1 is immutable and the text layer is what a reader copies or searches: wrapping must not add characters.
+    [Theory]
+    [InlineData(60)]
+    [InlineData(200)]
+    public async Task Contract_ShouldKeepAnUnbrokenTokenExactInTheTextLayer(int length)
+    {
+        if (!RealTypstTests.TryGetTypst(out var typst))
+            return;
+        using var renderer = TaxDocumentTypstDataRenderTests.CreateRenderer(typst);
+        var token = ("https://example.com/" + string.Concat(Enumerable.Range(0, length).Select(i => i % 10)))[..length];
+
+        var result = await renderer.RenderAsync(new TypstDocument(Main, Document([], annex: null, value: token), Issued));
+
+        using var pdf = UglyToad.PdfPig.PdfDocument.Open(result.Pdf);
+        // Letters are the glyphs of the text layer in content order; a line wrap adds none.
+        var text = string.Concat(pdf.GetPages().SelectMany(p => p.Letters).Select(l => l.Value));
+        Assert.Contains(token, text, StringComparison.Ordinal);
+        Assert.DoesNotContain("\u200B", text, StringComparison.Ordinal);
     }
 
     private static async Task<List<string>> RenderPagesAsync(string typst, string main, string data)

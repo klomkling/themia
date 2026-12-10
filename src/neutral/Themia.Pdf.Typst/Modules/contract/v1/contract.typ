@@ -88,7 +88,8 @@
   set par(leading: 0.8em, spacing: 0.8em)
   // A long identifier or address with no spaces has no break opportunity and would run off the page. ASCII only: Thai
   // is written without spaces and already wraps by word.
-  show regex("[!-~]{40,}"): found => found.text.clusters().join(sym.zws)
+  // Each character becomes its own box: a line may break between boxes, and no character is added to the text layer.
+  show regex("[!-~]{40,}"): found => found.text.clusters().map(box).join()
 
   align(center, text(size: 14pt, weight: 700, data.title))
   if data.banner != none {
