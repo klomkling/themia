@@ -198,6 +198,21 @@ of its own (every label comes from the caller).
   Text is inserted as text, so markup characters in a name or scope print literally (a test pins this).
 - Pinned by hash on nine cases (typical, minimal, header only, long Thai wrap, 60 rows over two pages, banner, narrow Thai column, centre-aligned column, markup). A short row and a one-column summary are failure cases: they fail the render.
 
+### contract/v1
+
+`contract/v1` prints a **contract** on A4 portrait. There is no C# builder: the caller writes the JSON
+(`#contract-document(json("data.json"))`). Every value is a final display string and the module holds no legal text, so
+the wording, the labels and their language are the caller's.
+
+- Data: `title`, `banner` (null or string), `meta` (`[{label, value}]`), `preamble` (`[paragraph]`),
+  `sections` (`[{heading, paragraphs, items}]`), `signatures` (`[{role, name}]`, two per row) and `annex` (null or
+  `{heading, note, columns, rows, empty}`). A paragraph is `[{text, fill}]`; `fill: true` underlines a filled-in value.
+  The full contract is the header comment of the module.
+- "n / N" counts the contract's pages only. Call `contract-document` once, first; content appended after it starts on a
+  new page and does not change any contract page.
+- The render fails (`TypstCompileException`) when an annex row has more or fewer strings than there are columns.
+- A run of 40 or more ASCII characters with no space is allowed to wrap between any two characters.
+
 ## Runtime image
 
 No sidecar and no font install: the package carries Sarabun. Example for `docker/api-runtime.Dockerfile`:
