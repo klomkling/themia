@@ -37,6 +37,9 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ### Security
 
+- **`Themia.Pdf.Typst`: typst can no longer download packages.** A document importing `@preview/...`, also through a
+  computed path, made the renderer fetch it from `packages.typst.org`. The renderer now points typst at a refused
+  proxy, so such an import fails the render.
 - Pin `Microsoft.Bcl.Cryptography` and `System.Text.Json` to 10.0.16 (GHSA-jhxf-6qff-p2jg, denial of service; the graph
   resolved 10.0.2 and 10.0.9).
 

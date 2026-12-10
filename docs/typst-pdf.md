@@ -218,6 +218,12 @@ RUN case "$TARGETARCH" in \
 `curl` and `xz-utils` are needed at build time only. typst 0.15.1 publishes no checksum file, so the SHA-256 above is
 pinned here; bumping typst changes `RendererVersion` and needs the byte pins re-checked.
 
+## Network
+
+The renderer starts typst with `HTTPS_PROXY`/`HTTP_PROXY` pointing at a refused local port, so no document can
+download a package (`#import "@preview/..."`, including a computed import path). Blocking egress at the OS level
+(separate user or network namespace) is recommended hardening where the host allows it, not a requirement.
+
 ## Known gap
 
 An unbreakable run of Thai (about 90 characters with no space) does not wrap: Typst has no overflow-wrap, so the

@@ -20,6 +20,11 @@ internal sealed partial class TypstPdfRenderer : ITypstPdfRenderer, IDisposable
     private const int Contract = 1;
     private static readonly TimeSpan KillGrace = TimeSpan.FromSeconds(5);
     private const int StderrCapChars = 16 * 1024;
+    // Typst's only network use is the package downloader, which a document can reach with a computed import that no
+    // source scan sees. A proxy on the discard port refuses the connection at once. It must stay a valid URL:
+    // a client may ignore a malformed one and connect directly.
+    private const string DeadProxy = "http://127.0.0.1:1";
+    private static readonly string[] ProxyVariables = ["HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy"];
     private static readonly byte[] PdfMagic = "%PDF-"u8.ToArray();
 
     private readonly ThemiaTypstOptions _options;
@@ -175,6 +180,8 @@ internal sealed partial class TypstPdfRenderer : ITypstPdfRenderer, IDisposable
         psi.Environment.Clear();
         psi.Environment["HOME"] = dir;
         psi.Environment["TMPDIR"] = dir;
+        foreach (var name in ProxyVariables)
+            psi.Environment[name] = DeadProxy;
 
         using var process = new Process { StartInfo = psi };
         process.Start();
