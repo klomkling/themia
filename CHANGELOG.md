@@ -29,6 +29,8 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ### Added
 
+- `Themia.Pdf.Typst`: `contract/v1` module (title, meta lines, preamble, numbered sections, signature lines, annex table)
+  on A4 portrait. All strings come from the caller; the module holds no legal text.
 - `Themia.ETax.Withholding`: `ConfigureThemiaETaxWithholdingTemplates` chooses the template version new certificates are issued under
   (default unchanged, "2"), so an app can opt into `wht/v1`. With `wht/v1` and no Typst renderer, resolving
   `WithholdingCertificateService` throws before a number is consumed. Adds `WithholdingCertificateRenderer.Supports`.
