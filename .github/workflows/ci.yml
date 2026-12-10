@@ -273,6 +273,13 @@ jobs:
           THEMIA_REQUIRE_TYPST: "1"
         run: dotnet test tests/Themia.ETax.Tests --filter "FullyQualifiedName~TypstRealRenderTests" --nologo
 
+      - name: Withholding certificate tests against real typst
+        # The wht/v1 render pins: the test shards have no typst, so they are checked only here.
+        env:
+          TYPST_PATH: ${{ github.workspace }}/typst-bin/typst
+          THEMIA_REQUIRE_TYPST: "1"
+        run: dotnet test tests/Themia.ETax.Withholding.Tests --nologo
+
   analyzer-flow:
     name: Analyzer flow (adopter smoke test)
     if: ${{ github.event.pull_request.draft != true }}
