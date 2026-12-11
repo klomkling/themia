@@ -27,6 +27,8 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+## [0.74.4] - 2026-12-11
+
 ### Added
 
 - `Themia.ETax.Data` and `Themia.ETax.Withholding.Data`: an opt-in retention purge (coord 0272). `ApplyRetentionPurge(migration, map,
