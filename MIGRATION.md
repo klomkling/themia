@@ -10,6 +10,23 @@ with the *why* and concrete upgrade steps.
 - Each entry states: **What changed**, **Why**, and **How to upgrade** (before → after).
 - Non-breaking changes are *not* listed here — see the CHANGELOG.
 
+## 0.75.0
+
+### Notifications: SMTP non-acceptance is a `Failed` result, not an exception (breaking)
+
+**What changed.**
+- The built-in SMTP email sender returns `NotificationOutcome.Failed`, where it used to throw, when the message was provably not accepted: the connection or TLS handshake failed, the server answered with a 4xx/5xx refusal, or every recipient was refused.
+- A refusal of only some recipients, a dropped connection and any other unknown shape still throw.
+
+**Why.** A caller that must not send twice could not tell "not sent" from "maybe sent": both were exceptions.
+
+**How to upgrade.**
+- Check the result of every send. Before: `await sender.SendAsync(message, ct);` with retry or error handling in a `catch`. After: also handle `!result.Succeeded` (`result.Outcome` tells `Failed` from `NotConfigured`).
+- `Failed` is safe to send again and may be temporary (connection refused, 421, 450). Permanent refusals (for example 530 or 535 authentication) look the same, so cap retries.
+- Keep the `catch`: an exception that is not argument or format validation means acceptance is unknown.
+- A custom `IEmailSender` follows the same contract: return `Failed` only when the message was not accepted, and throw when it cannot tell.
+- The notification outbox already treats `Failed` as a transient retry; nothing to change there.
+
 ## 0.73.3
 
 ### Storage: Local download links serve non-images as `attachment` (breaking)

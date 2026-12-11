@@ -37,6 +37,16 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
   `effective_date` column to `content_pages` and `content_page_revisions`. `IContentPageImporter` does not carry the date: imported
   pages have none. A custom `IContentPageDialect` must bind the new parameters or the date is not stored.
 
+### Changed
+
+- **(breaking)** `Themia.Notifications`: the SMTP email sender now returns `NotificationOutcome.Failed`, where it used to
+  throw, when the message was provably not accepted: the connection or TLS handshake failed, the server answered with a
+  4xx/5xx refusal, or every recipient was refused (coord 0263). A partial recipient refusal, a dropped connection and any
+  other unknown shape still throw. **A caller that ignores the result, or retries only in a `catch`, must now also check
+  `result.Succeeded`.** `Failed` means "not accepted, safe to send again", and the cause may be temporary; custom
+  `IEmailSender` implementations should follow the same contract. Known limit, unchanged: on .NET 8 `SmtpClient` reports
+  success when the connection drops instead of the server's final reply.
+
 ## [0.74.4] - 2026-12-11
 
 ### Added

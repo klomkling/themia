@@ -1,7 +1,9 @@
 using System.Net;
 using System.Net.Mail;
 using System.Net.Mime;
+using System.Net.Sockets;
 using System.Runtime.InteropServices;
+using System.Security.Authentication;
 using System.Text;
 
 namespace Themia.Notifications.Providers;
@@ -81,8 +83,48 @@ internal sealed class SmtpEmailSender(SmtpEmailOptions options, INotificationTem
         AddAttachments(mail, message.Attachments);
 
         using var client = CreateClient();
-        await client.SendMailAsync(mail, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await client.SendMailAsync(mail, cancellationToken).ConfigureAwait(false);
+        }
+        catch (SmtpException ex) when (WasNotAccepted(ex, mail))
+        {
+            return NotificationResult.Failure(Describe(ex));
+        }
+
         return NotificationResult.Success();
+    }
+
+    // No server text and no address: both can identify the recipient.
+    private static string Describe(SmtpException exception) => exception switch
+    {
+        { StatusCode: not SmtpStatusCode.GeneralFailure } =>
+            $"SMTP server did not accept the message ({(int)exception.StatusCode} {exception.StatusCode}).",
+        // Several refused recipients carry no status of their own, only one per recipient.
+        SmtpFailedRecipientsException several =>
+            $"SMTP server refused every recipient ({string.Join(", ", several.InnerExceptions.Select(e => (int)e.StatusCode).Distinct())}).",
+        { InnerException: SocketException socket } =>
+            $"SMTP connection was not established ({socket.SocketErrorCode}), so the message was not sent.",
+        { InnerException: AuthenticationException } =>
+            "TLS handshake with the SMTP server failed, so the message was not sent.",
+        _ => "SMTP server did not accept the message.",
+    };
+
+    // True only when the server provably did not take the message; every other shape keeps throwing, because
+    // a caller must treat it as possibly delivered. A partial recipient refusal is the main trap: SmtpClient
+    // throws, yet the other recipients were sent the message.
+    private static bool WasNotAccepted(SmtpException exception, MailMessage mail)
+    {
+        var recipients = mail.To.Count + mail.CC.Count + mail.Bcc.Count;
+        return exception switch
+        {
+            SmtpFailedRecipientsException several => several.InnerExceptions.Length == recipients,
+            SmtpFailedRecipientException => recipients == 1,
+            { StatusCode: SmtpStatusCode.GeneralFailure } =>
+                exception.InnerException is SocketException or AuthenticationException,
+            // A 2xx or 3xx the client did not expect says nothing about a refusal.
+            _ => (int)exception.StatusCode >= 400,
+        };
     }
 
     // Policy lives here, not on the message: the allow-list and the cap are per deployment. A violation is the caller's mistake and can
