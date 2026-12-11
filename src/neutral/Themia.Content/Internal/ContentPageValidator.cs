@@ -5,6 +5,7 @@ namespace Themia.Content.Internal;
 /// <summary>Field rules for saves and reverts. Runs before any connection is opened.</summary>
 internal static class ContentPageValidator
 {
+    private const int MinEffectiveYear = 1000; // MySQL's DATE floor.
     public const int MaxSlugLength = 100;
     public const int MaxTitleLength = 200;
     public const int MaxChangeSummaryLength = 500;
@@ -39,6 +40,11 @@ internal static class ContentPageValidator
         {
             errors.Add(new ContentValidationError(
                 "expectedVersion", "Expected version must be 0 for a new page, or the version the editor loaded."));
+        }
+
+        if (save.EffectiveDate?.Date is { Year: < MinEffectiveYear })
+        {
+            errors.Add(new ContentValidationError("effectiveDate", $"Effective date must be in the year {MinEffectiveYear} or later."));
         }
 
         AddListingErrors(save.Category, save.Summary, errors);

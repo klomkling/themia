@@ -73,6 +73,21 @@ sort order, ordered by sort order then slug. For each slug it first picks the se
 else fallback) and then filters on that page's category. **The three fields belong to one (slug, language) page**:
 a translation saved without a category removes that slug from that language's list.
 
+## Effective date
+
+A page can carry a date an editor typed, such as the effective date of a terms page. It is never derived from
+`UpdatedAt`; null means show no date. It belongs to one (slug, language) page and is versioned: each revision keeps
+the date it had, and revert restores it (a version saved without a date clears it).
+
+```csharp
+save with { EffectiveDate = ContentDateChange.Set(new DateOnly(2026, 9, 12)) }; // store
+save with { EffectiveDate = ContentDateChange.Clear };                          // remove
+save with { EffectiveDate = null };                                             // keep (the default)
+```
+
+Over the admin endpoint: omit `effectiveDate` to keep it, send `null` to remove it, or send `yyyy-MM-dd`.
+The importer does not carry the date.
+
 ## Rendering — the web half
 
 Themia refuses raw HTML and unsafe link schemes at write. **The web renderer is still the safety boundary**: it must

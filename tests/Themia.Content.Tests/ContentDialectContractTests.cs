@@ -19,10 +19,10 @@ public class ContentDialectContractTests
 
     private static readonly Dictionary<string, (Func<IContentPageDialect, string> Sql, string[] Parameters)> Statements = new()
     {
-        ["InsertPageSql"] = (d => d.InsertPageSql, ["Slug", "Language", "Title", "Markdown", "IsPublished", "Now", "EditorId"]),
+        ["InsertPageSql"] = (d => d.InsertPageSql, ["Slug", "Language", "Title", "Markdown", "IsPublished", "EffectiveDate", "Now", "EditorId"]),
         ["ImportPageSql"] = (d => d.ImportPageSql, ["Slug", "Language", "Title", "Markdown", "CurrentVersion", "IsPublished", "CreatedAt", "UpdatedAt", "UpdatedBy"]),
-        ["UpdatePageIfVersionSql"] = (d => d.UpdatePageIfVersionSql, ["Slug", "Language", "Title", "Markdown", "IsPublished", "ExpectedVersion", "Now", "EditorId"]),
-        ["InsertRevisionSql"] = (d => d.InsertRevisionSql, ["PageId", "Version", "Title", "Markdown", "ChangeSummary", "CreatedAt", "CreatedBy"]),
+        ["UpdatePageIfVersionSql"] = (d => d.UpdatePageIfVersionSql, ["Slug", "Language", "Title", "Markdown", "IsPublished", "ExpectedVersion", "EffectiveDateSet", "EffectiveDate", "Now", "EditorId"]),
+        ["InsertRevisionSql"] = (d => d.InsertRevisionSql, ["PageId", "Version", "Title", "Markdown", "ChangeSummary", "CreatedAt", "CreatedBy", "EffectiveDate"]),
         ["SelectPageSql"] = (d => d.SelectPageSql, ["Slug", "Language"]),
         ["SelectPublishedSql"] = (d => d.SelectPublishedSql, ["Slug", "Language", "Fallback"]),
         ["SelectRevisionSql"] = (d => d.SelectRevisionSql, ["Slug", "Language", "Version"]),
@@ -33,10 +33,10 @@ public class ContentDialectContractTests
     };
 
     private static readonly string[] PageAliases =
-        ["AS Id", "AS Slug", "AS Language", "AS Title", "AS Markdown", "AS CurrentVersion", "AS IsPublished", "AS CreatedAt", "AS UpdatedAt", "AS UpdatedBy"];
+        ["AS Id", "AS Slug", "AS Language", "AS Title", "AS Markdown", "AS CurrentVersion", "AS IsPublished", "AS CreatedAt", "AS UpdatedAt", "AS UpdatedBy", "AS EffectiveDate"];
 
     private static readonly string[] RevisionAliases =
-        ["AS Version", "AS Title", "AS Markdown", "AS ChangeSummary", "AS CreatedAt", "AS CreatedBy"];
+        ["AS Version", "AS Title", "AS Markdown", "AS ChangeSummary", "AS CreatedAt", "AS CreatedBy", "AS EffectiveDate"];
 
     private static readonly Regex Parameter = new("@([A-Za-z][A-Za-z0-9]*)", RegexOptions.CultureInvariant);
 

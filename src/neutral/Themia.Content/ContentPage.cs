@@ -22,6 +22,9 @@ public sealed record ContentPage(
 
     /// <summary>The position in a category list; lower comes first.</summary>
     public int SortOrder { get; init; }
+
+    /// <summary>The effective date an editor entered, or null for none. Never derived from a timestamp.</summary>
+    public DateOnly? EffectiveDate { get; init; }
 }
 
 /// <summary>A content page without its body, for lists.</summary>
@@ -61,4 +64,8 @@ public sealed record ContentCategoryEntry(string Slug, string Language, string T
 /// <param name="CreatedAt">When the revision was written.</param>
 /// <param name="CreatedBy">Who wrote it.</param>
 public sealed record ContentPageRevision(
-    int Version, string Title, string Markdown, string? ChangeSummary, DateTimeOffset CreatedAt, string? CreatedBy);
+    int Version, string Title, string Markdown, string? ChangeSummary, DateTimeOffset CreatedAt, string? CreatedBy)
+{
+    /// <summary>The effective date this version carried, or null for none.</summary>
+    public DateOnly? EffectiveDate { get; init; }
+}

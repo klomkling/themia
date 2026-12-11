@@ -21,11 +21,12 @@ public sealed class SqlServerContentDialect : IContentPageDialect
     private const string PageColumns =
         "id AS Id, slug AS Slug, language AS Language, title AS Title, markdown AS Markdown, " +
         "current_version AS CurrentVersion, is_published AS IsPublished, created_at AS CreatedAt, " +
-        "updated_at AS UpdatedAt, updated_by AS UpdatedBy, category AS Category, summary AS Summary, sort_order AS SortOrder";
+        "updated_at AS UpdatedAt, updated_by AS UpdatedBy, category AS Category, summary AS Summary, sort_order AS SortOrder, " +
+        "effective_date AS EffectiveDate";
 
     private const string RevisionColumns =
         "r.version AS Version, r.title AS Title, r.markdown AS Markdown, r.change_summary AS ChangeSummary, " +
-        "r.created_at AS CreatedAt, r.created_by AS CreatedBy";
+        "r.created_at AS CreatedAt, r.created_by AS CreatedBy, r.effective_date AS EffectiveDate";
 
     private readonly string connectionString;
 
@@ -46,8 +47,8 @@ public sealed class SqlServerContentDialect : IContentPageDialect
 
     /// <inheritdoc />
     public string InsertPageSql => """
-        INSERT INTO content_pages (slug, language, title, markdown, current_version, is_published, created_at, updated_at, updated_by)
-        VALUES (@Slug, @Language, @Title, @Markdown, 1, @IsPublished, @Now, @Now, @EditorId);
+        INSERT INTO content_pages (slug, language, title, markdown, current_version, is_published, created_at, updated_at, updated_by, effective_date)
+        VALUES (@Slug, @Language, @Title, @Markdown, 1, @IsPublished, @Now, @Now, @EditorId, CAST(@EffectiveDate AS date));
         """;
 
     /// <inheritdoc />
@@ -60,14 +61,15 @@ public sealed class SqlServerContentDialect : IContentPageDialect
     public string UpdatePageIfVersionSql => """
         UPDATE content_pages
            SET title = @Title, markdown = @Markdown, is_published = @IsPublished,
-               current_version = @ExpectedVersion + 1, updated_at = @Now, updated_by = @EditorId
+               current_version = @ExpectedVersion + 1, updated_at = @Now, updated_by = @EditorId,
+               effective_date = CASE WHEN @EffectiveDateSet = 1 THEN CAST(@EffectiveDate AS date) ELSE effective_date END
          WHERE slug = @Slug AND language = @Language AND current_version = @ExpectedVersion;
         """;
 
     /// <inheritdoc />
     public string InsertRevisionSql => """
-        INSERT INTO content_page_revisions (page_id, version, title, markdown, change_summary, created_at, created_by)
-        VALUES (@PageId, @Version, @Title, @Markdown, @ChangeSummary, @CreatedAt, @CreatedBy);
+        INSERT INTO content_page_revisions (page_id, version, title, markdown, change_summary, created_at, created_by, effective_date)
+        VALUES (@PageId, @Version, @Title, @Markdown, @ChangeSummary, @CreatedAt, @CreatedBy, CAST(@EffectiveDate AS date));
         """;
 
     /// <inheritdoc />
