@@ -213,6 +213,34 @@ the wording, the labels and their language are the caller's.
 - The render fails (`TypstCompileException`) when an annex row has more or fewer strings than there are columns.
 - A run of 40 or more ASCII characters with no space may wrap between any two characters. No character is added to the text layer, so copy and search return the input (a copy across a line break carries that break).
 
+### audit-appendix/v1
+
+`audit-appendix/v1` prints the **signature evidence** pages that follow a signed document
+(`#audit-appendix(json("data.json"))`). It starts on a new page with its own A4 setup, so it can follow
+`contract-document`, any other content, or stand alone.
+
+- Data: `heading`, `signers` (`[{title, image, lines, documents: [{label, digest}]}]`) and `footnote`.
+- `image` is null or the plain file name of a PNG/JPEG passed in `TypstDocument.Files`; a name with no file fails the
+  render. When the bytes are unavailable, pass null and say so in `lines`.
+- Signer lines can hold personal data (IP address, user agent): treat the PDF accordingly.
+
+### dossier/v1
+
+`dossier/v1` prints an **evidence dossier** (`#dossier-document(json("data.json"))`), A4 portrait, paged. The caller
+owns every label, wording and format; the module only lays out.
+
+- Data: `title`, `subtitle`, `banner` (the last two and a section `heading` may be null), `sections` (`[{heading, content}]`) and `footer`
+  (lines printed after the last section).
+- `content` blocks, in order: `fields` (`items: [{label, value}]`, two pairs per row), `table`
+  (`columns: [{label, align, width}]`, `rows`), `text` (`text`) and `photos` (`photos: [{image, placeholder, lines}]`,
+  two per row).
+- `image` is null or the plain file name of a PNG/JPEG passed in `TypstDocument.Files`; with null, `placeholder`
+  prints in its place. Shrink large photos before the render.
+- The render fails on a missing image file, an unknown block type, or a row whose cell count differs from the columns.
+- A run of 24 or more ASCII characters with no space may wrap between any two characters; no character is added to the
+  text layer.
+- A dossier can hold personal data: treat the PDF accordingly.
+
 ## Runtime image
 
 No sidecar and no font install: the package carries Sarabun. Example for `docker/api-runtime.Dockerfile`:
