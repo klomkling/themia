@@ -13,7 +13,9 @@ public enum NotificationOutcome
     /// <summary>The provider accepted the message.</summary>
     Sent = 0,
 
-    /// <summary>The provider rejected the message, or the send failed.</summary>
+    /// <summary>
+    /// The message was not accepted, so it is safe to send again; the cause may be temporary.
+    /// </summary>
     Failed = 1,
 
     /// <summary>
@@ -73,8 +75,8 @@ public sealed class NotificationResult
     public static NotificationResult Success(string? providerMessageId = null)
         => new(NotificationOutcome.Sent, providerMessageId, null);
 
-    /// <summary>Creates a failure result. Built-in senders throw on provider failure instead; this is
-    /// for custom senders that represent a provider rejection as a result rather than an exception.</summary>
+    /// <summary>Creates a failure result: the message was not accepted and is safe to send again, though the
+    /// cause may be temporary. A sender that cannot tell whether the message was accepted must throw instead.</summary>
     /// <param name="error">The failure description.</param>
     /// <returns>A <see cref="NotificationOutcome.Failed"/> result.</returns>
     /// <exception cref="ArgumentException"><paramref name="error"/> is null or empty.</exception>
