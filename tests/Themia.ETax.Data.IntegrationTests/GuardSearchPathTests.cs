@@ -67,4 +67,18 @@ public sealed class GuardSearchPathTests(PostgresFixture postgres)
 
         Assert.Equal(IntegrityViolation, ex.SqlState);
     }
+
+    [Fact]
+    public async Task Immutability_ShouldGuardAnExtensionTypedReplacementId()
+    {
+        var db = await GuardedDbAsync(
+            beforeGuard: "CREATE EXTENSION ltree; ALTER TABLE tax_documents ALTER replaced_by_document_id TYPE ltree USING NULL");
+        await db.InsertIssuedAsync();
+
+        await db.ExecuteAsync("UPDATE tax_documents SET attempts = 1");
+        await db.ExecuteAsync("UPDATE tax_documents SET replaced_by_document_id = 'a'");
+        var ex = await db.RefusedAsync("UPDATE tax_documents SET replaced_by_document_id = 'b'");
+
+        Assert.Equal(IntegrityViolation, ex.SqlState);
+    }
 }

@@ -49,8 +49,11 @@ internal static class PostgresTaxDocumentGuardSql
         var snapshot = TaxDocumentTableMap.Quote(map.SnapshotJsonColumn);
         // The stored values are compared, not the column types' own equality: with the search path pinned, an extension type's "=" (ltree's, say)
         // cannot be found, and every UPDATE would fail.
-        string Row(string record) => $"ROW({string.Join(", ", map.ImmutableColumns.Select(c => $"{record}.{TaxDocumentTableMap.Quote(c)}"))})::record";
-        var changed = $"{Row("NEW")} OPERATOR(pg_catalog.*<>) {Row("OLD")}";
+        static string Differs(IEnumerable<string> columns)
+        {
+            string Row(string record) => $"ROW({string.Join(", ", columns.Select(c => $"{record}.{c}"))})::record";
+            return $"{Row("NEW")} OPERATOR(pg_catalog.*<>) {Row("OLD")}";
+        }
 
         // The messages carry no row data: they can reach logs and users.
         var guardBody = new StringBuilder()
@@ -65,13 +68,13 @@ internal static class PostgresTaxDocumentGuardSql
             .AppendLine($"  IF OLD.{snapshot} IS NULL THEN")
             .AppendLine("    RETURN NEW;   -- legacy row without a snapshot: untouched by Themia, may be updated")
             .AppendLine("  END IF;")
-            .AppendLine($"  IF {changed} THEN")
+            .AppendLine($"  IF {Differs(map.ImmutableColumns.Select(TaxDocumentTableMap.Quote))} THEN")
             .AppendLine($"    RAISE EXCEPTION 'Themia.ETax: an issued tax document is immutable' USING ERRCODE = '{ErrorCode}';")
             .AppendLine("  END IF;")
             .AppendLine($"  IF OLD.{state} = {cancelled} AND NEW.{state} IS DISTINCT FROM OLD.{state} THEN")
             .AppendLine($"    RAISE EXCEPTION 'Themia.ETax: a cancelled tax document is final' USING ERRCODE = '{ErrorCode}';")
             .AppendLine("  END IF;")
-            .AppendLine($"  IF OLD.{replacedBy} IS NOT NULL AND NEW.{replacedBy} IS DISTINCT FROM OLD.{replacedBy} THEN")
+            .AppendLine($"  IF OLD.{replacedBy} IS NOT NULL AND {Differs([replacedBy])} THEN")
             .AppendLine($"    RAISE EXCEPTION 'Themia.ETax: the replacement of a tax document cannot be changed' USING ERRCODE = '{ErrorCode}';")
             .AppendLine("  END IF;")
             .AppendLine($"  IF OLD.{state} = {sent} AND NEW.{state} IS DISTINCT FROM OLD.{state}")
