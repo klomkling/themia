@@ -39,6 +39,8 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
   on A4 portrait. All strings come from the caller; the module holds no legal text.
 - `Themia.Pdf.Typst`: `audit-appendix/v1` module, the signature evidence pages appended after a signed document
   (signature image, evidence lines and document digests per signer).
+- `Themia.Pdf.Typst`: `dossier/v1` module, an evidence dossier of titled sections holding field pairs, tables, text and
+  captioned photos. All strings come from the caller.
 - `Themia.ETax.Withholding`: `ConfigureThemiaETaxWithholdingTemplates` chooses the template version new certificates are issued under
   (default unchanged, "2"), so an app can opt into `wht/v1`. With `wht/v1` and no Typst renderer, resolving
   `WithholdingCertificateService` throws before a number is consumed. Adds `WithholdingCertificateRenderer.Supports`.
