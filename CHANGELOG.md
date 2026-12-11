@@ -53,6 +53,12 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
   and `AddThemiaProblemMapping` registers it.
 
 ### Changed
+
+- `Themia.ETax.Data` and `Themia.ETax.Withholding.Data`: every guard trigger function now pins `search_path`, so a caller's schema cannot
+  change what the guard's comparisons mean, and immutable columns and the replacement id are compared by their stored value (a column of an
+  extension type such as `ltree` keeps working). A value that is equal but stored differently (a `citext` case change, a `json`
+  whitespace change) now counts as a change. A database that already ran the guard keeps its old functions: call `ApplyImmutability` again (and
+  `ApplyRetentionPurge`, if used) in a new migration.
 - **`LoggingBehavior` can log a client error as `Warning`.** It asks the registered `IExceptionLogLevel` and logs
   `Error` when there is none. `AddThemiaProblemMapping` registers one that follows `ProblemDetailsMiddleware`: a status
   below 500 (a Themia 4xx exception, `IProblemMappable`, or a mapping) is a `Warning`; unmapped and 5xx stay `Error`.
