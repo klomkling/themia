@@ -89,14 +89,21 @@ internal sealed class SmtpEmailSender(SmtpEmailOptions options, INotificationTem
         }
         catch (SmtpException ex) when (WasNotAccepted(ex, mail))
         {
-            // No server text and no address: both can identify the recipient.
-            return NotificationResult.Failure(ex.StatusCode == SmtpStatusCode.GeneralFailure
-                ? "SMTP connection was not established, so the message was not sent."
-                : $"SMTP server did not accept the message ({(int)ex.StatusCode} {ex.StatusCode}).");
+            return NotificationResult.Failure(Describe(ex));
         }
 
         return NotificationResult.Success();
     }
+
+    // No server text and no address: both can identify the recipient.
+    private static string Describe(SmtpException exception) => exception switch
+    {
+        { StatusCode: not SmtpStatusCode.GeneralFailure } =>
+            $"SMTP server did not accept the message ({(int)exception.StatusCode} {exception.StatusCode}).",
+        { InnerException: SocketException socket } =>
+            $"SMTP connection was not established ({socket.SocketErrorCode}), so the message was not sent.",
+        _ => "TLS handshake with the SMTP server failed, so the message was not sent.",
+    };
 
     // True only when the server provably did not take the message; every other shape keeps throwing, because
     // a caller must treat it as possibly delivered. A partial recipient refusal is the main trap: SmtpClient

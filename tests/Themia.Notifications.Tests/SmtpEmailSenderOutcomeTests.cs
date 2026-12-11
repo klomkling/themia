@@ -35,7 +35,7 @@ public sealed class SmtpEmailSenderOutcomeTests
     {
         using var server = new FakeSmtpServer(new() { ["RCPT1"] = "550 no", ["RCPT2"] = "450 busy" });
 
-        var result = await Sut(server.Port).SendAsync(Message(cc: "second@example.test"));
+        var result = await Sut(server.Port).SendAsync(Message("second@example.test"));
 
         Assert.Equal(NotificationOutcome.Failed, result.Outcome);
         Assert.DoesNotContain("example.test", result.Error);
@@ -50,9 +50,21 @@ public sealed class SmtpEmailSenderOutcomeTests
         using var server = new FakeSmtpServer(new() { [refused] = "550 no" });
 
         await Assert.ThrowsAnyAsync<SmtpFailedRecipientException>(
-            () => Sut(server.Port).SendAsync(Message(cc: "second@example.test")));
+            () => Sut(server.Port).SendAsync(Message("second@example.test")));
 
         Assert.Contains("DATA", server.Verbs); // the message went to the other recipient
+    }
+
+    // Two failures arrive as the plural exception type, which has its own arm in the sender.
+    [Fact]
+    public async Task Send_Throws_WhenTwoOfThreeRecipientsAreRefused()
+    {
+        using var server = new FakeSmtpServer(new() { ["RCPT1"] = "550 no", ["RCPT2"] = "550 no" });
+
+        await Assert.ThrowsAsync<SmtpFailedRecipientsException>(
+            () => Sut(server.Port).SendAsync(Message("second@example.test", "third@example.test")));
+
+        Assert.Contains("DATA", server.Verbs);
     }
 
     [Theory]
@@ -101,6 +113,7 @@ public sealed class SmtpEmailSenderOutcomeTests
         var result = await Sut(closedPort).SendAsync(Message());
 
         Assert.Equal(NotificationOutcome.Failed, result.Outcome);
+        Assert.Contains("ConnectionRefused", result.Error);
     }
 
     [Fact]
@@ -119,6 +132,7 @@ public sealed class SmtpEmailSenderOutcomeTests
         var result = await Sut(server.Port, useSsl: true).SendAsync(Message());
 
         Assert.Equal(NotificationOutcome.Failed, result.Outcome);
+        Assert.Contains("TLS handshake", result.Error);
         Assert.DoesNotContain("MAIL", server.Verbs);
     }
 
@@ -136,11 +150,11 @@ public sealed class SmtpEmailSenderOutcomeTests
         new SmtpEmailOptions { Host = host, Port = port, UseSsl = useSsl, FromAddress = "noreply@themia.test" },
         new HandlebarsNotificationRenderer(new ThemiaNotificationsOptions()));
 
-    private static NotificationMessage Message(string? cc = null) => new()
+    private static NotificationMessage Message(params string[] cc) => new()
     {
         Channel = NotificationChannel.Email,
         Recipient = Recipient,
-        Cc = cc is null ? null : [cc],
+        Cc = cc.Length == 0 ? null : cc,
         Subject = "s",
         Body = "<p>b</p>",
     };
