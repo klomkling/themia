@@ -27,6 +27,10 @@ public sealed partial class DossierV1RenderTests
     private static readonly byte[] Photo = Convert.FromBase64String(
         "iVBORw0KGgoAAAANSUhEUgAAAAQAAAABCAIAAAB2XpiaAAAADUlEQVR4nGOQk1sARwAUXQNxnXGSowAAAABJRU5ErkJggg==");
 
+    // A 1x4 pixel PNG: taller than a photo cell allows, so it is limited by height.
+    private static readonly byte[] Portrait = Convert.FromBase64String(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAAECAIAAADAusJtAAAADklEQVR42mOQk1vAgIQBGYgDcR0I6+AAAAAASUVORK5CYII=");
+
     private static readonly string Digest = string.Concat(Enumerable.Repeat("a3f5", 16));
 
     private static object Column(string label, string align = "left", double? width = null) => new { label, align, width };
@@ -67,6 +71,7 @@ public sealed partial class DossierV1RenderTests
         "markup" => Document(
             [Section(MarkupText, Fields((MarkupText, MarkupText)), Table([Column(MarkupText)], [MarkupText]), Text(MarkupText), Photos(new { image = (string?)null, placeholder = MarkupText, lines = new[] { MarkupText } }))],
             MarkupText, MarkupText, [MarkupText]),
+        "portrait" => Document([Section(null, Photos(Shot("portrait.png"), Shot("photo.png")))]),
         "missing-image" => Document([Section(null, Photos(Shot("absent.png")))]),
         "short-row" => Document([Section(null, Table([Column("a"), Column("b")], ["only one"]))]),
         "unknown-type" => Document([Section(null, new { type = "chart" })]),
@@ -74,13 +79,14 @@ public sealed partial class DossierV1RenderTests
     };
 
     private static TypstDocument Typst(string name) =>
-        new(Main, Case(name), Issued, new Dictionary<string, byte[]> { ["photo.png"] = Photo });
+        new(Main, Case(name), Issued, new Dictionary<string, byte[]> { ["photo.png"] = Photo, ["portrait.png"] = Portrait });
 
     [Theory]
     [InlineData("full", 1, "dd19cd013543ece377919d81636f0b6ecee2f8fe507f8de5a1ca74ff4858cc33")]
     [InlineData("long", 5, "38c22d5db7960f4ae343f376d05c4c81770b752a8a0db7f36f5818fdf872a508")]
     [InlineData("empty", 1, "cc44b5165553b0a2044326876802c104b2f1d8564fd624e4e2c2041e079b445f")]
     [InlineData("markup", 1, "aeaaead9c32a3589b0ec85743ad7e62923a284db4065ac3c4c7b8b23de5215bd")]
+    [InlineData("portrait", 1, "ed87f9f400a7d6c42b26357e0ff34452c6b5030cd3e14379085c95aeedc798fb")]
     public async Task Dossier_ShouldRenderThePinnedPdf_WhenRenderedTwice(string name, int pages, string expectedSha256)
     {
         if (!RealTypstTests.TryGetTypst(out var typst))
@@ -121,7 +127,7 @@ public sealed partial class DossierV1RenderTests
         using var pdf = UglyToad.PdfPig.PdfDocument.Open(result.Pdf);
         var letters = string.Concat(pdf.GetPages().SelectMany(p => p.Letters).Select(l => l.Value));
         Assert.Contains(Digest, letters, StringComparison.Ordinal);
-        Assert.DoesNotContain("​", letters, StringComparison.Ordinal);
+        Assert.DoesNotContain("\u200B", letters, StringComparison.Ordinal);
         Assert.All(pdf.GetPages().SelectMany(p => p.Letters), l => Assert.True(l.BoundingBox.Right <= pdf.GetPage(1).Width));
     }
 

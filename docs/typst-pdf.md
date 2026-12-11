@@ -229,7 +229,7 @@ the wording, the labels and their language are the caller's.
 `dossier/v1` prints an **evidence dossier** (`#dossier-document(json("data.json"))`), A4 portrait, paged. The caller
 owns every label, wording and format; the module only lays out.
 
-- Data: `title`, `subtitle`, `banner` (the last two may be null), `sections` (`[{heading, content}]`) and `footer`
+- Data: `title`, `subtitle`, `banner` (the last two and a section `heading` may be null), `sections` (`[{heading, content}]`) and `footer`
   (lines printed after the last section).
 - `content` blocks, in order: `fields` (`items: [{label, value}]`, two pairs per row), `table`
   (`columns: [{label, align, width}]`, `rows`), `text` (`text`) and `photos` (`photos: [{image, placeholder, lines}]`,
