@@ -145,7 +145,7 @@ internal sealed class ContentPageService : IContentPageService
         }
 
         var key = new PageKey(save.Slug, ContentLanguage.Normalise(save.Language));
-        var content = new PageContent(save.Title, save.Markdown, save.IsPublished);
+        var content = new PageContent(save.Title, save.Markdown, save.IsPublished, save.EffectiveDate);
         var listing = new ListingFields(save.Category, save.Summary, save.SortOrder);
 
         await using var connection = await OpenAsync(ct).ConfigureAwait(false);
@@ -189,7 +189,8 @@ internal sealed class ContentPageService : IContentPageService
                 connection,
                 transaction,
                 key,
-                new PageContent(target.Title, target.Markdown, current.IsPublished),
+                new PageContent(
+                    target.Title, target.Markdown, current.IsPublished, new ContentDateChange(SqlDate.Read(target.EffectiveDate))),
                 default,
                 revert.ExpectedVersion,
                 revert.ChangeSummary ?? $"Reverted to version {revert.TargetVersion}",
@@ -218,6 +219,7 @@ internal sealed class ContentPageService : IContentPageService
                     content.Title,
                     content.Markdown,
                     content.IsPublished,
+                    EffectiveDate = SqlDate.Write(content.EffectiveDate?.Date),
                     Now = now,
                     EditorId = editorId,
                 },
@@ -255,6 +257,8 @@ internal sealed class ContentPageService : IContentPageService
                 content.Title,
                 content.Markdown,
                 content.IsPublished,
+                EffectiveDateSet = content.EffectiveDate is not null,
+                EffectiveDate = SqlDate.Write(content.EffectiveDate?.Date),
                 ExpectedVersion = expectedVersion,
                 Now = now,
                 EditorId = editorId,
@@ -321,6 +325,7 @@ internal sealed class ContentPageService : IContentPageService
                 ChangeSummary = changeSummary,
                 CreatedAt = now,
                 CreatedBy = editorId,
+                EffectiveDate = SqlDate.Write(SqlDate.Read(page.EffectiveDate)),
             },
             transaction,
             cancellationToken: ct));
@@ -380,7 +385,7 @@ internal sealed class ContentPageService : IContentPageService
         return result;
     }
 
-    private readonly record struct PageContent(string Title, string Markdown, bool IsPublished);
+    private readonly record struct PageContent(string Title, string Markdown, bool IsPublished, ContentDateChange? EffectiveDate);
 
     // Not part of a revision. null keeps the stored value on update; "" clears a text field.
     internal readonly record struct ListingFields(string? Category, string? Summary, int? SortOrder);

@@ -268,3 +268,20 @@ Themia.Content.IContentPageDialect.ListPublishedByCategorySql.get -> string!
 Themia.Content.IContentPageDialect.CountPublishedByCategorySql.get -> string!
 Themia.Content.IContentPageService.ListPublishedByCategoryAsync(string! category, string? language, int page, int limit, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.Content.PagedResult<Themia.Content.ContentCategoryEntry!>!>!
 Themia.Content.IContentPageDialect.SetPageListingSql.get -> string!
+Themia.Content.ContentDateChange
+Themia.Content.ContentDateChange.ContentDateChange() -> void
+Themia.Content.ContentDateChange.ContentDateChange(System.DateOnly? Date) -> void
+Themia.Content.ContentDateChange.Date.get -> System.DateOnly?
+Themia.Content.ContentDateChange.Date.init -> void
+static Themia.Content.ContentDateChange.Clear.get -> Themia.Content.ContentDateChange
+static Themia.Content.ContentDateChange.Set(System.DateOnly date) -> Themia.Content.ContentDateChange
+Themia.Content.ContentPage.EffectiveDate.get -> System.DateOnly?
+Themia.Content.ContentPage.EffectiveDate.init -> void
+Themia.Content.ContentPageRevision.EffectiveDate.get -> System.DateOnly?
+Themia.Content.ContentPageRevision.EffectiveDate.init -> void
+Themia.Content.ContentPageSave.EffectiveDate.get -> Themia.Content.ContentDateChange?
+Themia.Content.ContentPageSave.EffectiveDate.init -> void
+Themia.Content.Migrations.ContentEffectiveDateMigration
+Themia.Content.Migrations.ContentEffectiveDateMigration.ContentEffectiveDateMigration() -> void
+override Themia.Content.Migrations.ContentEffectiveDateMigration.Up() -> void
+override Themia.Content.Migrations.ContentEffectiveDateMigration.Down() -> void

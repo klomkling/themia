@@ -94,6 +94,8 @@ internal sealed class ContentPageImporter : IContentPageImporter
                         revision.ChangeSummary,
                         CreatedAt = revision.CreatedAt.ToUniversalTime(),
                         revision.CreatedBy,
+                        // The import records carry no effective date.
+                        EffectiveDate = (string?)null,
                     },
                     transaction,
                     cancellationToken: ct)).ConfigureAwait(false);

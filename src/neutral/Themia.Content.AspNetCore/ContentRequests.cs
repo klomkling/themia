@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace Themia.Content.AspNetCore;
@@ -15,7 +16,9 @@ internal sealed record SavePageRequest(
     string? ChangeSummary,
     string? Category = null,
     string? Summary = null,
-    int? SortOrder = null);
+    int? SortOrder = null,
+    // Not nullable: Undefined (omitted) keeps the date, Null clears it.
+    JsonElement EffectiveDate = default);
 
 /// <summary>The body of <c>POST pages/{slug}/{language}/revert</c>. Unknown members are refused; <c>Version</c> and
 /// <c>ExpectedVersion</c> are required, as on <see cref="SavePageRequest"/>.</summary>

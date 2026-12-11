@@ -31,7 +31,7 @@ public class ContentPublicEndpointTests
 
         using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         var members = json.RootElement.GetProperty("data").EnumerateObject().Select(p => p.Name).Order().ToArray();
-        Assert.Equal(["currentVersion", "language", "markdown", "slug", "title", "updatedAt"], members);
+        Assert.Equal(["currentVersion", "effectiveDate", "language", "markdown", "slug", "title", "updatedAt"], members);
     }
 
     [Fact]

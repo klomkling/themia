@@ -93,6 +93,14 @@ public static class ContentEndpoints
                 return error;
             }
 
+            if (!TryReadDateChange(body!.EffectiveDate, out var effectiveDate))
+            {
+                return ContentHttpResults.Invalid(new Dictionary<string, string[]>(StringComparer.Ordinal)
+                {
+                    ["effectiveDate"] = ["Effective date must be a date written yyyy-MM-dd, or null."],
+                });
+            }
+
             return ContentHttpResults.FromSave(await service.SaveAsync(
                 new ContentPageSave(slug, language, body!.Title, body.Markdown, body.IsPublished, body.ExpectedVersion,
                     body.ChangeSummary, options.ResolveEditorId(http))
@@ -100,6 +108,7 @@ public static class ContentEndpoints
                     Category = body.Category,
                     Summary = body.Summary,
                     SortOrder = body.SortOrder,
+                    EffectiveDate = effectiveDate,
                 },
                 ct).ConfigureAwait(false));
         });
@@ -129,6 +138,24 @@ public static class ContentEndpoints
 
     /// <summary>Reads and validates a JSON request body. Runs inside the handler — after the group's authorization
     /// filter — so a malformed or disallowed body from an unauthorized caller never reaches this code.</summary>
+    private static bool TryReadDateChange(JsonElement value, out ContentDateChange? change)
+    {
+        change = value.ValueKind == JsonValueKind.Null ? ContentDateChange.Clear : null;
+        if (value.ValueKind is JsonValueKind.Undefined or JsonValueKind.Null)
+        {
+            return true;
+        }
+
+        if (value.ValueKind != JsonValueKind.String || !DateOnly.TryParseExact(
+            value.GetString(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+        {
+            return false;
+        }
+
+        change = ContentDateChange.Set(date);
+        return true;
+    }
+
     private static async Task<(T? Value, IResult? Error)> ReadJsonBodyAsync<T>(
         HttpRequest request, JsonSerializerOptions serializerOptions, CancellationToken ct)
         where T : class

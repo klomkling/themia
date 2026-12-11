@@ -30,6 +30,10 @@ public sealed record ContentPageSave(
 
     /// <summary>The position in a category list. <see langword="null"/> keeps (0 on create). Not versioned.</summary>
     public int? SortOrder { get; init; }
+
+    /// <summary>The change to the effective date: null keeps the stored value (a new page has none),
+    /// <see cref="ContentDateChange.Set"/> stores a date and <see cref="ContentDateChange.Clear"/> removes it.</summary>
+    public ContentDateChange? EffectiveDate { get; init; }
 }
 
 /// <summary>A request to save an old revision's title and body as a new version.</summary>

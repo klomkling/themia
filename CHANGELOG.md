@@ -27,6 +27,16 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+### Added
+
+- `Themia.Content`: an optional hand-entered effective date on a page (coord 0269). `ContentPage.EffectiveDate` and
+  `ContentPageRevision.EffectiveDate` (`DateOnly?`, null means no date). `ContentPageSave.EffectiveDate` is a `ContentDateChange?`:
+  null keeps the stored date, `ContentDateChange.Set(date)` stores one, `ContentDateChange.Clear` removes it. Revert restores the
+  date of the target version, so reverting to a version saved without one (including any saved before this release) clears it.
+  Admin PUT accepts `effectiveDate` (omitted keeps, `null` clears, `yyyy-MM-dd` sets); the public read returns it. Adds a nullable
+  `effective_date` column to `content_pages` and `content_page_revisions`. `IContentPageImporter` does not carry the date: imported
+  pages have none. A custom `IContentPageDialect` must bind the new parameters or the date is not stored.
+
 ## [0.74.4] - 2026-12-11
 
 ### Added

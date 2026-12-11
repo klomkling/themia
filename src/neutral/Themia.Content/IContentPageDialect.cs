@@ -25,7 +25,8 @@ public interface IContentPageDialect
     /// <param name="exception">The exception a statement threw.</param>
     bool IsDuplicateKey(DbException exception);
 
-    /// <summary>Inserts a page at version 1. Binds <c>@Slug @Language @Title @Markdown @IsPublished @Now @EditorId</c>;
+    /// <summary>Inserts a page at version 1. Binds <c>@Slug @Language @Title @Markdown @IsPublished
+    /// @EffectiveDate @Now @EditorId</c> (<c>@EffectiveDate</c> is <c>yyyy-MM-dd</c> text or null);
     /// sets <c>created_at</c> and <c>updated_at</c> to <c>@Now</c>.</summary>
     string InsertPageSql { get; }
 
@@ -34,11 +35,13 @@ public interface IContentPageDialect
     string ImportPageSql { get; }
 
     /// <summary>Updates a page only if it is at <c>@ExpectedVersion</c>, setting <c>current_version</c> to
-    /// <c>@ExpectedVersion + 1</c>. Binds <c>@Slug @Language @Title @Markdown @IsPublished @ExpectedVersion @Now @EditorId</c>.
+    /// <c>@ExpectedVersion + 1</c>. Binds <c>@Slug @Language @Title @Markdown @IsPublished @ExpectedVersion @Now @EditorId
+    /// @EffectiveDateSet @EffectiveDate</c>; the date changes only when <c>@EffectiveDateSet</c> is true.
     /// The affected row count is 1 when saved and 0 when the page is missing or has moved on.</summary>
     string UpdatePageIfVersionSql { get; }
 
-    /// <summary>Inserts one revision. Binds <c>@PageId @Version @Title @Markdown @ChangeSummary @CreatedAt @CreatedBy</c>.</summary>
+    /// <summary>Inserts one revision. Binds <c>@PageId @Version @Title @Markdown @ChangeSummary @CreatedAt @CreatedBy
+    /// @EffectiveDate</c>.</summary>
     string InsertRevisionSql { get; }
 
     /// <summary>Selects one page in any publish state. Binds <c>@Slug @Language</c>.</summary>

@@ -53,6 +53,9 @@ public abstract class ContentCategoryUpgradeTests(ContentEngineFixture fixture)
         await ExecuteAsync(connectionString,
             "INSERT INTO content_pages (slug, language, title, markdown, current_version, is_published, created_at, updated_at) " +
             "VALUES ('old', 'th', 'Old', 'Body', 1, '1', '2026-09-14 00:00:00', '2026-09-14 00:00:00');");
+        await ExecuteAsync(connectionString,
+            "INSERT INTO content_page_revisions (page_id, version, title, markdown, created_at) " +
+            "SELECT id, 1, title, markdown, created_at FROM content_pages WHERE slug = 'old';");
 
         ThemiaMigrations.Run(fixture.MigrationAdapter, connectionString, MigrationAssembly);
         ThemiaMigrations.Run(fixture.MigrationAdapter, connectionString, MigrationAssembly);
@@ -61,13 +64,17 @@ public abstract class ContentCategoryUpgradeTests(ContentEngineFixture fixture)
         {
             await connection.OpenAsync();
             var matching = await connection.ExecuteScalarAsync<long>(
-                "SELECT COUNT(*) FROM content_pages WHERE slug = 'old' AND category IS NULL AND summary IS NULL AND sort_order = 0;");
+                "SELECT COUNT(*) FROM content_pages WHERE slug = 'old' AND category IS NULL AND summary IS NULL AND sort_order = 0 AND effective_date IS NULL;");
             Assert.Equal(1, matching);
+            Assert.Equal(1, await connection.ExecuteScalarAsync<long>(
+                "SELECT COUNT(*) FROM content_page_revisions WHERE effective_date IS NULL;"));
         }
 
         Migrate(connectionString, r => r.MigrateDown(SchemaVersion));
 
         await Assert.ThrowsAnyAsync<DbException>(() => ExecuteAsync(connectionString, "SELECT sort_order FROM content_pages;"));
+        await Assert.ThrowsAnyAsync<DbException>(
+            () => ExecuteAsync(connectionString, "SELECT effective_date FROM content_page_revisions;"));
     }
 }
 

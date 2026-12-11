@@ -36,6 +36,19 @@ public abstract class ContentImportTests(ContentEngineFixture fixture)
     }
 
     [Fact]
+    public async Task Import_ShouldLeaveTheEffectiveDateEmpty()
+    {
+        await fixture.ClearContentAsync();
+        var slug = NewSlug();
+
+        await fixture.Importer.ImportAsync([TwoVersionPage(slug)]);
+
+        Assert.Null((await fixture.Service.GetForEditAsync(slug, "en"))!.EffectiveDate);
+        var revisions = await fixture.Service.GetRevisionsAsync(slug, "en", 1, 20);
+        Assert.All(revisions.Items, r => Assert.Null(r.EffectiveDate));
+    }
+
+    [Fact]
     public async Task ImportedPage_ShouldBeEditableAtItsImportedVersion()
     {
         await fixture.ClearContentAsync();
