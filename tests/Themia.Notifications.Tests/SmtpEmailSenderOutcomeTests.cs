@@ -39,6 +39,7 @@ public sealed class SmtpEmailSenderOutcomeTests
 
         Assert.Equal(NotificationOutcome.Failed, result.Outcome);
         Assert.DoesNotContain("example.test", result.Error);
+        Assert.Contains("every recipient (550, 450)", result.Error);
         Assert.DoesNotContain("DATA", server.Verbs);
     }
 

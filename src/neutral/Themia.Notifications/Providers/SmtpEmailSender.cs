@@ -100,9 +100,14 @@ internal sealed class SmtpEmailSender(SmtpEmailOptions options, INotificationTem
     {
         { StatusCode: not SmtpStatusCode.GeneralFailure } =>
             $"SMTP server did not accept the message ({(int)exception.StatusCode} {exception.StatusCode}).",
+        // Several refused recipients carry no status of their own, only one per recipient.
+        SmtpFailedRecipientsException several =>
+            $"SMTP server refused every recipient ({string.Join(", ", several.InnerExceptions.Select(e => (int)e.StatusCode).Distinct())}).",
         { InnerException: SocketException socket } =>
             $"SMTP connection was not established ({socket.SocketErrorCode}), so the message was not sent.",
-        _ => "TLS handshake with the SMTP server failed, so the message was not sent.",
+        { InnerException: AuthenticationException } =>
+            "TLS handshake with the SMTP server failed, so the message was not sent.",
+        _ => "SMTP server did not accept the message.",
     };
 
     // True only when the server provably did not take the message; every other shape keeps throwing, because
