@@ -51,6 +51,8 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
   on A4 portrait. All strings come from the caller; the module holds no legal text.
 - `Themia.Pdf.Typst`: `audit-appendix/v1` module, the signature evidence pages appended after a signed document
   (signature image, evidence lines and document digests per signer).
+- `Themia.Pdf.Typst`: `dossier/v1` module, an evidence dossier of titled sections holding field pairs, tables, text and
+  captioned photos. All strings come from the caller.
 - `Themia.ETax.Withholding`: `ConfigureThemiaETaxWithholdingTemplates` chooses the template version new certificates are issued under
   (default unchanged, "2"), so an app can opt into `wht/v1`. With `wht/v1` and no Typst renderer, resolving
   `WithholdingCertificateService` throws before a number is consumed. Adds `WithholdingCertificateRenderer.Supports`.
@@ -61,6 +63,12 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
   and `AddThemiaProblemMapping` registers it.
 
 ### Changed
+
+- `Themia.ETax.Data` and `Themia.ETax.Withholding.Data`: every guard trigger function now pins `search_path`, so a caller's schema cannot
+  change what the guard's comparisons mean, and immutable columns and the replacement id are compared by their stored value (a column of an
+  extension type such as `ltree` keeps working). A value that is equal but stored differently (a `citext` case change, a `json`
+  whitespace change) now counts as a change. A database that already ran the guard keeps its old functions: call `ApplyImmutability` again (and
+  `ApplyRetentionPurge`, if used) in a new migration.
 - **`LoggingBehavior` can log a client error as `Warning`.** It asks the registered `IExceptionLogLevel` and logs
   `Error` when there is none. `AddThemiaProblemMapping` registers one that follows `ProblemDetailsMiddleware`: a status
   below 500 (a Themia 4xx exception, `IProblemMappable`, or a mapping) is a `Warning`; unmapped and 5xx stay `Error`.
