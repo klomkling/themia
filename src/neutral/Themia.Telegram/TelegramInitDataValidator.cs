@@ -88,6 +88,7 @@ internal sealed class TelegramInitDataValidator(IOptions<TelegramOptions> option
             User = user,
             StartParam = startParam,
             AuthDate = authDate,
+            Hash = presentedHash,
         };
     }
 
