@@ -94,4 +94,15 @@ public interface IMigrationEngineAdapter
     /// <param name="failure">The exception raised while opening the connection or taking the lock.</param>
     /// <returns><see langword="true"/> when retrying on a fresh connection may succeed.</returns>
     bool IsTransientFailure(Exception failure) => false;
+
+    /// <summary>
+    /// Whether <paramref name="failure"/>, raised while <b>opening</b> the lock connection, is a driver-specific connect timeout or
+    /// connect failure that is safe to retry on a fresh connection. Consulted for the open phase only: the same driver exception can mean
+    /// a command timeout while the lock is being acquired (SQL Server reports both as error -2), and that one must not be retried
+    /// because the wait bound itself ran out.
+    /// </summary>
+    /// <remarks>Defaults to <see langword="false"/>. Socket and stream failures and <see cref="TimeoutException"/> are recognised by the runner itself.</remarks>
+    /// <param name="failure">The exception raised by the connection's <c>Open</c>.</param>
+    /// <returns><see langword="true"/> when retrying the open may succeed.</returns>
+    bool IsTransientConnectFailure(Exception failure) => false;
 }

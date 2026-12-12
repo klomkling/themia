@@ -130,7 +130,7 @@ internal static class MigrationLock
                 "Applying migrations needs two concurrent connections — one holds the lock while the runner " +
                 "uses its own — so verify the server's connection limit is at least two for this principal.", ex)
             {
-                Retryable = IsTransient(adapter, ex, includeTimeouts: true),
+                Retryable = IsTransient(adapter, ex, includeTimeouts: true) || adapter.IsTransientConnectFailure(ex),
             };
         }
     }

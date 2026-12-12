@@ -104,6 +104,27 @@ public class MigrationLockRetryTests
     }
 
     [Fact]
+    public void RunExclusive_RetriesAnOpenFailureTheAdapterCallsATransientConnectFailure()
+    {
+        var adapter = new ScriptedAdapter(openFailures: [new InvalidOperationException("driver connect timeout")]) { ConnectFailure = _ => true };
+
+        MigrationLock.RunExclusive(adapter, "cs", Options(adapter), () => { });
+
+        Assert.Equal(2, adapter.ConnectionsCreated);
+    }
+
+    [Fact]
+    public void RunExclusive_DoesNotRetry_AnAcquireFailureTheAdapterCallsATransientConnectFailure()
+    {
+        var adapter = new ScriptedAdapter(acquireFailures: [new InvalidOperationException("driver command timeout")]) { ConnectFailure = _ => true };
+
+        Assert.Throws<MigrationLockException>(
+            () => MigrationLock.RunExclusive(adapter, "cs", Options(adapter), () => { }));
+
+        Assert.Equal(1, adapter.ConnectionsCreated);
+    }
+
+    [Fact]
     public void RunExclusive_RetriesOnAFreshConnection_WhenTheLockSessionDropsBeforeTheLockIsHeld()
     {
         var adapter = new ScriptedAdapter(acquireFailures: [new IOException(Secret)]);
@@ -203,6 +224,10 @@ public class MigrationLockRetryTests
         public Exception? TimeoutCause { get; init; }
 
         public Func<Exception, bool> Transient { get; init; } = _ => false;
+
+        public Func<Exception, bool> ConnectFailure { get; init; } = _ => false;
+
+        public bool IsTransientConnectFailure(Exception failure) => ConnectFailure(failure);
 
         public bool IsTransientFailure(Exception failure) => Transient(failure);
 

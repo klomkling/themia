@@ -8,6 +8,8 @@ namespace Themia.Data.Migrations.SqlServer;
 /// <summary>SQL Server implementation of <see cref="IMigrationEngineAdapter"/>.</summary>
 public sealed class SqlServerMigrationEngineAdapter : IMigrationEngineAdapter
 {
+    private const int ConnectTimeoutNumber = -2;
+
     /// <inheritdoc />
     public MigrationEngine Engine => MigrationEngine.SqlServer;
 
@@ -29,6 +31,22 @@ public sealed class SqlServerMigrationEngineAdapter : IMigrationEngineAdapter
 
     /// <inheritdoc />
     public DbConnection CreateConnection(string connectionString) => new SqlConnection(connectionString);
+
+    /// <inheritdoc />
+    /// <remarks>
+    /// A connect timeout reaches the caller as a <see cref="SqlException"/> numbered -2 (the pre-login handshake did not finish in time).
+    /// While acquiring the lock the same number means a command timeout, so the runner asks this only for the open phase.
+    /// </remarks>
+    public bool IsTransientConnectFailure(Exception failure)
+    {
+        for (var cause = failure; cause is not null; cause = cause.InnerException)
+        {
+            if (cause is SqlException { Number: ConnectTimeoutNumber })
+                return true;
+        }
+
+        return false;
+    }
 
     /// <inheritdoc />
     public bool TryAcquireLock(DbConnection connection, string scope, TimeSpan timeout, out Exception? timeoutCause)

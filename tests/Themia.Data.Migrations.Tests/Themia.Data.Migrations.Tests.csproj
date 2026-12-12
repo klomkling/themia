@@ -30,6 +30,8 @@
          project registers — that lets them prove "registered late still resolves" without touching the
          Postgres adapter the guard tests above keep registered throughout the run. -->
     <ProjectReference Include="../../src/neutral/Themia.Data.Migrations.MySql/Themia.Data.Migrations.MySql.csproj" />
+    <!-- ConnectTimeoutRetryTests drives the real SqlClient against a listener that never answers. -->
+    <ProjectReference Include="../../src/neutral/Themia.Data.Migrations.SqlServer/Themia.Data.Migrations.SqlServer.csproj" />
   </ItemGroup>
   <!-- Themia.Modules.Storage is a net10.0-only framework module (see Directory.Build.props policy), so it
        is only referenceable from the net10.0 leg of this net8.0;net10.0 test project. StorageMigrationOrderTests
