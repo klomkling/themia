@@ -10,6 +10,9 @@ internal sealed partial class ConversationDataSubjectService
 {
     private const char CursorSeparator = ':';
 
+    /// <summary>A cursor this service issues is at most 76 characters (a GUID, a separator and a 19-digit sequence, base64url); anything longer is refused before it is decoded.</summary>
+    private const int MaxCursorLength = 128;
+
     /// <summary>Text only: a message with files and no text is stored as an empty string, and erasure redacts it but there is nothing to export.</summary>
     private const string ListMessagesSql = "SELECT seq AS Seq, body AS Body, created_at AS CreatedAt FROM conversation_messages WHERE " + PersonMessages + " AND body <> '' AND seq > @AfterSeq ORDER BY seq ";
 
@@ -103,6 +106,11 @@ internal sealed partial class ConversationDataSubjectService
     private static bool TryParseCursor(string cursor, out (Guid ConversationId, long Seq) parsed)
     {
         parsed = default;
+        if (cursor.Length > MaxCursorLength)
+        {
+            return false;
+        }
+
         try
         {
             var padded = cursor.Replace('-', '+').Replace('_', '/');

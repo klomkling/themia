@@ -117,13 +117,27 @@ public abstract partial class ConversationErasureTests
         await ReaderOf().ErasePersonAsync(Member("dsr"), tenant, PersonRef.ForMember("alice"));
 
         var afterErase = await ReaderOf().ListPersonMessagesAsync(Member("dsr"), tenant, PersonRef.ForMember("alice"), Page());
-        var otherTenant = await ReaderOf().ListPersonMessagesAsync(Member("dsr"), NewTenant(), PersonRef.ForMember("bob"), Page());
 
         Assert.Equal(PersonMessagesOutcome.Listed, afterErase.Outcome);
         Assert.Empty(afterErase.Messages);
-        Assert.Equal(PersonMessagesOutcome.Listed, otherTenant.Outcome);
-        Assert.Empty(otherTenant.Messages);
         Assert.NotEqual(Guid.Empty, room.Conversation);
+    }
+
+    [Fact]
+    public async Task ListPersonMessages_ShouldListOnlyTheAskedTenant_WhenTheSamePersonHasMessagesInTwoTenants()
+    {
+        var tenantA = NewTenant();
+        var tenantB = NewTenant();
+        var roomA = await RoomAsync(tenantA);
+        var roomB = await RoomAsync(tenantB);
+
+        var listedA = await AllMessagesAsync(ReaderOf(), tenantA, PersonRef.ForMember("alice"), 100);
+        var listedB = await AllMessagesAsync(ReaderOf(), tenantB, PersonRef.ForMember("alice"), 100);
+
+        Assert.Equal(2, listedA.Count);
+        Assert.All(listedA, m => Assert.Equal(roomA.Conversation, m.ConversationId));
+        Assert.Equal(2, listedB.Count);
+        Assert.All(listedB, m => Assert.Equal(roomB.Conversation, m.ConversationId));
     }
 
     [Fact]
@@ -144,11 +158,17 @@ public abstract partial class ConversationErasureTests
     public async Task ListPersonMessages_ShouldClampTheLimit_AndRejectAZeroLimit()
     {
         var tenant = NewTenant();
-        await RoomAsync(tenant);
+        var room = await RoomAsync(tenant);
+        var maxListLimit = new ConversationOptions().MaxListLimit;
+        for (var seq = 10; seq < 10 + maxListLimit + 5; seq++)
+        {
+            await InsertMessageAsync(tenant, room.Conversation, room.Alice, seq, $"extra {seq}");
+        }
 
         var clamped = await ReaderOf().ListPersonMessagesAsync(Member("dsr"), tenant, PersonRef.ForMember("alice"), Page(int.MaxValue));
 
-        Assert.Equal(2, clamped.Messages.Count);
+        Assert.Equal(maxListLimit, clamped.Messages.Count);
+        Assert.NotNull(clamped.NextCursor);
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => ReaderOf().ListPersonMessagesAsync(Member("dsr"), tenant, PersonRef.ForMember("alice"), Page(0)));
     }
 
@@ -241,6 +261,7 @@ public abstract partial class ConversationErasureTests
             "not-base64!", string.Empty, "AAAA", Convert.ToBase64String("x"u8.ToArray()),
             Cursor($"{Guid.NewGuid()}:-1"), Cursor($"{Guid.NewGuid()}:1.5"), Cursor($"{Guid.NewGuid()}:+1"), Cursor("not-a-guid:1"), Cursor($"{Guid.NewGuid():N}:1"), Cursor($"{Guid.NewGuid()}:99999999999999999999"),
         };
+        var overCap = new[] { new string('A', 129), new string('A', 100_000) };
         var refusedFirst = await ReaderOf(new OnlyAction(ConversationAction.Erase)).ListPersonMessagesAsync(Member("dsr"), tenant, alice, Page(10, "garbage!"));
 
         Assert.Equal(PersonMessagesOutcome.Invalid, blank.Outcome);
@@ -250,6 +271,12 @@ public abstract partial class ConversationErasureTests
             var result = await ReaderOf().ListPersonMessagesAsync(Member("dsr"), tenant, alice, Page(10, cursor));
             Assert.True(result.Outcome == PersonMessagesOutcome.Invalid, $"cursor '{cursor}' answered {result.Outcome}");
             Assert.Empty(result.Messages);
+        }
+
+        foreach (var cursor in overCap)
+        {
+            var result = await ReaderOf().ListPersonMessagesAsync(Member("dsr"), tenant, alice, Page(10, cursor));
+            Assert.Equal(PersonMessagesOutcome.Invalid, result.Outcome);
         }
 
         Assert.Equal(PersonMessagesOutcome.Refused, refusedFirst.Outcome);
