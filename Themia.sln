@@ -493,7 +493,11 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Themia.Pdf.Typst", "src\neu
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Themia.Notifications.Line", "src\neutral\Themia.Notifications.Line\Themia.Notifications.Line.csproj", "{0336FADE-A613-4767-9008-C631CFB2A6DF}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Themia.Telegram", "src\neutral\Themia.Telegram\Themia.Telegram.csproj", "{042425FC-BE08-469E-A9FA-9F214E3F2296}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Themia.Notifications.Line.Tests", "tests\Themia.Notifications.Line.Tests\Themia.Notifications.Line.Tests.csproj", "{3CA8927F-869F-4469-A350-B471F9724B5A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Themia.Telegram.Tests", "tests\Themia.Telegram.Tests\Themia.Telegram.Tests.csproj", "{A6277435-0E22-478E-90B5-281894ACF1BD}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Themia.Logging.Abstractions", "src\neutral\Themia.Logging.Abstractions\Themia.Logging.Abstractions.csproj", "{EFB640DB-327C-45B7-B3A0-6681FC8A04B7}"
 EndProject
@@ -2655,6 +2659,18 @@ Global
 		{0336FADE-A613-4767-9008-C631CFB2A6DF}.Release|x86.ActiveCfg = Release|Any CPU
 		{73911E49-C48A-42FA-BF68-E2EDA6842B66}.Release|x86.Build.0 = Release|Any CPU
 		{0336FADE-A613-4767-9008-C631CFB2A6DF}.Release|x86.Build.0 = Release|Any CPU
+		{042425FC-BE08-469E-A9FA-9F214E3F2296}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{042425FC-BE08-469E-A9FA-9F214E3F2296}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{042425FC-BE08-469E-A9FA-9F214E3F2296}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{042425FC-BE08-469E-A9FA-9F214E3F2296}.Debug|x64.Build.0 = Debug|Any CPU
+		{042425FC-BE08-469E-A9FA-9F214E3F2296}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{042425FC-BE08-469E-A9FA-9F214E3F2296}.Debug|x86.Build.0 = Debug|Any CPU
+		{042425FC-BE08-469E-A9FA-9F214E3F2296}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{042425FC-BE08-469E-A9FA-9F214E3F2296}.Release|Any CPU.Build.0 = Release|Any CPU
+		{042425FC-BE08-469E-A9FA-9F214E3F2296}.Release|x64.ActiveCfg = Release|Any CPU
+		{042425FC-BE08-469E-A9FA-9F214E3F2296}.Release|x64.Build.0 = Release|Any CPU
+		{042425FC-BE08-469E-A9FA-9F214E3F2296}.Release|x86.ActiveCfg = Release|Any CPU
+		{042425FC-BE08-469E-A9FA-9F214E3F2296}.Release|x86.Build.0 = Release|Any CPU
 		{60EF63AE-C36F-400A-B619-A7D5F04FB999}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{3CA8927F-869F-4469-A350-B471F9724B5A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{60EF63AE-C36F-400A-B619-A7D5F04FB999}.Debug|Any CPU.Build.0 = Debug|Any CPU
@@ -2679,6 +2695,18 @@ Global
 		{3CA8927F-869F-4469-A350-B471F9724B5A}.Release|x86.ActiveCfg = Release|Any CPU
 		{60EF63AE-C36F-400A-B619-A7D5F04FB999}.Release|x86.Build.0 = Release|Any CPU
 		{3CA8927F-869F-4469-A350-B471F9724B5A}.Release|x86.Build.0 = Release|Any CPU
+		{A6277435-0E22-478E-90B5-281894ACF1BD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A6277435-0E22-478E-90B5-281894ACF1BD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A6277435-0E22-478E-90B5-281894ACF1BD}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{A6277435-0E22-478E-90B5-281894ACF1BD}.Debug|x64.Build.0 = Debug|Any CPU
+		{A6277435-0E22-478E-90B5-281894ACF1BD}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{A6277435-0E22-478E-90B5-281894ACF1BD}.Debug|x86.Build.0 = Debug|Any CPU
+		{A6277435-0E22-478E-90B5-281894ACF1BD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A6277435-0E22-478E-90B5-281894ACF1BD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A6277435-0E22-478E-90B5-281894ACF1BD}.Release|x64.ActiveCfg = Release|Any CPU
+		{A6277435-0E22-478E-90B5-281894ACF1BD}.Release|x64.Build.0 = Release|Any CPU
+		{A6277435-0E22-478E-90B5-281894ACF1BD}.Release|x86.ActiveCfg = Release|Any CPU
+		{A6277435-0E22-478E-90B5-281894ACF1BD}.Release|x86.Build.0 = Release|Any CPU
 		{860B2883-840B-4371-83B8-8A34DE4A6109}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{860B2883-840B-4371-83B8-8A34DE4A6109}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{860B2883-840B-4371-83B8-8A34DE4A6109}.Debug|x64.ActiveCfg = Debug|Any CPU

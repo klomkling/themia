@@ -1,0 +1,53 @@
+#nullable enable
+Themia.Telegram.TelegramOptions
+Themia.Telegram.TelegramOptions.TelegramOptions() -> void
+Themia.Telegram.TelegramOptions.Enabled.get -> bool
+Themia.Telegram.TelegramOptions.Enabled.set -> void
+Themia.Telegram.TelegramOptions.BotToken.get -> string!
+Themia.Telegram.TelegramOptions.BotToken.set -> void
+Themia.Telegram.TelegramOptions.WebhookSecret.get -> string!
+Themia.Telegram.TelegramOptions.WebhookSecret.set -> void
+Themia.Telegram.TelegramOptions.InitDataMaxAge.get -> System.TimeSpan
+Themia.Telegram.TelegramOptions.InitDataMaxAge.set -> void
+Themia.Telegram.TelegramOptions.Timeout.get -> System.TimeSpan
+Themia.Telegram.TelegramOptions.Timeout.set -> void
+Themia.Telegram.TelegramUser
+Themia.Telegram.TelegramUser.TelegramUser() -> void
+Themia.Telegram.TelegramUser.Id.get -> long
+Themia.Telegram.TelegramUser.Id.init -> void
+Themia.Telegram.TelegramUser.Username.get -> string?
+Themia.Telegram.TelegramUser.Username.init -> void
+Themia.Telegram.TelegramUser.FirstName.get -> string?
+Themia.Telegram.TelegramUser.FirstName.init -> void
+Themia.Telegram.TelegramUser.LastName.get -> string?
+Themia.Telegram.TelegramUser.LastName.init -> void
+override Themia.Telegram.TelegramUser.ToString() -> string!
+Themia.Telegram.TelegramInitDataResult
+Themia.Telegram.TelegramInitDataResult.TelegramInitDataResult() -> void
+Themia.Telegram.TelegramInitDataResult.Outcome.get -> Themia.Telegram.TelegramInitDataOutcome
+Themia.Telegram.TelegramInitDataResult.Outcome.init -> void
+Themia.Telegram.TelegramInitDataResult.Succeeded.get -> bool
+Themia.Telegram.TelegramInitDataResult.User.get -> Themia.Telegram.TelegramUser?
+Themia.Telegram.TelegramInitDataResult.User.init -> void
+Themia.Telegram.TelegramInitDataResult.StartParam.get -> string?
+Themia.Telegram.TelegramInitDataResult.StartParam.init -> void
+Themia.Telegram.TelegramInitDataResult.AuthDate.get -> System.DateTimeOffset?
+Themia.Telegram.TelegramInitDataResult.AuthDate.init -> void
+override Themia.Telegram.TelegramInitDataResult.ToString() -> string!
+Themia.Telegram.TelegramInitDataOutcome
+Themia.Telegram.TelegramInitDataOutcome.Valid = 0 -> Themia.Telegram.TelegramInitDataOutcome
+Themia.Telegram.TelegramInitDataOutcome.Disabled = 1 -> Themia.Telegram.TelegramInitDataOutcome
+Themia.Telegram.TelegramInitDataOutcome.Malformed = 2 -> Themia.Telegram.TelegramInitDataOutcome
+Themia.Telegram.TelegramInitDataOutcome.DuplicateKey = 3 -> Themia.Telegram.TelegramInitDataOutcome
+Themia.Telegram.TelegramInitDataOutcome.MissingField = 4 -> Themia.Telegram.TelegramInitDataOutcome
+Themia.Telegram.TelegramInitDataOutcome.SignatureMismatch = 5 -> Themia.Telegram.TelegramInitDataOutcome
+Themia.Telegram.TelegramInitDataOutcome.Expired = 6 -> Themia.Telegram.TelegramInitDataOutcome
+Themia.Telegram.TelegramInitDataOutcome.FutureDated = 7 -> Themia.Telegram.TelegramInitDataOutcome
+Themia.Telegram.TelegramInitDataOutcome.InvalidUser = 8 -> Themia.Telegram.TelegramInitDataOutcome
+Themia.Telegram.ITelegramInitDataValidator
+Themia.Telegram.ITelegramInitDataValidator.Validate(string? initData) -> Themia.Telegram.TelegramInitDataResult!
+Themia.Telegram.ITelegramWebhookVerifier
+Themia.Telegram.ITelegramWebhookVerifier.IsValid(string? presentedSecret) -> bool
+Themia.Telegram.DependencyInjection.TelegramServiceCollectionExtensions
+static Themia.Telegram.DependencyInjection.TelegramServiceCollectionExtensions.AddThemiaTelegram(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Themia.Telegram.TelegramOptions!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Themia.Telegram.DependencyInjection.TelegramServiceCollectionExtensions.AddThemiaTelegramWebhook(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
