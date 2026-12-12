@@ -29,6 +29,11 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ### Added
 
+- `Themia.Telegram` (new package, `net8.0;net10.0`, coord 0279), part 1: `TelegramOptions`, `AddThemiaTelegram`,
+  `ITelegramInitDataValidator` (Mini App `initData` check: HMAC-SHA256 with the bot token, typed `TelegramInitDataOutcome`, never
+  throws, no logging, nothing handed back unless valid) and `ITelegramWebhookVerifier` (constant-time check of
+  `X-Telegram-Bot-Api-Secret-Token`, fails closed), registered by `AddThemiaTelegramWebhook`, which also requires a webhook secret at
+  start when Telegram is enabled. The Bot API send client follows in a second change.
 - `Themia.SecondFactor`: `ISecondFactorFreshness.IsFreshStrong(MfaProof?)` (coord 0270), a check-only answer to "is this a fresh strong
   proof" using the rule the service applies itself (strong, not from a recovery code alone, within `StrongAuthMaxAge`, two minutes of
   future skew). Registered by `AddThemiaSecondFactor`; reads no store and writes nothing. `true` does not prove the proof belongs to
