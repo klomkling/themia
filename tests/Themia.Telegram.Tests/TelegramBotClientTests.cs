@@ -230,6 +230,33 @@ public sealed class TelegramBotClientTests
         }
     }
 
+    // Utf8JsonWriter does not throw on invalid UTF-16: it writes U+FFFD. A text cut through an emoji is therefore sent with a
+    // replacement character, never a thrown exception that an outbox would retry forever.
+    [Fact]
+    public async Task Send_ShouldSendAReplacementCharacter_WhenTheTextHoldsALoneSurrogate()
+    {
+        var handler = StubHandler.Json(200, """{"ok":true,"result":{"message_id":1}}""");
+
+        var result = await Send(handler, Message("broken \ud800 text"));
+
+        Assert.Equal(TelegramSendOutcome.Sent, result.Outcome);
+        using var body = JsonDocument.Parse(handler.Requests[0].Body);
+        Assert.Equal("broken \ufffd text", body.RootElement.GetProperty("text").GetString());
+    }
+
+    [Fact]
+    public async Task Send_ShouldSendAReplacementCharacter_WhenAButtonLabelHoldsALoneSurrogate()
+    {
+        var handler = StubHandler.Json(200, """{"ok":true,"result":{"message_id":1}}""");
+        var message = new TelegramMessage { ChatId = 1, Text = "ok", Buttons = [TelegramButton.Url("bad \udc00", "https://a.example.test/")] };
+
+        var result = await Send(handler, message);
+
+        Assert.Equal(TelegramSendOutcome.Sent, result.Outcome);
+        using var body = JsonDocument.Parse(handler.Requests[0].Body);
+        Assert.Equal("bad \ufffd", body.RootElement.GetProperty("reply_markup").GetProperty("inline_keyboard")[0][0].GetProperty("text").GetString());
+    }
+
     [Fact]
     public async Task Send_ShouldReturnRetryAfter_WhenRateLimited()
     {
