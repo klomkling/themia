@@ -138,6 +138,27 @@ public interface IConversationDataSubject
     Task<PersonAttachmentsResult> ListPersonAttachmentsAsync(ConversationActor actor, string tenantId, PersonRef person, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Lists the text of the messages <see cref="ErasePersonAsync"/> would redact for the same person, one page at a time: the rows of the person's own participant entries that
+    /// are not redacted yet and have text. The erase predicate is shared, so an export and an erasure cannot drift apart. No audit event: the caller records the export.
+    /// </summary>
+    /// <remarks>
+    /// <para>Only the person's own messages are listed, never the other party's. Bodies are the stored, unmasked text. A message with files and no text is not listed here
+    /// (see <see cref="ListPersonAttachmentsAsync"/> for its files). A conversation under legal hold or being purged is listed while its rows exist (reading is allowed);
+    /// a conversation that is gone returns nothing and no error.</para>
+    /// <para>The page size is lowered to <see cref="ConversationOptions.MaxListLimit"/>, so loop until <see cref="PersonMessagesResult.NextCursor"/> is <see langword="null"/>
+    /// and never compare the count with the limit. The cursor is a position (conversation id, sequence), checked again with the tenant, the person and the policy on every call;
+    /// a conversation that vanishes between pages is skipped. Each page is a point in time: a conversation the person joins during the export can be missed.</para>
+    /// </remarks>
+    /// <param name="actor">The DSR actor; the access policy decides with <see cref="ConversationAction.ReadPersonMessages"/>.</param>
+    /// <param name="tenantId">The tenant; nothing in another tenant is read.</param>
+    /// <param name="person">The person.</param>
+    /// <param name="page">The cursor and page size.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The page, ordered by conversation id then sequence; or why nothing was listed.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><see cref="PersonMessagesPage.Limit"/> is below 1.</exception>
+    Task<PersonMessagesResult> ListPersonMessagesAsync(ConversationActor actor, string tenantId, PersonRef person, PersonMessagesPage page, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Deletes one whole conversation: messages, participants, read markers, events, every attachment row and its stored file, and writes a tombstone with the counts.
     /// The same code path as a retention purge. Idempotent: a conversation that is gone answers <see cref="ConversationPurgeOutcome.NotFound"/> with the tombstone's counts.
     /// </summary>

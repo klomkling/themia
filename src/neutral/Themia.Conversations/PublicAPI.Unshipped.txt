@@ -569,3 +569,34 @@ Themia.Conversations.IConversationDataSubject.PurgeConversationBySubjectAsync(Th
 Themia.Conversations.IConversationCloser
 Themia.Conversations.IConversationCloser.CloseAsSystemAsync(Themia.Conversations.ConversationActor! actor, string! tenantId, System.Guid conversationId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.Conversations.CloseResult!>!
 Themia.Conversations.ConversationOptions.MaxAttachmentBytesByContentType.get -> System.Collections.Generic.IDictionary<string!, long>!
+Themia.Conversations.ConversationAction.ReadPersonMessages = 14 -> Themia.Conversations.ConversationAction
+Themia.Conversations.IConversationDataSubject.ListPersonMessagesAsync(Themia.Conversations.ConversationActor! actor, string! tenantId, Themia.Conversations.PersonRef! person, Themia.Conversations.PersonMessagesPage! page, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.Conversations.PersonMessagesResult!>!
+Themia.Conversations.PersonMessage
+Themia.Conversations.PersonMessage.Body.get -> string!
+Themia.Conversations.PersonMessage.Body.init -> void
+Themia.Conversations.PersonMessage.ConversationId.get -> System.Guid
+Themia.Conversations.PersonMessage.ConversationId.init -> void
+Themia.Conversations.PersonMessage.CreatedAt.get -> System.DateTimeOffset
+Themia.Conversations.PersonMessage.CreatedAt.init -> void
+Themia.Conversations.PersonMessage.PersonMessage(System.Guid ConversationId, long Seq, System.DateTimeOffset CreatedAt, string! Body) -> void
+Themia.Conversations.PersonMessage.Seq.get -> long
+Themia.Conversations.PersonMessage.Seq.init -> void
+Themia.Conversations.PersonMessagesOutcome
+Themia.Conversations.PersonMessagesOutcome.Invalid = 2 -> Themia.Conversations.PersonMessagesOutcome
+Themia.Conversations.PersonMessagesOutcome.Listed = 0 -> Themia.Conversations.PersonMessagesOutcome
+Themia.Conversations.PersonMessagesOutcome.Refused = 1 -> Themia.Conversations.PersonMessagesOutcome
+Themia.Conversations.PersonMessagesPage
+Themia.Conversations.PersonMessagesPage.Cursor.get -> string?
+Themia.Conversations.PersonMessagesPage.Cursor.init -> void
+Themia.Conversations.PersonMessagesPage.Limit.get -> int
+Themia.Conversations.PersonMessagesPage.Limit.init -> void
+Themia.Conversations.PersonMessagesPage.PersonMessagesPage(string? Cursor, int Limit) -> void
+Themia.Conversations.PersonMessagesResult
+Themia.Conversations.PersonMessagesResult.Listed.get -> bool
+Themia.Conversations.PersonMessagesResult.Messages.get -> System.Collections.Generic.IReadOnlyList<Themia.Conversations.PersonMessage!>!
+Themia.Conversations.PersonMessagesResult.Messages.init -> void
+Themia.Conversations.PersonMessagesResult.NextCursor.get -> string?
+Themia.Conversations.PersonMessagesResult.NextCursor.init -> void
+Themia.Conversations.PersonMessagesResult.Outcome.get -> Themia.Conversations.PersonMessagesOutcome
+Themia.Conversations.PersonMessagesResult.Outcome.init -> void
+Themia.Conversations.PersonMessagesResult.PersonMessagesResult(Themia.Conversations.PersonMessagesOutcome Outcome, System.Collections.Generic.IReadOnlyList<Themia.Conversations.PersonMessage!>! Messages, string? NextCursor) -> void

@@ -118,6 +118,14 @@ public enum ConversationAction
     /// Separate from <see cref="Erase"/> on purpose: allowing a person erase does not allow deleting a room, and a policy that does not know this value denies it.
     /// </summary>
     PurgeConversation = 13,
+
+    /// <summary>
+    /// Read the text of one person's own messages across every conversation of the tenant for a data-subject access request (<see cref="IConversationDataSubject.ListPersonMessagesAsync"/>).
+    /// It returns unmasked message bodies, and Themia does not audit it (unlike <see cref="OversightRead"/>): the caller records the export. Grant it to the DSR actor only.
+    /// Separate from <see cref="ListPersonData"/> on purpose: that one is metadata only, so reusing it would widen every existing grant to message text on upgrade.
+    /// A policy written as "allow everything except ..." grants this value and must deny it.
+    /// </summary>
+    ReadPersonMessages = 14,
 }
 
 /// <summary>How <see cref="IConversationService.OpenAsync"/> ended.</summary>

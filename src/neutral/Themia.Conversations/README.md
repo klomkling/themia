@@ -101,6 +101,10 @@ var erased = await dataSubject.ErasePersonAsync(dsrActor, tenantId, PersonRef.Fo
   their attachment rows and guest sessions, redacts their messages (`body` NULL, `redacted_at` set; sequence numbers and the other participants' rows are unchanged) and
   anonymises the participant (display name `Erased participant`, user reference and contact hash cleared, marked left). It is idempotent: a second call erases nothing and
   returns `Erased`. A person who joins again afterwards is a new participant.
+- **Listing a person's messages.** `IConversationDataSubject.ListPersonMessagesAsync(actor, tenantId, person, new PersonMessagesPage(cursor, limit))` returns the text the person posted, across the
+  tenant's rooms ordered by conversation id then sequence, unmasked, with `NextCursor` to continue (null when done; the limit is clamped to `MaxListLimit`, each page is a point in time). It reads the same
+  rows `ErasePersonAsync` redacts, so a file-only message is not listed, and rooms under hold or being purged are listed while their rows exist. Policy action `ReadPersonMessages` (separate from `ListPersonData`;
+  not audited, so record the export in your own DSR log; grant it to the DSR actor only). Outcomes: `Listed`, `Refused`, `Invalid` (unknown person or a cursor this method did not issue).
 - **Purging one room.** `IConversationDataSubject.PurgeConversationAsync(actor, tenantId, conversationId)` (or `PurgeConversationBySubjectAsync`, which never creates a room) deletes the whole
   conversation through the same purger as the retention sweep and returns counts only. Policy action `PurgeConversation` (deny by default if your policy does not know it). A legal hold (row state or
   `ILegalHoldPort`; without a port it defers unless `NoLegalHoldPort` is set) or an upload younger than `AttachmentUploadGrace` gives `Deferred` (`Held`) and deletes nothing. A file that cannot be deleted gives
