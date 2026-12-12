@@ -6,6 +6,14 @@ an admin reset with a role-level act-on rule, and a break-glass reset kept in th
 `IMfaMethodStore`; `Themia.SecondFactor.PostgreSql` is the shipped store. Wire it with `AddThemiaSecondFactor(...)` and give it an
 `ISecondFactorSecretProtector` (Data Protection or a KMS) and an `ISecondFactorContactResolver`.
 
+To gate an action of your own on a fresh strong proof (for example a staff reset in your app), inject `ISecondFactorFreshness` and call
+`IsFreshStrong(proof)`; it applies the same rule as the service and the admin reset, with the configured `StrongAuthMaxAge`. Read the
+proof from your own server-side session, never from client input.
+
+With `Themia.SecondFactor.PostgreSql`, `AddThemiaSecondFactorPostgres(connectionString)` migrates while the container is built. A host
+that must build without a reachable database, or migrates in a separate step, calls `AddThemiaSecondFactorPostgresStores(connectionString)`
+and runs `SecondFactorPostgresSchema.Migrate(connectionString)` to completion before the host starts, on every boot or deploy.
+
 ## Importing existing TOTP secrets (no re-enrol)
 
 An app that already holds TOTP secrets can move its users over without making them scan a new QR code. Copy each secret into the store

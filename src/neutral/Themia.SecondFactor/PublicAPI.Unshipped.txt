@@ -368,3 +368,5 @@ Themia.SecondFactor.MfaAdminResetOutcome.StepUpRequired = 1 -> Themia.SecondFact
 Themia.SecondFactor.MfaAdminResetOutcome.Succeeded = 0 -> Themia.SecondFactor.MfaAdminResetOutcome
 static Themia.SecondFactor.DependencyInjection.SecondFactorServiceCollectionExtensions.AddThemiaSecondFactorAdmin(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Themia.SecondFactor.AmrClaims.IsKnown(string! value) -> bool
+Themia.SecondFactor.ISecondFactorFreshness
+Themia.SecondFactor.ISecondFactorFreshness.IsFreshStrong(Themia.SecondFactor.MfaProof? proof) -> bool

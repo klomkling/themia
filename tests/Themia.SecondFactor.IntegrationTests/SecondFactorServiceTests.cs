@@ -258,6 +258,35 @@ public sealed class SecondFactorServiceTests : IAsyncLifetime
         Assert.Equal(2, (await service.ListMethodsAsync(subject)).Count);
     }
 
+    [Theory]
+    [InlineData(0, false, true)]
+    [InlineData(7, false, true)]
+    [InlineData(8, false, false)]
+    [InlineData(-2, false, true)]
+    [InlineData(-3, false, false)]
+    [InlineData(0, true, false)]
+    public async Task IsFreshStrong_ShouldAgreeWithRemoveAndMint_AtAConfiguredMaxAge(int ageMinutes, bool recoveryOnly, bool fresh)
+    {
+        await using var custom = new ServiceHarness(fixture.ConnectionString, o => o.StrongAuthMaxAge = TimeSpan.FromMinutes(7));
+        var subject = ServiceHarness.NewSubject();
+        custom.Contacts.Set(subject, new MfaContact(Email, Email, Phone));
+        using var scope = custom.CreateScope();
+        var service = scope.ServiceProvider.GetRequiredService<ISecondFactorService>();
+        var freshness = custom.Singleton<ISecondFactorFreshness>();
+        var now = custom.Clock.GetUtcNow();
+        Assert.True((await service.EnrolOtpAsync(subject, Password, MfaMethodKind.SmsOtp, null)).Succeeded);
+        var methodId = (await service.ListMethodsAsync(subject)).Single().Id;
+        Assert.True((await service.EnrolOtpAsync(subject, Password, MfaMethodKind.EmailOtp, new MfaProof(MfaStrength.Strong, now, false))).Succeeded);
+        var proof = new MfaProof(MfaStrength.Strong, now.AddMinutes(-ageMinutes), recoveryOnly);
+
+        var mint = await service.GenerateRecoveryCodesAsync(subject, proof);
+        var remove = await service.RemoveMethodAsync(subject, Password, methodId, proof);
+
+        Assert.Equal(fresh, freshness.IsFreshStrong(proof));
+        Assert.Equal(fresh, mint.Outcome != SecondFactorOutcome.StepUpRequired);
+        Assert.Equal(fresh, remove.Outcome != SecondFactorOutcome.StepUpRequired);
+    }
+
     [Fact]
     public async Task AStaleRecoveryCodeSession_ShouldNotEnrol()
     {
