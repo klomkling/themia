@@ -12,7 +12,9 @@ namespace Themia.SecondFactor.PostgreSql;
 /// without <c>search_path = pg_catalog, &lt;schema&gt;, pg_temp</c>. The table probe cannot see either state: a database that has
 /// only the first migration, or only the reset-function migration without the hardening one, passes it. A connection or query fault
 /// only logs a warning and the host still starts (same semantics as the table probe); only a probe that ran and read a wrong state
-/// throws. A database that drops packets delays start by one more connect timeout than the table probe alone.
+/// throws. It does not check function bodies, <c>SECURITY DEFINER</c> or grants, and it runs only at host start. A decoy in an earlier schema
+/// with the same arguments plus a defaulted one could still win a call that <c>to_regprocedure</c> does not see; it needs CREATE on a schema
+/// earlier on the application's search_path. A database that drops packets delays start by one more connect timeout than the table probe alone.
 /// </summary>
 internal sealed class ResetFunctionsProbe(SecondFactorDataSource dataSource, ILogger<ResetFunctionsProbe> logger) : IHostedService
 {
@@ -57,7 +59,8 @@ internal sealed class ResetFunctionsProbe(SecondFactorDataSource dataSource, ILo
                 throw new SchemaVisibilityException(
                     $"{Component}: function {state.Signature} does not exist in schema '{state.Schema}' (the schema of second_factor_audit), "
                     + "or exists there with another signature, so the admin reset cannot run. It was dropped or moved after migration: "
-                    + $"restore it in schema '{state.Schema}'. If the reset migration has not been applied yet, run SecondFactorPostgresSchema.Migrate.");
+                    + $"restore it in schema '{state.Schema}'. If the reset migration has not been applied yet, run SecondFactorPostgresSchema.Migrate. "
+                    + "A function re-created by hand is executable by PUBLIC: also run REVOKE ALL ON FUNCTION on it FROM PUBLIC, then grant EXECUTE as docs/second-factor-admin-reset-runbook.md describes (second_factor_reset_user to the application role and the operator role; second_factor_break_glass_reset to the operator role only).");
             }
 
             if (!state.Pinned)
@@ -72,7 +75,7 @@ internal sealed class ResetFunctionsProbe(SecondFactorDataSource dataSource, ILo
             if (!state.Reachable)
             {
                 throw new SchemaVisibilityException(
-                    $"{Component}: the store calls {state.Signature} through its connection's search_path, which resolves a different copy than the one in "
+                    $"{Component}: the connection's search_path resolves a different copy of {state.Signature} than the one in "
                     + $"schema '{state.Schema}'. Remove the other copy or put '{state.Schema}' first on the connection's search_path.");
             }
         }

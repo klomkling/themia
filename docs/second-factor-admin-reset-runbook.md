@@ -20,7 +20,7 @@ Run as a named operator role, never as the application role. Create that role `N
 -- once, by a DBA: the operator role needs EXECUTE on BOTH functions (the wrapper calls the inner one,
 -- and neither is SECURITY DEFINER, so the caller's own table privileges apply) plus these table rights.
 -- Run it as a role that may grant them; if migrations ran as another owner, the application role needs
--- EXECUTE on both functions too.
+-- EXECUTE on second_factor_reset_user only (the application never calls the break-glass wrapper).
 GRANT USAGE ON SCHEMA public TO ops_break_glass;
 GRANT EXECUTE ON FUNCTION second_factor_break_glass_reset(text, text, text) TO ops_break_glass;
 GRANT EXECUTE ON FUNCTION second_factor_reset_user(text, text, text, text, text, timestamptz) TO ops_break_glass;

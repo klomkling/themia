@@ -44,8 +44,9 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 - `Themia.SecondFactor.PostgreSql`: host start now also checks the two admin-reset functions, `second_factor_reset_user` and
   `second_factor_break_glass_reset`, in the schema that holds `second_factor_audit`. It throws `SchemaVisibilityException` when
-  either is missing (or has another signature) or does not run with `search_path = pg_catalog, <schema>, pg_temp`; the message names
-  the function and prints the `ALTER FUNCTION` that repairs it. This applies to both `AddThemiaSecondFactorPostgres` and
+  either is missing (or has another signature), does not run with `search_path = pg_catalog, <schema>, pg_temp`, or is shadowed by
+  another copy that the connection's `search_path` resolves first; the message names the function, and for the unpinned case prints
+  the `ALTER FUNCTION` that repairs it. This applies to both `AddThemiaSecondFactorPostgres` and
   `AddThemiaSecondFactorPostgresStores`. `Migrate` does not repair a function whose migration is already recorded, so a database whose
   functions were replaced by hand (for example `CREATE OR REPLACE FUNCTION` without the `SET` clause) now stops the host until
   repaired. A connection or query fault still only logs a warning. See MIGRATION.md (0.76.0) for the query to run before upgrading.

@@ -30,7 +30,8 @@ with the *why* and concrete upgrade steps.
   Each `proconfig` must contain `search_path=pg_catalog, <schema>, pg_temp`, where `<schema>` is the schema of `second_factor_audit`.
 - To repair a function whose migration is already recorded, run as the function owner (`SecondFactorPostgresSchema.Migrate` skips recorded migrations and does nothing here):
   `ALTER FUNCTION <schema>.<signature> SET search_path = pg_catalog, <schema>, pg_temp`.
-- A function that was dropped or moved must be restored in the schema of `second_factor_audit`.
+- A copy of either function that the connection's `search_path` resolves before the one in the schema of `second_factor_audit` (a decoy or a stale copy) is refused too: remove it or put that schema first on the connection's `search_path`.
+- A function that was dropped or moved must be restored in the schema of `second_factor_audit`. A function re-created by hand is executable by `PUBLIC`: also run `REVOKE ALL ON FUNCTION <schema>.<signature> FROM PUBLIC`, then grant `EXECUTE` as `docs/second-factor-admin-reset-runbook.md` describes: `second_factor_reset_user` to the application role and the operator role, `second_factor_break_glass_reset` to the operator role only.
 - A container that is not run by a host (for example a nested `BuildServiceProvider()`) does not run the probes.
 
 ## 0.75.0
