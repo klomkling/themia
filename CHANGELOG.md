@@ -33,13 +33,22 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
   proof" using the rule the service applies itself (strong, not from a recovery code alone, within `StrongAuthMaxAge`, two minutes of
   future skew). Registered by `AddThemiaSecondFactor`; reads no store and writes nothing. `true` does not prove the proof belongs to
   the current user or session, and the proof is not consumed.
-- `Themia.SecondFactor.PostgreSql`: `AddThemiaSecondFactorPostgresStores` registers the stores, ceremony purge and schema probe
-  without opening a database connection (coord 0275), and `SecondFactorPostgresSchema.Migrate(connectionString, options)` applies the
-  schema. `AddThemiaSecondFactorPostgres` is unchanged (it runs `Migrate`, then registers the stores). A caller that uses the
-  stores-only method must run `Migrate` to completion before the host starts and on every boot or deploy: the schema probe checks
-  the five tables only and throws `SchemaVisibilityException` at host start when one is missing. A database that lacks the reset
-  function migration passes the probe and then fails the first admin reset; one that lacks only the `search_path` hardening migration
-  (`202611300001`) passes the probe, fails nothing and is silently less protected.
+- `Themia.SecondFactor.PostgreSql`: `AddThemiaSecondFactorPostgresStores` registers the stores, ceremony purge and the schema and
+  reset-function probes without opening a database connection (coord 0275), and `SecondFactorPostgresSchema.Migrate(connectionString,
+  options)` applies the schema. `AddThemiaSecondFactorPostgres` runs `Migrate`, then registers the stores. A caller that uses the
+  stores-only method must run `Migrate` to completion before the host starts and on every boot or deploy: at host start the probes
+  throw `SchemaVisibilityException` when a table is missing, or when either admin-reset function is missing or lacks the pinned
+  `search_path` (see Changed).
+
+### Changed
+
+- `Themia.SecondFactor.PostgreSql`: host start now also checks the two admin-reset functions, `second_factor_reset_user` and
+  `second_factor_break_glass_reset`, in the schema that holds `second_factor_audit`. It throws `SchemaVisibilityException` when
+  either is missing (or has another signature) or does not run with `search_path = pg_catalog, <schema>, pg_temp`; the message names
+  the function and prints the `ALTER FUNCTION` that repairs it. This applies to both `AddThemiaSecondFactorPostgres` and
+  `AddThemiaSecondFactorPostgresStores`. `Migrate` does not repair a function whose migration is already recorded, so a database whose
+  functions were replaced by hand (for example `CREATE OR REPLACE FUNCTION` without the `SET` clause) now stops the host until
+  repaired. A connection or query fault still only logs a warning. See MIGRATION.md (0.76.0) for the query to run before upgrading.
 
 ## [0.75.0] - 2026-12-11
 

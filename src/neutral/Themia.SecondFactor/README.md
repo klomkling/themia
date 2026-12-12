@@ -13,7 +13,7 @@ proof from your own server-side session, never from client input.
 With `Themia.SecondFactor.PostgreSql`, `AddThemiaSecondFactorPostgres(connectionString)` migrates while the container is built. A host
 that must build without a reachable database, or migrates in a separate step, calls `AddThemiaSecondFactorPostgresStores(connectionString)`
 and runs `SecondFactorPostgresSchema.Migrate(connectionString)` to completion before the host starts, on every boot or deploy. If `Migrate` runs under a separate DDL role, the application role
-needs the table grants and `EXECUTE` on `second_factor_reset_user`; the schema probe checks that the five tables exist, not privileges.
+needs the table grants and `EXECUTE` on `second_factor_reset_user`; the host-start probes check that the five tables exist and that both admin-reset functions exist with the pinned `search_path` (a failed check throws `SchemaVisibilityException`), not privileges. A container that is not run by a host does not run the probes.
 
 ## Importing existing TOTP secrets (no re-enrol)
 

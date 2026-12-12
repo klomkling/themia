@@ -41,19 +41,22 @@ public static class ServiceCollectionExtensions
     }
 
     /// <summary>
-    /// Registers the same stores, ceremony purge and schema probe as <see cref="AddThemiaSecondFactorPostgres"/> but does not touch
+    /// Registers the same stores, ceremony purge and schema and reset-function probes as <see cref="AddThemiaSecondFactorPostgres"/> but does not touch
     /// the database: no connection is opened while the container is built, so it works without a reachable database (including
     /// <c>ValidateOnBuild</c>).
     /// </summary>
     /// <remarks>
     /// The caller owns the schema. Run <see cref="SecondFactorPostgresSchema.Migrate"/> to completion <b>before the host starts</b>
-    /// and on <b>every boot or deploy</b>, not once: the schema probe checks the five tables only, so a database that has just the
-    /// first migration passes it and then fails on the first admin reset (the reset function is added by a later migration), and a
-    /// database missing only the later hardening migration fails nothing and is silently less protected.
+    /// and on <b>every boot or deploy</b>, not once.
     /// <para>
-    /// At host start the probe throws <see cref="Themia.Data.Probes.SchemaVisibilityException"/> when a table does not resolve; it does
-    /// not wait or retry, so migrating from a hosted service registered later, or after the host is running, kills the host on a fresh
-    /// database. An unreachable database at start only logs a warning and the host still starts, by design.
+    /// At host start two probes run, the table probe first. It throws <see cref="Themia.Data.Probes.SchemaVisibilityException"/> when
+    /// one of the five tables does not resolve; the function probe throws it when <c>second_factor_reset_user</c> or
+    /// <c>second_factor_break_glass_reset</c> is missing from the schema of <c>second_factor_audit</c> or does not run with
+    /// <c>search_path = pg_catalog, &lt;schema&gt;, pg_temp</c>. Neither waits or retries, so migrating from a hosted service registered
+    /// later, or after the host is running, kills the host on a fresh database. <see cref="SecondFactorPostgresSchema.Migrate"/> does not
+    /// repair a function whose migration is already recorded; the exception message prints the <c>ALTER FUNCTION</c> that does. An
+    /// unreachable database at start only logs a warning and the host still starts, by design; on a database that drops packets each
+    /// probe waits for its own connect timeout. A container that is not run by a host does not run the probes.
     /// </para>
     /// </remarks>
     /// <param name="services">The service collection.</param>
@@ -83,6 +86,7 @@ public static class ServiceCollectionExtensions
                 return connection;
             },
             Tables);
+        services.AddHostedService<ResetFunctionsProbe>();
 
         return services;
     }
