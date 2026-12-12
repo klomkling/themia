@@ -10,6 +10,30 @@ with the *why* and concrete upgrade steps.
 - Each entry states: **What changed**, **Why**, and **How to upgrade** (before → after).
 - Non-breaking changes are *not* listed here — see the CHANGELOG.
 
+## 0.76.0
+
+### SecondFactor.PostgreSql: host start checks the admin-reset functions (behaviour change)
+
+**What changed.**
+- A host that registers `AddThemiaSecondFactorPostgres` or `AddThemiaSecondFactorPostgresStores` now also checks, at start, that `second_factor_reset_user(text,text,text,text,text,timestamptz)` and `second_factor_break_glass_reset(text,text,text)` exist in the schema that holds `second_factor_audit` and run with `search_path = pg_catalog, <schema>, pg_temp`. When one does not, start throws `SchemaVisibilityException`; the message prints the repair statement.
+- A connection or query fault while checking only logs a warning, as the table probe does.
+
+**Why.** A function whose `search_path` is unpinned can be shadowed by a schema earlier on a caller's `search_path`, and a missing one fails the first admin reset. Nothing detected either state before.
+
+**How to upgrade.**
+- Before upgrading, run this on each database and expect two rows:
+  ```sql
+  SELECT p.oid::regprocedure AS fn, p.proconfig
+  FROM pg_proc p
+  WHERE p.proname IN ('second_factor_reset_user', 'second_factor_break_glass_reset');
+  ```
+  Each `proconfig` must contain `search_path=pg_catalog, <schema>, pg_temp`, where `<schema>` is the schema of `second_factor_audit`.
+- To repair a function whose migration is already recorded, run as the function owner (`SecondFactorPostgresSchema.Migrate` skips recorded migrations and does nothing here):
+  `ALTER FUNCTION <schema>.<signature> SET search_path = pg_catalog, <schema>, pg_temp`.
+- A copy of either function that the connection's `search_path` resolves before the one in the schema of `second_factor_audit` (a decoy or a stale copy) is refused too: remove it or put that schema first on the connection's `search_path`.
+- A function that was dropped or moved must be restored in the schema of `second_factor_audit`. A function re-created by hand is executable by `PUBLIC`: also run `REVOKE ALL ON FUNCTION <schema>.<signature> FROM PUBLIC`, then grant `EXECUTE` as `docs/second-factor-admin-reset-runbook.md` describes: `second_factor_reset_user` to the application role and the operator role, `second_factor_break_glass_reset` to the operator role only.
+- A container that is not run by a host (for example a nested `BuildServiceProvider()`) does not run the probes.
+
 ## 0.75.0
 
 ### Notifications: SMTP non-acceptance is a `Failed` result, not an exception (breaking)
