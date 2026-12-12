@@ -102,8 +102,17 @@ internal sealed class TelegramBotClient(IHttpClientFactory httpClientFactory, IO
         return text.Trim().Equals(ChatNotFound, StringComparison.OrdinalIgnoreCase);
     }
 
-    private static string? Truncate(string? text) =>
-        text is { Length: > MaxDescriptionLength } ? text[..MaxDescriptionLength] : text;
+    private static string? Truncate(string? text)
+    {
+        if (text is not { Length: > MaxDescriptionLength })
+        {
+            return text;
+        }
+
+        // Never cut between the two halves of a surrogate pair: a lone half is not valid text.
+        var length = char.IsHighSurrogate(text[MaxDescriptionLength - 1]) ? MaxDescriptionLength - 1 : MaxDescriptionLength;
+        return text[..length];
+    }
 
     private static ByteArrayContent BuildBody(TelegramMessage message)
     {

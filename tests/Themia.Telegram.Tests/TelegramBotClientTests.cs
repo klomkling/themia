@@ -2,6 +2,7 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Themia.Telegram.DependencyInjection;
 using Xunit;
 
@@ -307,6 +308,36 @@ public sealed class TelegramBotClientTests
     }
 
     [Fact]
+    public async Task Send_ShouldLogNothingCarryingTheToken_AtTraceLevel()
+    {
+        var logs = new CapturingLoggerProvider();
+        var services = new ServiceCollection();
+        services.AddLogging(b => b.SetMinimumLevel(LogLevel.Trace).AddProvider(logs));
+        services.AddThemiaTelegram(o => { o.Enabled = true; o.BotToken = Token; });
+        services.AddThemiaTelegramClient();
+        services.AddHttpClient(TelegramBotClient.HttpClientName)
+            .ConfigurePrimaryHttpMessageHandler(() => StubHandler.Json(200, """{"ok":true,"result":{"message_id":1}}"""));
+        using var provider = services.BuildServiceProvider();
+
+        var result = await provider.GetRequiredService<ITelegramBotClient>().SendMessageAsync(Message());
+
+        Assert.Equal(TelegramSendOutcome.Sent, result.Outcome);
+        Assert.DoesNotContain(logs.Lines, line => line.Contains("secret-token-value", StringComparison.Ordinal));
+        Assert.DoesNotContain(logs.Lines, line => line.Contains("api.telegram.org", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Send_ShouldNotSplitASurrogatePair_WhenCuttingTheDescription()
+    {
+        var text = new string('d', 255) + "\U0001F600" + "tail";
+
+        var result = await Send(StubHandler.Json(400, JsonSerializer.Serialize(new { ok = false, description = text })));
+
+        Assert.False(char.IsHighSurrogate(result.Description![^1]));
+        Assert.True(result.Description.Length <= 256);
+    }
+
+    [Fact]
     public void ToString_ShouldPrintOutcomeOnly()
     {
         var result = new TelegramSendResult { Outcome = TelegramSendOutcome.Terminal, Description = "quoted message text", ErrorCode = 400 };
@@ -393,6 +424,29 @@ public sealed class TelegramBotClientTests
         public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
         public override void SetLength(long value) => throw new NotSupportedException();
         public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
+
+    private sealed class CapturingLoggerProvider : ILoggerProvider
+    {
+        private readonly System.Collections.Concurrent.ConcurrentQueue<string> lines = new();
+
+        public IReadOnlyCollection<string> Lines => lines;
+
+        public ILogger CreateLogger(string categoryName) => new Capture(lines, categoryName);
+
+        public void Dispose()
+        {
+        }
+
+        private sealed class Capture(System.Collections.Concurrent.ConcurrentQueue<string> sink, string category) : ILogger
+        {
+            public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+            public bool IsEnabled(LogLevel logLevel) => true;
+
+            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
+                sink.Enqueue($"{category}: {formatter(state, exception)} {exception}");
+        }
     }
 
     internal sealed record Captured(string Uri, string Body);

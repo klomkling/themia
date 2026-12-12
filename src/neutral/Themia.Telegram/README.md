@@ -68,7 +68,7 @@ Things to know:
   after its key is gone. Never log the input.
 - **`user` is required.** A string without it is refused (`MissingField`); a Mini App opened from an inline button or attachment menu
   can lack it, so such a launch cannot sign a user in.
-- **A null or missing `BotToken` or `WebhookSecret` fails start with the options message**, the same as a malformed one.
+- **A null `BotToken` (when enabled) or a null or malformed `WebhookSecret` fails start with the options message**, not an exception from inside the check.
 - **Show one answer for every refusal.** `Outcome` is for your logs, not the client.
 - **`StartParam` is untrusted text** chosen by whoever built the link; when it carries a linking token, treat it as a one-time secret.
 - **`User`, `StartParam` and `AuthDate` are `null` unless the outcome is `Valid`**, `Expired` included.
