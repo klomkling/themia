@@ -33,7 +33,14 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
   `ITelegramInitDataValidator` (Mini App `initData` check: HMAC-SHA256 with the bot token, typed `TelegramInitDataOutcome`, never
   throws, no logging, nothing handed back unless valid) and `ITelegramWebhookVerifier` (constant-time check of
   `X-Telegram-Bot-Api-Secret-Token`, fails closed), registered by `AddThemiaTelegramWebhook`, which also requires a webhook secret at
-  start when Telegram is enabled. The Bot API send client follows in a second change.
+  start when Telegram is enabled.
+- `Themia.Telegram`, part 2: `ITelegramBotClient.SendMessageAsync` (`AddThemiaTelegramClient`), one `sendMessage` attempt per call that
+  never retries or sleeps, with a typed `TelegramSendOutcome` (`Sent`, `Disabled`, `Transient`, `RecipientUnreachable`, `Terminal`),
+  Telegram's own `RetryAfter`, and `MigratedToChatId` when a group became a supergroup. The status code decides the outcome, so an
+  unreadable reply to an accepted message is still `Sent`. The bot token sits in the URL, so the client's handler turns off
+  `System.Net.Http` activity and loggers.
+  Part 1 follow-ups: `TelegramInitDataResult.Hash` (the verified signature, to key a replay store on) and a null `BotToken` or
+  `WebhookSecret` now fails start with the options message instead of a `NullReferenceException`.
 - `Themia.SecondFactor`: `ISecondFactorFreshness.IsFreshStrong(MfaProof?)` (coord 0270), a check-only answer to "is this a fresh strong
   proof" using the rule the service applies itself (strong, not from a recovery code alone, within `StrongAuthMaxAge`, two minutes of
   future skew). Registered by `AddThemiaSecondFactor`; reads no store and writes nothing. `true` does not prove the proof belongs to

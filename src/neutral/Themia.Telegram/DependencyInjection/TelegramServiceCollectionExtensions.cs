@@ -31,7 +31,7 @@ public static partial class TelegramServiceCollectionExtensions
             .Configure(configure)
             .Validate(o => !o.Enabled || IsUsableBotToken(o.BotToken),
                 "TelegramOptions.BotToken must look like 123456:ABC-def (digits, a colon, then letters, digits, _ or -, with no spaces or line breaks) when Enabled is true.")
-            .Validate(o => o.WebhookSecret.Length == 0 || WebhookSecretPattern().IsMatch(o.WebhookSecret),
+            .Validate(o => string.IsNullOrEmpty(o.WebhookSecret) || WebhookSecretPattern().IsMatch(o.WebhookSecret),
                 "TelegramOptions.WebhookSecret must be 16 to 256 characters of A-Z, a-z, 0-9, _ or -, with no spaces or line breaks, when it is set.")
             .Validate(o => o.InitDataMaxAge > TimeSpan.Zero && o.InitDataMaxAge <= TelegramOptions.InitDataMaxAgeLimit,
                 "TelegramOptions.InitDataMaxAge must be positive and at most 1 hour.")
@@ -57,7 +57,7 @@ public static partial class TelegramServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(services);
 
         services.AddOptions<TelegramOptions>()
-            .Validate(o => !o.Enabled || o.WebhookSecret.Length > 0,
+            .Validate(o => !o.Enabled || !string.IsNullOrEmpty(o.WebhookSecret),
                 "TelegramOptions.WebhookSecret must be set when Enabled is true and the host receives Telegram webhooks.")
             .ValidateOnStart();
 
@@ -66,5 +66,31 @@ public static partial class TelegramServiceCollectionExtensions
         return services;
     }
 
-    private static bool IsUsableBotToken(string token) => BotTokenPattern().IsMatch(token);
+    /// <summary>
+    /// Registers <see cref="ITelegramBotClient"/> and its <see cref="HttpClient"/>. Call after <see cref="AddThemiaTelegram"/>.
+    /// The bot token is in the request URL, so the client removes the built-in HTTP loggers and keeps HTTP diagnostics (the
+    /// <c>System.Net.Http</c> activity that OpenTelemetry's HttpClient instrumentation exports) off its handler.
+    /// </summary>
+    /// <param name="services">The service collection.</param>
+    /// <returns>The same collection.</returns>
+    public static IServiceCollection AddThemiaTelegramClient(this IServiceCollection services)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+
+        services.AddHttpClient(TelegramBotClient.HttpClientName)
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+            {
+                ActivityHeadersPropagator = null,
+                UseCookies = false,
+                AllowAutoRedirect = false,
+            })
+            .RemoveAllLoggers();
+
+        services.TryAddSingleton<ITelegramBotClient>(sp => new TelegramBotClient(
+            sp.GetRequiredService<IHttpClientFactory>(),
+            sp.GetRequiredService<IOptions<TelegramOptions>>()));
+        return services;
+    }
+
+    private static bool IsUsableBotToken(string? token) => token is not null && BotTokenPattern().IsMatch(token);
 }
