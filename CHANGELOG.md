@@ -27,13 +27,15 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+## [0.77.0] - 2026-12-13
+
 ### Added
 
-- `Themia.Conversations`: `IConversationDataSubject.ListPersonMessagesAsync` lists the text messages one person posted, across every room of the tenant, in pages
+- **(breaking)** `Themia.Conversations`: `IConversationDataSubject.ListPersonMessagesAsync` lists the text messages one person posted, across every room of the tenant, in pages
   (coord 0278). Policy action `ConversationAction.ReadPersonMessages = 14`, separate from `ListPersonData`: it returns message bodies unmasked and is not audited, so grant it
   to the data-subject-request actor only. New types `PersonMessagesPage`, `PersonMessagesResult`, `PersonMessage`, `PersonMessagesOutcome`. The list reads exactly the rows
   `ErasePersonAsync` redacts (messages with text; a file-only message has no body to export). Rooms under legal hold or being purged are listed while their rows exist.
-  **Breaking for implementers of `IConversationDataSubject`, and for "allow everything except ..." access policies**: see MIGRATION.md.
+  **Source-breaking for every implementer of `IConversationDataSubject`** (a host fake or wrapper included): add the one new member `Task<PersonMessagesResult> ListPersonMessagesAsync(ConversationActor actor, string tenantId, PersonRef person, PersonMessagesPage page, CancellationToken cancellationToken = default)`. **Behaviour change for "allow everything except ..." access policies**: they now grant `ReadPersonMessages` and must deny it; see MIGRATION.md.
 
 ## [0.76.0] - 2026-12-12
 
