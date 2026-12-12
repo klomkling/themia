@@ -34,6 +34,22 @@ public sealed class MySqlMigrationEngineAdapter : IMigrationEngineAdapter
     public DbConnection CreateConnection(string connectionString) => new MySqlConnection(connectionString);
 
     /// <inheritdoc />
+    /// <remarks>
+    /// MySqlConnector reports a lapsed connect timeout (and a refused or unreachable host) as <see cref="MySqlErrorCode.UnableToConnectToHost"/>,
+    /// with the command-timeout code only on its inner exception. A lapsed <c>GET_LOCK</c> wait never reaches here: it returns 0, not an exception.
+    /// </remarks>
+    public bool IsTransientConnectFailure(Exception failure)
+    {
+        for (var cause = failure; cause is not null; cause = cause.InnerException)
+        {
+            if (cause is MySqlException { ErrorCode: MySqlErrorCode.UnableToConnectToHost })
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <inheritdoc />
     public bool TryAcquireLock(DbConnection connection, string scope, TimeSpan timeout, out Exception? timeoutCause)
     {
         // GET_LOCK reports a lapsed wait as an ordinary 0, never as an exception, so there is no engine

@@ -11,3 +11,4 @@ Themia.Data.Migrations.SqlServer.SqlServerMigrationEngineAdapter.SqlServerMigrat
 Themia.Data.Migrations.SqlServer.SqlServerMigrationEngineAdapter.TryAcquireLock(System.Data.Common.DbConnection! connection, string! scope, System.TimeSpan timeout, out System.Exception? timeoutCause) -> bool
 static Themia.Data.Migrations.SqlServer.SqlServerMigrationEngine.AddThemiaDataMigrationsSqlServer(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Themia.Data.Migrations.SqlServer.SqlServerMigrationEngine.Adapter.get -> Themia.Data.Migrations.IMigrationEngineAdapter!
+Themia.Data.Migrations.SqlServer.SqlServerMigrationEngineAdapter.IsTransientConnectFailure(System.Exception! failure) -> bool

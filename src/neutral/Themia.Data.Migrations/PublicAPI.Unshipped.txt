@@ -46,3 +46,4 @@ Themia.Data.Migrations.ThemiaVersionTable.OwnsSchema.get -> bool
 Themia.Data.Migrations.ThemiaVersionTable.CreateWithPrimaryKey.get -> bool
 const Themia.Data.Migrations.ThemiaVersionTable.Prefix = "themia_version_" -> string!
 static Themia.Data.Migrations.ThemiaVersionTable.Tokenize(string! assemblyName) -> string!
+Themia.Data.Migrations.IMigrationEngineAdapter.IsTransientConnectFailure(System.Exception! failure) -> bool

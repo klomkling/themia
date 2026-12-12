@@ -51,6 +51,16 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
   functions were replaced by hand (for example `CREATE OR REPLACE FUNCTION` without the `SET` clause) now stops the host until
   repaired. A connection or query fault still only logs a warning. See MIGRATION.md (0.76.0) for the query to run before upgrading.
 
+### Fixed
+
+- `Themia.Data.Migrations` (SQL Server and MySQL): a connect timeout while opening the migration-lock connection is now retried like the
+  other transient open failures (`LockConnectRetries`, `LockConnectBackoff`). Both drivers raise a driver-specific exception for it
+  (SQL Server error -2, MySqlConnector `UnableToConnectToHost`) that the runner did not recognise, so one slow handshake failed the
+  migration at once. On MySQL the same code also covers a refused or unreachable host, which is retried too. A command timeout while
+  taking the lock (SQL Server reports it as the same error -2) is still not retried, and neither is a lapsed lock wait.
+  `IMigrationEngineAdapter.IsTransientConnectFailure(Exception)` is a new default interface member (default `false`), consulted for the
+  open phase only; existing adapters and test doubles keep compiling and behave as before.
+
 ## [0.75.0] - 2026-12-11
 
 ### Added
