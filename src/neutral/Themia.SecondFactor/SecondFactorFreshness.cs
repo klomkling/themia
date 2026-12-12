@@ -21,7 +21,8 @@ public interface ISecondFactorFreshness
     /// <remarks>
     /// <see langword="true"/> does not prove that the proof belongs to the current user, tenant or session: the host must read it
     /// from its own server-side session, never from client input. Nor is the proof consumed, so it authorizes any number of actions
-    /// inside the window. <see langword="false"/> also covers a user with only weak methods or none, so the host should offer a
+    /// inside the window. It reads no store, so <see langword="true"/> also does not prove the method behind the proof is still
+    /// enrolled. <see langword="false"/> also covers a user with only weak methods or none, so the host should offer a
     /// step-up or enrolment path rather than treat it as an error.
     /// </remarks>
     bool IsFreshStrong(MfaProof? proof);
