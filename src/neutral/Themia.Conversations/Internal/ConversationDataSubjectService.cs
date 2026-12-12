@@ -11,7 +11,7 @@ namespace Themia.Conversations.Internal;
 /// transaction lock the conversation, re-check that it is not held or being purged, redact the person's messages, delete their attachment rows and guest sessions, and
 /// anonymise the participant row. Other participants' rows and the message sequence keep their shape. Logging carries ids and counts only.
 /// </summary>
-internal sealed class ConversationDataSubjectService(
+internal sealed partial class ConversationDataSubjectService(
     IConversationDialect dialect,
     IConversationAccessPolicy policy,
     IConversationLifecycleSink sink,
@@ -209,6 +209,9 @@ internal sealed class ConversationDataSubjectService(
         }
     }
 
+    /// <summary>The messages one participant row posted that erasure redacts; the message export lists the same rows, so the two cannot drift apart.</summary>
+    private const string PersonMessages = "tenant_id = @TenantId AND conversation_id = @ConversationId AND participant_id = @ParticipantId AND redacted_at IS NULL";
+
     /// <summary>The attachments the person owns or sent: the person's own file, plus anything attached to a message they posted.</summary>
     private const string PersonAttachments =
         "tenant_id = @TenantId AND conversation_id = @ConversationId AND (owner_participant_id = @ParticipantId OR message_id IN " +
@@ -268,7 +271,7 @@ internal sealed class ConversationDataSubjectService(
             "DELETE FROM conversation_attachment_uploads WHERE tenant_id = @TenantId AND conversation_id = @ConversationId AND owner_participant_id = @ParticipantId;",
             scope, transaction, cancellationToken: cancellationToken));
         var redacted = await connection.ExecuteAsync(new CommandDefinition(
-            "UPDATE conversation_messages SET body = NULL, redacted_at = @Now WHERE tenant_id = @TenantId AND conversation_id = @ConversationId AND participant_id = @ParticipantId AND redacted_at IS NULL;",
+            $"UPDATE conversation_messages SET body = NULL, redacted_at = @Now WHERE {PersonMessages};",
             scope, transaction, cancellationToken: cancellationToken));
         await connection.ExecuteAsync(new CommandDefinition(
             "DELETE FROM conversation_guest_sessions WHERE tenant_id = @TenantId AND conversation_id = @ConversationId AND participant_id = @ParticipantId;",

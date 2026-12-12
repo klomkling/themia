@@ -10,6 +10,21 @@ with the *why* and concrete upgrade steps.
 - Each entry states: **What changed**, **Why**, and **How to upgrade** (before → after).
 - Non-breaking changes are *not* listed here — see the CHANGELOG.
 
+## Unreleased
+
+### Conversations: listing a person's messages (breaking for implementers)
+
+**What changed.**
+- `IConversationDataSubject` gained `ListPersonMessagesAsync(actor, tenantId, person, page, ct)`.
+- `ConversationAction` gained `ReadPersonMessages = 14`, checked by that method. It returns message bodies unmasked, in every room of the tenant, and Themia writes no audit event for it.
+
+**Why.** A data-subject access export needs the person's own text, and `ListPersonData` only covers attachments.
+
+**How to upgrade.**
+- Your own implementation or fake of `IConversationDataSubject` (test doubles included) must add the method.
+- A policy written as an allow-list is safe: it denies the new value. A policy written as "allow everything except ..." now grants it; add `ReadPersonMessages` to its deny set, and grant it only to the actor that runs data-subject exports.
+- Callers loop until `NextCursor` is null: the limit is clamped to `ConversationOptions.MaxListLimit`, and each page is a point in time.
+
 ## 0.76.0
 
 ### SecondFactor.PostgreSql: host start checks the admin-reset functions (behaviour change)
