@@ -27,6 +27,8 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+## [0.76.0] - 2026-12-12
+
 ### Added
 
 - `Themia.Telegram` (new package, `net8.0;net10.0`, coord 0279), part 1: `TelegramOptions`, `AddThemiaTelegram`,
