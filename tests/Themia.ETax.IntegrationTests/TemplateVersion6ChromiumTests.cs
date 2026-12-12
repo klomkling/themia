@@ -41,9 +41,7 @@ public sealed class TemplateVersion6ChromiumTests
         var snapshot = TemplateVersion4ChromiumTests.ReceiptFor(1, 0) with { Payment = new TaxPayment { Method = method, Date = new DateOnly(2026, 10, 25) } };
         var html = host.GetRequiredService<TaxDocumentRenderer>().RenderHtml(snapshot, version, TaxDocumentMarker.Original);
 
-        var path = Environment.GetEnvironmentVariable(ChromiumPath.EnvironmentVariable);
-        if (string.IsNullOrWhiteSpace(path))
-            path = (await new BrowserFetcher().DownloadAsync()).GetExecutablePath();
+        var path = ChromiumPath.Resolve();
         await using var browser = await Puppeteer.LaunchAsync(new LaunchOptions { Headless = true, ExecutablePath = path, Args = ["--no-sandbox"] });
         await using var page = await browser.NewPageAsync();
         await page.SetViewportAsync(new ViewPortOptions { Width = 794, Height = version == "6" ? 1123 : 559 });

@@ -159,9 +159,7 @@ public sealed partial class TemplateVersion4ChromiumTests
     // marker text, so their screenshots differ exactly when the watermark is visible.
     private static async Task<byte[]> ScreenshotAsync(string html)
     {
-        var path = Environment.GetEnvironmentVariable(ChromiumPath.EnvironmentVariable);
-        if (string.IsNullOrWhiteSpace(path))
-            path = (await new BrowserFetcher().DownloadAsync().ConfigureAwait(false)).GetExecutablePath();
+        var path = ChromiumPath.Resolve();
 
         await using var browser = await Puppeteer.LaunchAsync(new LaunchOptions { Headless = true, ExecutablePath = path, Args = ["--no-sandbox"] });
         await using var page = await browser.NewPageAsync();
