@@ -26,6 +26,12 @@ public sealed class TelegramInitDataResult
     /// <summary>When Telegram signed the data, when <see cref="Succeeded"/>.</summary>
     public DateTimeOffset? AuthDate { get; init; }
 
+    /// <summary>
+    /// The verified signature, as 64 lowercase hex digits, when <see cref="Succeeded"/>. Key a replay store on this value, not on the raw
+    /// text of the input: <c>%39</c> and <c>9</c> are the same digit once decoded.
+    /// </summary>
+    public string? Hash { get; init; }
+
     /// <summary>Prints the outcome only: the user and the start parameter must not reach a log through a result.</summary>
     public override string ToString() => $"{nameof(TelegramInitDataResult)}({Outcome})";
 }

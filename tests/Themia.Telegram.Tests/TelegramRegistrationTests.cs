@@ -55,6 +55,19 @@ public sealed class TelegramRegistrationTests
         Assert.Throws<OptionsValidationException>(() => Validates(o => o.WebhookSecret = secret));
 
     [Fact]
+    public void Options_ShouldRefuseWithTheOptionsMessage_WhenBotTokenIsNull() =>
+        Assert.Throws<OptionsValidationException>(() => Validates(o => { o.Enabled = true; o.BotToken = null!; }));
+
+    [Fact]
+    public void Options_ShouldTreatANullWebhookSecretAsUnset() =>
+        Validates(o => { o.Enabled = true; o.BotToken = InitDataSigner.Token; o.WebhookSecret = null!; });
+
+    [Fact]
+    public void Webhook_ShouldRefuseWithTheOptionsMessage_WhenSecretIsNullAndEnabled() =>
+        Assert.Throws<OptionsValidationException>(() =>
+            Validates(o => { o.Enabled = true; o.BotToken = InitDataSigner.Token; o.WebhookSecret = null!; }, webhook: true));
+
+    [Fact]
     public void Options_ShouldAcceptASendOnlyHostWithNoSecret() =>
         Validates(o => { o.Enabled = true; o.BotToken = InitDataSigner.Token; });
 

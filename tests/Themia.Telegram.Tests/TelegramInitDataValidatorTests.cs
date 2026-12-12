@@ -29,6 +29,26 @@ public sealed class TelegramInitDataValidatorTests
     }
 
     [Fact]
+    public void Validate_ShouldReturnTheDecodedLowercaseHash_WhenTheRawHashIsPercentEncoded()
+    {
+        var data = InitDataSigner.Valid();
+        var hash = data[(data.IndexOf("hash=", StringComparison.Ordinal) + 5)..];
+        var firstDigit = hash.IndexOfAny("0123456789".ToCharArray());
+        var encoded = data.Replace(hash, hash[..firstDigit] + "%" + ((int)hash[firstDigit]).ToString("X2") + hash[(firstDigit + 1)..], StringComparison.Ordinal);
+
+        var plain = Create().Validate(data);
+        var viaEscape = Create().Validate(encoded);
+
+        Assert.Equal(TelegramInitDataOutcome.Valid, viaEscape.Outcome);
+        Assert.Equal(hash, plain.Hash);
+        Assert.Equal(plain.Hash, viaEscape.Hash);
+    }
+
+    [Fact]
+    public void Validate_ShouldReturnNoHash_WhenRefused() =>
+        Assert.Null(Create().Validate("auth_date=1&hash=" + new string('0', 64)).Hash);
+
+    [Fact]
     public void Validate_ShouldAccept_WhenSelfSignedStringCarriesASignatureField()
     {
         // Self-signed by InitDataSigner: shows `signature` is signed, not Telegram's wire format (see the reference vector below).

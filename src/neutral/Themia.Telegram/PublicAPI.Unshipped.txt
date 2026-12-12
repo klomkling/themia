@@ -51,3 +51,53 @@ Themia.Telegram.ITelegramWebhookVerifier.IsValid(string? presentedSecret) -> boo
 Themia.Telegram.DependencyInjection.TelegramServiceCollectionExtensions
 static Themia.Telegram.DependencyInjection.TelegramServiceCollectionExtensions.AddThemiaTelegram(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Themia.Telegram.TelegramOptions!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Themia.Telegram.DependencyInjection.TelegramServiceCollectionExtensions.AddThemiaTelegramWebhook(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Themia.Telegram.ITelegramBotClient
+Themia.Telegram.ITelegramBotClient.SendMessageAsync(Themia.Telegram.TelegramMessage! message, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.Telegram.TelegramSendResult!>!
+Themia.Telegram.TelegramSendOutcome
+Themia.Telegram.TelegramSendOutcome.Sent = 0 -> Themia.Telegram.TelegramSendOutcome
+Themia.Telegram.TelegramSendOutcome.Disabled = 1 -> Themia.Telegram.TelegramSendOutcome
+Themia.Telegram.TelegramSendOutcome.Transient = 2 -> Themia.Telegram.TelegramSendOutcome
+Themia.Telegram.TelegramSendOutcome.RecipientUnreachable = 3 -> Themia.Telegram.TelegramSendOutcome
+Themia.Telegram.TelegramSendOutcome.Terminal = 4 -> Themia.Telegram.TelegramSendOutcome
+Themia.Telegram.TelegramParseMode
+Themia.Telegram.TelegramParseMode.None = 0 -> Themia.Telegram.TelegramParseMode
+Themia.Telegram.TelegramParseMode.Html = 1 -> Themia.Telegram.TelegramParseMode
+Themia.Telegram.TelegramButton
+Themia.Telegram.TelegramButton.Text.get -> string!
+Themia.Telegram.TelegramButton.Address.get -> System.Uri!
+Themia.Telegram.TelegramButton.IsWebApp.get -> bool
+override Themia.Telegram.TelegramButton.ToString() -> string!
+static Themia.Telegram.TelegramButton.Url(string! text, string! url) -> Themia.Telegram.TelegramButton!
+static Themia.Telegram.TelegramButton.WebApp(string! text, string! url) -> Themia.Telegram.TelegramButton!
+Themia.Telegram.TelegramMessage
+Themia.Telegram.TelegramMessage.TelegramMessage() -> void
+Themia.Telegram.TelegramMessage.ChatId.get -> long
+Themia.Telegram.TelegramMessage.ChatId.init -> void
+Themia.Telegram.TelegramMessage.Text.get -> string!
+Themia.Telegram.TelegramMessage.Text.init -> void
+Themia.Telegram.TelegramMessage.ParseMode.get -> Themia.Telegram.TelegramParseMode
+Themia.Telegram.TelegramMessage.ParseMode.init -> void
+Themia.Telegram.TelegramMessage.DisableLinkPreview.get -> bool
+Themia.Telegram.TelegramMessage.DisableLinkPreview.init -> void
+Themia.Telegram.TelegramMessage.Buttons.get -> System.Collections.Generic.IReadOnlyList<Themia.Telegram.TelegramButton!>?
+Themia.Telegram.TelegramMessage.Buttons.init -> void
+override Themia.Telegram.TelegramMessage.ToString() -> string!
+Themia.Telegram.TelegramSendResult
+Themia.Telegram.TelegramSendResult.TelegramSendResult() -> void
+Themia.Telegram.TelegramSendResult.Outcome.get -> Themia.Telegram.TelegramSendOutcome
+Themia.Telegram.TelegramSendResult.Outcome.init -> void
+Themia.Telegram.TelegramSendResult.Succeeded.get -> bool
+Themia.Telegram.TelegramSendResult.MessageId.get -> long?
+Themia.Telegram.TelegramSendResult.MessageId.init -> void
+Themia.Telegram.TelegramSendResult.RetryAfter.get -> System.TimeSpan?
+Themia.Telegram.TelegramSendResult.RetryAfter.init -> void
+Themia.Telegram.TelegramSendResult.ErrorCode.get -> int?
+Themia.Telegram.TelegramSendResult.ErrorCode.init -> void
+Themia.Telegram.TelegramSendResult.Description.get -> string?
+Themia.Telegram.TelegramSendResult.Description.init -> void
+Themia.Telegram.TelegramSendResult.MigratedToChatId.get -> long?
+Themia.Telegram.TelegramSendResult.MigratedToChatId.init -> void
+override Themia.Telegram.TelegramSendResult.ToString() -> string!
+static Themia.Telegram.DependencyInjection.TelegramServiceCollectionExtensions.AddThemiaTelegramClient(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Themia.Telegram.TelegramInitDataResult.Hash.get -> string?
+Themia.Telegram.TelegramInitDataResult.Hash.init -> void
