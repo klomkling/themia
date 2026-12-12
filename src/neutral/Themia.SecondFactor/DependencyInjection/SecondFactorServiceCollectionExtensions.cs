@@ -44,6 +44,7 @@ public static class SecondFactorServiceCollectionExtensions
         services.AddThemiaTotp<MfaTotpReplayStore>();
         services.AddThemiaWebAuthn<CeremonyBackedWebAuthnStore>(configureWebAuthn);
         services.TryAddScoped<ISecondFactorService, SecondFactorService>();
+        services.TryAddSingleton<ISecondFactorFreshness, SecondFactorFreshness>();
         return services;
     }
 

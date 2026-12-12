@@ -27,6 +27,20 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+### Added
+
+- `Themia.SecondFactor`: `ISecondFactorFreshness.IsFreshStrong(MfaProof?)` (coord 0270), a check-only answer to "is this a fresh strong
+  proof" using the rule the service applies itself (strong, not from a recovery code alone, within `StrongAuthMaxAge`, two minutes of
+  future skew). Registered by `AddThemiaSecondFactor`; reads no store and writes nothing. `true` does not prove the proof belongs to
+  the current user or session, and the proof is not consumed.
+- `Themia.SecondFactor.PostgreSql`: `AddThemiaSecondFactorPostgresStores` registers the stores, ceremony purge and schema probe
+  without opening a database connection (coord 0275), and `SecondFactorPostgresSchema.Migrate(connectionString, options)` applies the
+  schema. `AddThemiaSecondFactorPostgres` is unchanged (it runs `Migrate`, then registers the stores). A caller that uses the
+  stores-only method must run `Migrate` to completion before the host starts and on every boot or deploy: the schema probe checks
+  the five tables only and throws `SchemaVisibilityException` at host start when one is missing. A database that lacks the reset
+  function migration passes the probe and then fails the first admin reset; one that lacks only the `search_path` hardening migration
+  (`202611300001`) passes the probe, fails nothing and is silently less protected.
+
 ## [0.75.0] - 2026-12-11
 
 ### Added

@@ -13,3 +13,6 @@ override Themia.SecondFactor.PostgreSql.Migrations.SecondFactorResetSearchPathMi
 override Themia.SecondFactor.PostgreSql.Migrations.SecondFactorResetSearchPathMigration.Up() -> void
 Themia.SecondFactor.PostgreSql.Migrations.SecondFactorResetSearchPathMigration
 Themia.SecondFactor.PostgreSql.Migrations.SecondFactorResetSearchPathMigration.SecondFactorResetSearchPathMigration() -> void
+static Themia.SecondFactor.PostgreSql.ServiceCollectionExtensions.AddThemiaSecondFactorPostgresStores(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! connectionString) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Themia.SecondFactor.PostgreSql.SecondFactorPostgresSchema
+static Themia.SecondFactor.PostgreSql.SecondFactorPostgresSchema.Migrate(string! connectionString, Themia.Data.Migrations.ThemiaMigrationOptions? options = null) -> void
