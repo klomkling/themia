@@ -27,6 +27,15 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+### Security
+
+- **(breaking)** `Themia.Mediator` `LoggingBehavior` and `Themia.AspNetCore` `ProblemDetailsMiddleware` no longer log
+  the original exception. They log a `MaskedException` (original type name and stack trace, inner exceptions likewise,
+  no message and no `Data`), because exception messages routinely carry personal data. The level rule, the rethrow and
+  the client response are unchanged. `Themia.Exceptional` files a masked exception under the original type. Restore the
+  old behaviour with `services.Configure<ExceptionLogDetailOptions>(o => o.IncludeExceptionDetail = true)`
+  (coord #0280). See [MIGRATION.md](MIGRATION.md).
+
 ## [0.77.0] - 2026-12-13
 
 ### Added
