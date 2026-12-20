@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Themia.Caching;
 using Themia.Logging;
+using Themia.Logging.Abstractions;
 using Themia.Mediator.Abstractions;
 using Themia.Mediator.Configuration;
 using Themia.Mediator.Infrastructure;
@@ -23,6 +24,7 @@ public sealed class CachingBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
     private readonly ICacheMetadataProvider _metadataProvider;
     private readonly ICacheKeyIndex _keyIndex;
     private readonly MediatorCachingOptions _options;
+    private readonly bool _includeExceptionDetail;
 
     /// <summary>
     /// 1 once a permanent serialization failure has been reported for this closed generic type.
@@ -40,14 +42,17 @@ public sealed class CachingBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
     /// <param name="metadataProvider">The cache metadata provider.</param>
     /// <param name="keyIndex">The cache key index.</param>
     /// <param name="options">The caching options.</param>
+    /// <param name="detail">Log detail options; when absent, exceptions and cache keys are masked.</param>
     public CachingBehavior(
         ILogger<CachingBehavior<TRequest, TResponse>> logger,
         IThemiaCacheProvider cacheProvider,
         ICacheKeyFactory keyFactory,
         ICacheMetadataProvider metadataProvider,
         ICacheKeyIndex keyIndex,
-        IOptions<MediatorCachingOptions> options)
+        IOptions<MediatorCachingOptions> options,
+        IOptions<ExceptionLogDetailOptions>? detail = null)
     {
+        _includeExceptionDetail = detail?.Value.IncludeExceptionDetail == true;
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _cacheProvider = cacheProvider ?? throw new ArgumentNullException(nameof(cacheProvider));
         _keyFactory = keyFactory ?? throw new ArgumentNullException(nameof(keyFactory));
@@ -95,7 +100,7 @@ public sealed class CachingBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
     {
         var cacheKey = _keyFactory.CreateKey(request);
 
-        using var _ = ThemiaLogContext.PushProperty("CacheKey", cacheKey);
+        using var _ = ThemiaLogContext.PushProperty("CacheKey", ForLog(cacheKey));
 
         // Try to get from cache
         try
@@ -126,7 +131,7 @@ public sealed class CachingBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.LogWarning(ex, "Failed to read from cache for {RequestType}, proceeding to handler", typeof(TRequest).Name);
+            _logger.LogWarning(ForLog(ex), "Failed to read from cache for {RequestType}, proceeding to handler", typeof(TRequest).Name);
         }
 
         // Execute handler; exceptions are not cached.
@@ -169,7 +174,7 @@ public sealed class CachingBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
             if (Interlocked.Exchange(ref _permanentSerializationFailureLogged, 1) == 0)
             {
                 _logger.LogWarning(
-                    ex,
+                    ForLog(ex),
                     "Caching is DISABLED for {RequestType}: the configured serializer ({SerializerName}) "
                     + "cannot serialize {ResponseType}. Responses for this request will NEVER be stored, "
                     + "on this or any later request, until the serializer or the type changes. This "
@@ -184,7 +189,7 @@ public sealed class CachingBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
         {
             // Transient by assumption (connection, timeout, eviction race) - logged every time, because
             // the next request may well succeed and the repetition is the signal.
-            _logger.LogWarning(ex, "Failed to cache response for {RequestType}", typeof(TRequest).Name);
+            _logger.LogWarning(ForLog(ex), "Failed to cache response for {RequestType}", typeof(TRequest).Name);
             // Don't throw - caching failures should not break the pipeline
         }
 
@@ -229,17 +234,22 @@ public sealed class CachingBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
             foreach (var prefix in metadata.InvalidationPrefixes)
             {
                 _logger.LogDebug("Invalidating cache by prefix: {Prefix} for {CommandType}",
-                    prefix, typeof(TRequest).Name);
+                    ForLog(prefix), typeof(TRequest).Name);
 
                 await _keyIndex.RemoveByPrefixAsync(prefix, cancellationToken).ConfigureAwait(false);
             }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.LogWarning(ex, "Failed to invalidate cache for {CommandType}", typeof(TRequest).Name);
+            _logger.LogWarning(ForLog(ex), "Failed to invalidate cache for {CommandType}", typeof(TRequest).Name);
             // Don't throw - invalidation failures should not break the pipeline
         }
 
         return response;
     }
+
+    private Exception ForLog(Exception exception) =>
+        _includeExceptionDetail ? exception : MaskedException.From(exception);
+
+    private string ForLog(string key) => _includeExceptionDetail ? key : CacheKeyMask.Hash(key);
 }

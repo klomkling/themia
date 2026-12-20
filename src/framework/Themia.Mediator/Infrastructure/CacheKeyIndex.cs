@@ -1,6 +1,9 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Themia.Caching;
 using Themia.Framework.Core.Abstractions.Tenancy;
+using Themia.Logging;
+using Themia.Logging.Abstractions;
 using Themia.Mediator.Abstractions;
 
 namespace Themia.Mediator.Infrastructure;
@@ -16,6 +19,7 @@ public sealed class CacheKeyIndex : ICacheKeyIndex
     private readonly IThemiaCacheProvider _cacheProvider;
     private readonly ILogger<CacheKeyIndex> _logger;
     private readonly IDistributedLockProvider _lockProvider;
+    private readonly bool _includeExceptionDetail;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CacheKeyIndex"/> class.
@@ -23,11 +27,14 @@ public sealed class CacheKeyIndex : ICacheKeyIndex
     /// <param name="cacheProvider">The cache provider for storing index data.</param>
     /// <param name="logger">The logger instance.</param>
     /// <param name="lockProvider">The distributed lock provider.</param>
+    /// <param name="detail">Log detail options; when absent, exceptions and cache keys are masked.</param>
     public CacheKeyIndex(
         IThemiaCacheProvider cacheProvider,
         ILogger<CacheKeyIndex> logger,
-        IDistributedLockProvider lockProvider)
+        IDistributedLockProvider lockProvider,
+        IOptions<ExceptionLogDetailOptions>? detail = null)
     {
+        _includeExceptionDetail = detail?.Value.IncludeExceptionDetail == true;
         _cacheProvider = cacheProvider ?? throw new ArgumentNullException(nameof(cacheProvider));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _lockProvider = lockProvider ?? throw new ArgumentNullException(nameof(lockProvider));
@@ -75,7 +82,7 @@ public sealed class CacheKeyIndex : ICacheKeyIndex
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.LogWarning(ex, "Failed to track cache key {ValueKey} in index", valueKey);
+            _logger.LogWarning(ForLog(ex), "Failed to track cache key {ValueKey} in index", ForLog(valueKey));
             // Don't throw - tracking failures should not break the pipeline
         }
     }
@@ -145,11 +152,11 @@ public sealed class CacheKeyIndex : ICacheKeyIndex
 
             if (valueKeys is null || valueKeys.Count == 0)
             {
-                _logger.LogDebug("No cached entries found for index key {IndexKey}", indexKey);
+                _logger.LogDebug("No cached entries found for index key {IndexKey}", ForLog(indexKey));
                 return;
             }
 
-            _logger.LogDebug("Removing {Count} cached entries for index key {IndexKey}", valueKeys.Count, indexKey);
+            _logger.LogDebug("Removing {Count} cached entries for index key {IndexKey}", valueKeys.Count, ForLog(indexKey));
 
             // Remove all value keys
             foreach (var valueKey in valueKeys)
@@ -160,7 +167,7 @@ public sealed class CacheKeyIndex : ICacheKeyIndex
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogWarning(ex, "Failed to remove cached entry {ValueKey}", valueKey);
+                    _logger.LogWarning(ForLog(ex), "Failed to remove cached entry {ValueKey}", ForLog(valueKey));
                     // Continue removing other keys even if one fails
                 }
             }
@@ -168,11 +175,11 @@ public sealed class CacheKeyIndex : ICacheKeyIndex
             // Remove the index key itself
             await _cacheProvider.RemoveAsync(indexKey, cancellationToken).ConfigureAwait(false);
 
-            _logger.LogInformation("Successfully invalidated cache for index key {IndexKey}", indexKey);
+            _logger.LogInformation("Successfully invalidated cache for index key {IndexKey}", ForLog(indexKey));
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.LogWarning(ex, "Failed to remove indexed keys for {IndexKey}", indexKey);
+            _logger.LogWarning(ForLog(ex), "Failed to remove indexed keys for {IndexKey}", ForLog(indexKey));
             // Don't throw - invalidation failures should not break the pipeline
         }
         finally
@@ -198,8 +205,13 @@ public sealed class CacheKeyIndex : ICacheKeyIndex
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Failed to acquire distributed lock for {IndexKey}. Proceeding without lock.", indexKey);
+            _logger.LogWarning(ForLog(ex), "Failed to acquire distributed lock for {IndexKey}. Proceeding without lock.", ForLog(indexKey));
             return null;
         }
     }
+
+    private Exception ForLog(Exception exception) =>
+        _includeExceptionDetail ? exception : MaskedException.From(exception);
+
+    private string ForLog(string key) => _includeExceptionDetail ? key : CacheKeyMask.Hash(key);
 }

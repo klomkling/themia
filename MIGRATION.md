@@ -28,6 +28,10 @@ original: the same stack trace and type name, with no message and no `Data`. Inn
   `services.Configure<ExceptionLogDetailOptions>(o => o.IncludeExceptionDetail = true);`
   One switch covers both places. Do not enable it where logs must be free of personal data.
 - Your own exception handlers and log calls are not affected: they still receive the original exception.
+- The same masking covers the caching behaviour, the cache key index and the tenant guard. `CacheKey` is now an opaque
+  tag, `hmac:<16 hex>`: equal values mean the same key only within one process run, and it cannot be recomputed from a
+  known key. `IncludeExceptionDetail` restores the raw key.
+  Recompile anything that calls those three constructors directly; DI registrations need no change.
 
 ## 0.77.0
 
