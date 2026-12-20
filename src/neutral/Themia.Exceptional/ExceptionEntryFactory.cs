@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Themia.Exceptional.Masking;
+using Themia.Logging.Abstractions;
 
 namespace Themia.Exceptional;
 
@@ -22,7 +23,7 @@ public static class ExceptionEntryFactory
         ArgumentException.ThrowIfNullOrWhiteSpace(applicationName);
 
         var now = utcNow ?? DateTime.UtcNow;
-        var type = exception.GetType().FullName ?? exception.GetType().Name;
+        var type = TypeName(exception);
         var mask = maskCredentialValues ? (Func<string?, string?>)CredentialShapeMasker.Mask : static v => v;
         var message = mask(exception.Message ?? string.Empty)!;
 
@@ -35,19 +36,25 @@ public static class ExceptionEntryFactory
             Source = exception.Source.Truncate(SourceMax),
             Message = message.Truncate(MessageMax)!,
             Detail = Serialize(exception, message, maskCredentialValues, mask),
-            ErrorHash = ExceptionHash.Compute(type, exception.StackTrace ?? $"{exception.Source}|{message}|{exception.InnerException?.GetType().FullName}"),
+            ErrorHash = ExceptionHash.Compute(type, exception.StackTrace ?? $"{exception.Source}|{message}|{(exception.InnerException is { } inner ? TypeName(inner) : null)}"),
             DuplicateCount = 1,
             CreationDate = now,
             LastLogDate = now,
         };
     }
 
+    // A masked exception is filed under the type it stands in for, so grouping and alerts still name it.
+    private static string TypeName(Exception exception)
+        => exception is MaskedException masked
+            ? masked.OriginalTypeName
+            : exception.GetType().FullName ?? exception.GetType().Name;
+
     private static string Serialize(Exception exception, string message, bool maskCredentialValues, Func<string?, string?> mask)
     {
         var payload = new
         {
             Message = message,
-            Type = exception.GetType().FullName,
+            Type = TypeName(exception),
             exception.Source,
             StackTrace = mask(exception.StackTrace),
             Inner = mask(exception.InnerException?.ToString()),

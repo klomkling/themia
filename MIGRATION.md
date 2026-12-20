@@ -10,6 +10,25 @@ with the *why* and concrete upgrade steps.
 - Each entry states: **What changed**, **Why**, and **How to upgrade** (before → after).
 - Non-breaking changes are *not* listed here — see the CHANGELOG.
 
+## Unreleased
+
+### Failed requests are logged without the exception message (breaking behaviour)
+
+**What changed.** `LoggingBehavior` and `ProblemDetailsMiddleware` hand the logger a `MaskedException` in place of the
+original: the same stack trace and type name, with no message and no `Data`. Inner exceptions are masked the same way.
+
+**Why.** Driver and domain exception messages carry e-mail addresses, phone numbers and other personal data into every log sink.
+
+**How to upgrade.**
+- Nothing to do to keep the exception store and its alerts: `Themia.Exceptional` still groups by the original type and
+  stack trace. The stored message now reads `<type> (message masked)`.
+- A log filter, sink or alert rule that tests the exception object (`ex is TimeoutException`) or searches its message now
+  sees `MaskedException`. Use `MaskedException.OriginalTypeName`.
+- To log the original exception again:
+  `services.Configure<ExceptionLogDetailOptions>(o => o.IncludeExceptionDetail = true);`
+  One switch covers both places. Do not enable it where logs must be free of personal data.
+- Your own exception handlers and log calls are not affected: they still receive the original exception.
+
 ## 0.77.0
 
 ### Conversations: listing a person's messages (breaking for implementers)

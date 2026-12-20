@@ -1,3 +1,11 @@
 #nullable enable
 Themia.Logging.Abstractions.IExceptionLogLevel
 Themia.Logging.Abstractions.IExceptionLogLevel.For(System.Exception! exception) -> Microsoft.Extensions.Logging.LogLevel
+Themia.Logging.Abstractions.ExceptionLogDetailOptions
+Themia.Logging.Abstractions.ExceptionLogDetailOptions.ExceptionLogDetailOptions() -> void
+Themia.Logging.Abstractions.ExceptionLogDetailOptions.IncludeExceptionDetail.get -> bool
+Themia.Logging.Abstractions.ExceptionLogDetailOptions.IncludeExceptionDetail.set -> void
+Themia.Logging.Abstractions.MaskedException
+Themia.Logging.Abstractions.MaskedException.OriginalTypeName.get -> string!
+override Themia.Logging.Abstractions.MaskedException.StackTrace.get -> string?
+static Themia.Logging.Abstractions.MaskedException.From(System.Exception! exception) -> Themia.Logging.Abstractions.MaskedException!

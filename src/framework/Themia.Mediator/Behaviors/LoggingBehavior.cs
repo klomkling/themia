@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Themia.Logging;
 using Themia.Logging.Abstractions;
 using Themia.Mediator.Abstractions;
@@ -16,6 +18,7 @@ public sealed class LoggingBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
 {
     private readonly ILogger<LoggingBehavior<TRequest, TResponse>> _logger;
     private readonly IExceptionLogLevel? _levels;
+    private readonly bool _includeExceptionDetail;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="LoggingBehavior{TRequest, TResponse}"/> class.
@@ -35,6 +38,22 @@ public sealed class LoggingBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
         : this(logger)
     {
         _levels = levels;
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="LoggingBehavior{TRequest, TResponse}"/> class.
+    /// </summary>
+    /// <param name="logger">The logger instance.</param>
+    /// <param name="detail">Whether a failure is logged with the original exception; masked unless enabled.</param>
+    /// <param name="levels">Decides the level of a failed request; <see cref="LogLevel.Error"/> when null.</param>
+    public LoggingBehavior(
+        ILogger<LoggingBehavior<TRequest, TResponse>> logger,
+        IOptions<ExceptionLogDetailOptions> detail,
+        IExceptionLogLevel? levels = null)
+        : this(logger, levels)
+    {
+        ArgumentNullException.ThrowIfNull(detail);
+        _includeExceptionDetail = detail.Value.IncludeExceptionDetail;
     }
 
     /// <summary>
@@ -77,7 +96,14 @@ public sealed class LoggingBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
         catch (Exception ex)
         {
             var level = _levels?.For(ex) ?? LogLevel.Error;
-            _logger.Log(level, ex, "Error handling {RequestName}", requestName);
+            // Masked unless opted in: exception messages and Data carry personal data (PDPA).
+            _logger.Log(
+                level,
+                _includeExceptionDetail ? ex : MaskedException.From(ex),
+                "Error handling {RequestName}: {ExceptionType} (TraceId: {TraceId})",
+                requestName,
+                ex.GetType().FullName,
+                Activity.Current?.TraceId.ToString());
             throw;
         }
 #pragma warning restore THEMIA101

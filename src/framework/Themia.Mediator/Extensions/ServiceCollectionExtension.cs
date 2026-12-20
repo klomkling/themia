@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Themia.Caching;
 using Themia.Caching.Extensions;
+using Themia.Logging.Abstractions;
 using Themia.Mediator.Abstractions;
 using Themia.Mediator.Behaviors;
 using Themia.Mediator.Configuration;
@@ -48,6 +49,7 @@ public static class ServiceCollectionExtension
         services.TryAddSingleton<IDistributedLockProvider, InMemoryDistributedLockProvider>();
         services.AddScoped<ICacheKeyIndex, CacheKeyIndex>();
         services.Configure<MediatorCachingOptions>(_ => { });
+        services.AddOptions<ExceptionLogDetailOptions>();
 
         // Register a default cache provider if the application hasn't configured one yet.
         if (!services.Any(sd => sd.ServiceType == typeof(IThemiaCacheProvider)))

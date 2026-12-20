@@ -28,6 +28,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Themia.Data.Migrations/Themia.Data.Migrations.csproj" />
+    <ProjectReference Include="../Themia.Logging.Abstractions/Themia.Logging.Abstractions.csproj" />
   </ItemGroup>
   <ItemGroup>
     <AdditionalFiles Include="PublicAPI.Shipped.txt" />

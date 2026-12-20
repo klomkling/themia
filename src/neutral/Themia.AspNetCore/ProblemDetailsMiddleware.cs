@@ -5,8 +5,10 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Themia.AspNetCore.Exceptions;
 using Themia.AspNetCore.Mapping;
+using Themia.Logging.Abstractions;
 
 namespace Themia.AspNetCore;
 
@@ -39,7 +41,7 @@ public sealed class ProblemDetailsMiddleware(
         catch (Exception ex) when (context.Response.HasStarted)
         {
             // The response is already on the wire; we cannot rewrite status/headers. Log and rethrow.
-            logger.LogError(ex, "Response already started; cannot write problem response for {Method} {Path} (TraceId: {TraceId})",
+            logger.LogError(ForLog(context, ex), "Response already started; cannot write problem response for {Method} {Path} (TraceId: {TraceId})",
                 context.Request.Method, context.Request.Path, traceId);
             throw;
         }
@@ -59,12 +61,18 @@ public sealed class ProblemDetailsMiddleware(
             }
             else
             {
-                logger.LogError(ex, "Unhandled exception for {Method} {Path} (TraceId: {TraceId})",
+                logger.LogError(ForLog(context, ex), "Unhandled exception for {Method} {Path} (TraceId: {TraceId})",
                     context.Request.Method, context.Request.Path, traceId);
                 await WriteGenericAsync(context, 500, "Server error", "An unexpected error occurred.", traceId);
             }
         }
     }
+
+    // Exception messages and Data carry personal data, so the log gets a masked stand-in unless the app opts in.
+    private static Exception ForLog(HttpContext ctx, Exception ex)
+        => ctx.RequestServices?.GetService<IOptions<ExceptionLogDetailOptions>>()?.Value.IncludeExceptionDetail == true
+            ? ex
+            : MaskedException.From(ex);
 
     // Consumer-exception seam: an exception that implements IProblemMappable maps itself (no DI needed);
     // otherwise a registry registered via AddThemiaProblemMapping is consulted. RequestServices may be
@@ -84,7 +92,7 @@ public sealed class ProblemDetailsMiddleware(
         var level = status >= 500 ? LogLevel.Error : LogLevel.Warning;
         var title = ReasonPhrases.GetReasonPhrase(status);
         if (string.IsNullOrEmpty(title)) title = "Error";
-        logger.Log(level, ex, "Mapped consumer exception {Exception} -> {Status} for {Method} {Path} (TraceId: {TraceId})",
+        logger.Log(level, ForLog(ctx, ex), "Mapped consumer exception {Exception} -> {Status} for {Method} {Path} (TraceId: {TraceId})",
             ex.GetType().Name, status, ctx.Request.Method, ctx.Request.Path, traceId);
 
         ProblemDetails problem = mapping.ValidationPropertyName is { } prop
@@ -110,7 +118,7 @@ public sealed class ProblemDetailsMiddleware(
 
     private async Task WriteAsync(HttpContext ctx, int status, string title, ThemiaException ex, string traceId, LogLevel level)
     {
-        logger.Log(level, ex, "{Title} for {Method} {Path} (TraceId: {TraceId})",
+        logger.Log(level, ForLog(ctx, ex), "{Title} for {Method} {Path} (TraceId: {TraceId})",
             title, ctx.Request.Method, ctx.Request.Path, traceId);
 
         var problem = new ProblemDetails
@@ -136,7 +144,7 @@ public sealed class ProblemDetailsMiddleware(
 
     private async Task WriteValidationAsync(HttpContext ctx, ValidationException ex, string traceId)
     {
-        logger.LogWarning(ex, "Validation error for {Method} {Path} (TraceId: {TraceId})",
+        logger.LogWarning(ForLog(ctx, ex), "Validation error for {Method} {Path} (TraceId: {TraceId})",
             ctx.Request.Method, ctx.Request.Path, traceId);
 
         var problem = new ValidationProblemDetails(
@@ -180,7 +188,7 @@ public sealed class ProblemDetailsMiddleware(
         }
         catch (Exception serEx)
         {
-            logger.LogError(serEx, "Failed to serialize problem response for {Method} {Path} (TraceId: {TraceId}); dropping extensions",
+            logger.LogError(ForLog(ctx, serEx), "Failed to serialize problem response for {Method} {Path} (TraceId: {TraceId}); dropping extensions",
                 ctx.Request.Method, ctx.Request.Path, traceId);
             problem.Extensions.Clear();
             problem.Extensions["traceId"] = traceId;
