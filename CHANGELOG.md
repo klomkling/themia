@@ -27,6 +27,8 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+## [0.78.0] - 2026-12-20
+
 ### Security
 
 - **(breaking)** `Themia.Mediator` `LoggingBehavior` and `Themia.AspNetCore` `ProblemDetailsMiddleware` no longer log
