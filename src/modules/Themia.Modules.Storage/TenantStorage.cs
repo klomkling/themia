@@ -473,15 +473,15 @@ public sealed class TenantStorage : ITenantStorage
         return buffer;
     }
 
-    // Strict scope match: a tenant scope sees only its own rows, a platform scope (CurrentTenantId == null)
-    // only platform rows. Needed because EF's ThemiaDbContext.IncludeGlobalRecordsForTenants defaults true
-    // (a tenant query also returns tenant_id IS NULL rows) while Dapper defaults it false — so the ambient
-    // filter alone diverges. Storage objects are strictly tenant-owned, so we enforce parity here.
     private Exception ForLog(Exception exception) => includeDetail ? exception : MaskedException.From(exception);
 
     // Blob keys are caller-chosen and may hold file names or addresses; the object id finds the row instead.
     private string ForLog(string key) => includeDetail ? key : "(masked)";
 
+    // Strict scope match: a tenant scope sees only its own rows, a platform scope (CurrentTenantId == null)
+    // only platform rows. Needed because EF's ThemiaDbContext.IncludeGlobalRecordsForTenants defaults true
+    // (a tenant query also returns tenant_id IS NULL rows) while Dapper defaults it false — so the ambient
+    // filter alone diverges. Storage objects are strictly tenant-owned, so we enforce parity here.
     private bool InScope(StorageObject row) =>
         EqualityComparer<TenantId?>.Default.Equals(row.TenantId, tenantContext.CurrentTenantId);
 }
