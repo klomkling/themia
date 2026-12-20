@@ -35,6 +35,11 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
   the client response are unchanged. `Themia.Exceptional` files a masked exception under the original type. Restore the
   old behaviour with `services.Configure<ExceptionLogDetailOptions>(o => o.IncludeExceptionDetail = true)`
   (coord #0280). See [MIGRATION.md](MIGRATION.md).
+- **(breaking)** `CachingBehavior`, `CacheKeyIndex` and `TenantGuardBehavior` mask their logged exceptions the same way.
+  A cache key embeds the serialized request, so it is now logged (and pushed as the `CacheKey` log property) as an
+  opaque tag, `hmac:<16 hex>`: equal only within one process run and not recomputable. The same option restores both
+  the exception and the raw key. Each constructor gained an optional
+  `IOptions<ExceptionLogDetailOptions>` parameter (binary break for code compiled against the old signature).
 
 ## [0.77.0] - 2026-12-13
 

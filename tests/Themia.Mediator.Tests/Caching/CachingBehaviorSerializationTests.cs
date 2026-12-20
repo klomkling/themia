@@ -2,6 +2,8 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Themia.Caching;
+using Themia.Logging;
+using Themia.Logging.Abstractions;
 using Themia.Mediator.Abstractions;
 using Themia.Mediator.Attributes;
 using Themia.Mediator.Behaviors;
@@ -105,8 +107,9 @@ public sealed class CachingBehaviorSerializationTests
         Assert.Contains(nameof(MessagePackQuery), warning.Message, StringComparison.Ordinal);
         Assert.Contains(nameof(MessagePackSerializationProvider), warning.Message, StringComparison.Ordinal);
 
-        var serializationException = Assert.IsType<CacheSerializationException>(warning.Exception);
-        Assert.Equal(typeof(IReadOnlyList<Facet>), serializationException.SerializedType);
+        var masked = Assert.IsType<MaskedException>(warning.Exception);
+        Assert.Equal(typeof(CacheSerializationException).FullName, masked.OriginalTypeName);
+        Assert.Contains(typeof(IReadOnlyList<Facet>).FullName!, warning.Message, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Themia.AspNetCore.Exceptions;
+using Themia.Logging;
+using Themia.Logging.Abstractions;
 using Themia.Mediator.Abstractions;
 using Themia.Mediator.Pipelines;
 using Themia.MultiTenancy;
@@ -25,7 +27,8 @@ public sealed class TenantGuardBehavior<TRequest, TResponse>(
     IHttpContextAccessor httpContextAccessor,
     ITenantAccessor tenantAccessor,
     IOptions<TenantGuardOptions> options,
-    ILogger<TenantGuardBehavior<TRequest, TResponse>> logger)
+    ILogger<TenantGuardBehavior<TRequest, TResponse>> logger,
+    IOptions<ExceptionLogDetailOptions>? detail = null)
     : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
 {
@@ -88,7 +91,7 @@ public sealed class TenantGuardBehavior<TRequest, TResponse>(
         {
             // A throwing validator is a consumer bug — fail closed (treat the tenant as unusable → 403),
             // consistent with the Authorize-predicate-throws handling. OCE propagates as cancellation.
-            logger.LogError(ex, "TenantValidator threw for {RequestType}; treating the tenant as unusable.", typeof(TRequest).Name);
+            logger.LogError(detail?.Value.IncludeExceptionDetail == true ? ex : MaskedException.From(ex), "TenantValidator threw for {RequestType}; treating the tenant as unusable.", typeof(TRequest).Name);
             return false;
         }
     }
