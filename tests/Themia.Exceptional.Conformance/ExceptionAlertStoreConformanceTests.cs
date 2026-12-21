@@ -15,6 +15,7 @@ public abstract class ExceptionAlertStoreConformanceTests : IAsyncLifetime
     private const string App = "App";
     private const long AlertMigrationVersion = 202611100002;
     private const int RaceRounds = 20;
+    private static readonly TimeSpan DeadlockTestCap = TimeSpan.FromSeconds(60);
     private static readonly TimeSpan EveryClaimIsStale = TimeSpan.FromSeconds(-60);
 
     private DapperExceptionAlertStore? alertStore;
@@ -163,6 +164,73 @@ public abstract class ExceptionAlertStoreConformanceTests : IAsyncLifetime
         Assert.True(await AlertStore.TryClaimAsync(candidate, Guid.NewGuid(), default));
 
         Assert.Empty(await CandidatesAsync());
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public async Task IsDeadlock_RecognisesARealDeadlockVictim_AndRejectsOtherErrors()
+    {
+        await SeedAsync("d1", TimeSpan.FromMinutes(5), TimeSpan.FromMinutes(1));
+        await SeedAsync("d2", TimeSpan.FromMinutes(5), TimeSpan.FromMinutes(1));
+        var candidates = await CandidatesAsync();
+        Assert.Equal(2, candidates.Count);
+        foreach (var candidate in candidates)
+            Assert.True(await AlertStore.TryClaimAsync(candidate, Guid.NewGuid(), default));
+        var stateIds = new List<long>();
+        await using (DbConnection reader = AlertDialect.CreateConnection())
+        {
+            await reader.OpenAsync();
+            await using var query = reader.CreateCommand();
+            query.CommandText = $"SELECT {Quote("Id")} FROM {Quote("ExceptionAlertState")} ORDER BY {Quote("Id")}";
+            await using var rows = await query.ExecuteReaderAsync();
+            while (await rows.ReadAsync())
+                stateIds.Add(rows.GetInt64(0));
+        }
+        Assert.Equal(2, stateIds.Count);
+
+        // Filter on the primary key so each engine takes a row lock without scanning past the other's.
+        string Touch(int index) =>
+            $"UPDATE {Quote("ExceptionAlertState")} SET {Quote("Attempts")} = {Quote("Attempts")} + 1 WHERE {Quote("Id")} = {stateIds[index]}";
+        await using DbConnection first = AlertDialect.CreateConnection();
+        await using DbConnection second = AlertDialect.CreateConnection();
+        await first.OpenAsync();
+        await second.OpenAsync();
+        await using var firstTransaction = await first.BeginTransactionAsync();
+        await using var secondTransaction = await second.BeginTransactionAsync();
+        await RunAsync(first, firstTransaction, Touch(0));
+        await RunAsync(second, secondTransaction, Touch(1));
+
+        // Each transaction now asks for the row the other holds: the engine must pick one victim.
+        var firstWait = RunCatchingAsync(first, firstTransaction, Touch(1));
+        await Task.Delay(500);
+        var secondWait = RunCatchingAsync(second, secondTransaction, Touch(0));
+        var failures = (await Task.WhenAll(firstWait, secondWait).WaitAsync(DeadlockTestCap)).Where(e => e is not null).ToList();
+
+        var victim = Assert.Single(failures);
+        Assert.True(AlertDialect.IsDeadlock(victim!));
+        Assert.False(AlertDialect.IsDeadlock(new InvalidOperationException("not a deadlock")));
+        Assert.False(AlertDialect.IsDeadlock(new TimeoutException()));
+    }
+
+    private static async Task RunAsync(DbConnection connection, DbTransaction transaction, string sql)
+    {
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = sql;
+        await command.ExecuteNonQueryAsync();
+    }
+
+    private static async Task<DbException?> RunCatchingAsync(DbConnection connection, DbTransaction transaction, string sql)
+    {
+        try
+        {
+            await RunAsync(connection, transaction, sql);
+            return null;
+        }
+        catch (DbException ex)
+        {
+            return ex;
+        }
     }
 
     [Fact]

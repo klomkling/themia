@@ -21,6 +21,9 @@ public sealed class SqlServerExceptionalDialect : IExceptionalSqlDialect, Themia
     public bool IsDuplicateClaim(Exception exception) => exception is SqlException { Number: 2601 or 2627 };
 
     /// <inheritdoc />
+    public bool IsDeadlock(Exception exception) => exception is SqlException { Number: 1205 };
+
+    /// <inheritdoc />
     public string CandidatesSql => AlertSql.Candidates;
 
     /// <inheritdoc />

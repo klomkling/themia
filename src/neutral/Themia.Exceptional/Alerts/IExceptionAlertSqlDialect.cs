@@ -25,6 +25,12 @@ public interface IExceptionAlertSqlDialect
     bool IsDuplicateClaim(Exception exception);
 
     /// <summary>
+    /// True when <paramref name="exception"/> says the database chose this statement as a deadlock victim, so the
+    /// (idempotent) statement can be retried. Defaults to false so existing custom dialects keep compiling.
+    /// </summary>
+    bool IsDeadlock(Exception exception) => false;
+
+    /// <summary>
     /// Alertable rows not yet claimed, one result row per (row, trigger), ordered by trigger then recency.
     /// Params: @ApplicationName, @LookbackSeconds, @QuietSeconds, @Threshold, @Limit. A row that is both New and
     /// Threshold appears under both triggers; the caller keeps the lowest.

@@ -36,6 +36,9 @@ public sealed class MySqlExceptionalDialect : IExceptionalSqlDialect, Themia.Exc
     public bool IsDuplicateClaim(Exception exception) => exception is MySqlException { ErrorCode: MySqlErrorCode.DuplicateKeyEntry };
 
     /// <inheritdoc />
+    public bool IsDeadlock(Exception exception) => exception is MySqlException { ErrorCode: MySqlErrorCode.LockDeadlock };
+
+    /// <inheritdoc />
     public string CandidatesSql => AlertSql.Candidates;
 
     /// <inheritdoc />

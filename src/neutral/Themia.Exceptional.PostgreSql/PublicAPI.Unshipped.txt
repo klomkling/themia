@@ -30,3 +30,4 @@ Themia.Exceptional.PostgreSql.PostgresExceptionalDialect.MarkSentSql.get -> stri
 Themia.Exceptional.PostgreSql.PostgresExceptionalDialect.ReclaimSql.get -> string!
 Themia.Exceptional.PostgreSql.PostgresExceptionalDialect.SentBatchesLastHourSql.get -> string!
 Themia.Exceptional.PostgreSql.PostgresExceptionalDialect.StaleBatchSql.get -> string!
+Themia.Exceptional.PostgreSql.PostgresExceptionalDialect.IsDeadlock(System.Exception! exception) -> bool

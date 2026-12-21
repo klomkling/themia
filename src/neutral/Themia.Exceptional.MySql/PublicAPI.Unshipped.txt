@@ -30,3 +30,4 @@ Themia.Exceptional.MySql.MySqlExceptionalDialect.MarkSentSql.get -> string!
 Themia.Exceptional.MySql.MySqlExceptionalDialect.ReclaimSql.get -> string!
 Themia.Exceptional.MySql.MySqlExceptionalDialect.SentBatchesLastHourSql.get -> string!
 Themia.Exceptional.MySql.MySqlExceptionalDialect.StaleBatchSql.get -> string!
+Themia.Exceptional.MySql.MySqlExceptionalDialect.IsDeadlock(System.Exception! exception) -> bool
