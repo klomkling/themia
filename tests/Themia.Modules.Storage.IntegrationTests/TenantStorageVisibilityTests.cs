@@ -230,7 +230,7 @@ public sealed class TenantStorageVisibilityTests(PostgresStorageFixture fixture)
                 new PurgingStorageProvider((IStorageProvider)descriptor.ImplementationFactory!(sp), purger));
             services.AddLogging(b => { b.AddProvider(logs); b.SetMinimumLevel(LogLevel.Trace); });
         });
-        await s.Storage.PutAsync("hero.jpg", Bytes("x"), new StoragePutOptions("image/jpeg", Visibility: StorageVisibility.Public));
+        var stored = await s.Storage.PutAsync("hero.jpg", Bytes("x"), new StoragePutOptions("image/jpeg", Visibility: StorageVisibility.Public));
         var backend = s.Provider.GetRequiredService<IStorageProvider>();
         var physicalKey = StorageScope.PhysicalKey(new TenantId("t1"), "hero.jpg", StorageVisibility.Public);
         Assert.True(await backend.ExistsAsync(physicalKey));
@@ -240,7 +240,8 @@ public sealed class TenantStorageVisibilityTests(PostgresStorageFixture fixture)
         Assert.False(await s.Storage.ExistsAsync("hero.jpg"));
         Assert.False(await backend.ExistsAsync(physicalKey));
         Assert.Equal("https://cdn.example.com/t1/hero.jpg", Assert.Single(purger.Urls).ToString());
-        Assert.Contains(logs.Messages, m => m.Contains("CDN purge failed") && m.Contains("hero.jpg"));
+        Assert.Contains(logs.Messages, m => m.Contains("CDN purge failed") && m.Contains(stored.Id.ToString()));
+        Assert.DoesNotContain(logs.Messages, m => m.Contains("CDN purge failed") && m.Contains("hero.jpg"));
         Assert.DoesNotContain(logs.Messages, m => m.Contains("reconcile sweep"));
     }
 }

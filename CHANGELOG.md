@@ -27,6 +27,14 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+### Security
+
+- **(breaking)** `Themia.Modules.Storage` `TenantStorage` masks its logged exceptions and no longer logs blob keys,
+  which are caller-chosen and can hold file names or e-mail addresses. Its warnings and errors carry the storage object
+  id (`ObjectId`) instead, and `Key` reads `(masked)`. `IncludeExceptionDetail` restores both. The constructor gained
+  an optional `IOptions<ExceptionLogDetailOptions>` parameter (binary break for code compiled against the old
+  signature). See [MIGRATION.md](MIGRATION.md).
+
 ## [0.78.0] - 2026-12-20
 
 ### Security

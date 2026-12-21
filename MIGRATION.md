@@ -10,6 +10,21 @@ with the *why* and concrete upgrade steps.
 - Each entry states: **What changed**, **Why**, and **How to upgrade** (before → after).
 - Non-breaking changes are *not* listed here — see the CHANGELOG.
 
+## Unreleased
+
+### Tenant storage logs the object id, not the blob key (breaking behaviour)
+
+**What changed.** The four warnings and errors of `TenantStorage` log a `MaskedException`, the storage object id as
+`ObjectId`, and `(masked)` as `Key`.
+
+**How to upgrade.**
+- To find the blob behind a log entry, read the storage object row with that id; its tenant, key and visibility give
+  the physical key. A deleted object's row is soft-deleted, so query it with the soft-delete filter off.
+- A log search or alert rule that matches on the blob key no longer finds it. Match on `ObjectId`.
+- `services.Configure<ExceptionLogDetailOptions>(o => o.IncludeExceptionDetail = true);` restores the original
+  exception and key.
+- Recompile anything that calls the `TenantStorage` constructor directly; DI registrations need no change.
+
 ## 0.78.0
 
 ### Failed requests are logged without the exception message (breaking behaviour)

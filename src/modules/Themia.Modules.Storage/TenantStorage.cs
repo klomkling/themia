@@ -1,7 +1,9 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Themia.Framework.Core.Abstractions.Tenancy;
 using Themia.Framework.Data.Abstractions.Repositories;
 using Themia.Framework.Data.Abstractions.UnitOfWork;
+using Themia.Logging.Abstractions;
 using Themia.Modules.Storage.Entities;
 using Themia.Modules.Storage.Scanning;
 using Themia.Modules.Storage.Specifications;
@@ -24,6 +26,7 @@ public sealed class TenantStorage : ITenantStorage
     private readonly StorageModuleOptions options;
     private readonly TimeProvider timeProvider;
     private readonly ILogger<TenantStorage> logger;
+    private readonly bool includeDetail;
 
     /// <summary>Creates the service.</summary>
     /// <param name="provider">The storage backend.</param>
@@ -35,6 +38,7 @@ public sealed class TenantStorage : ITenantStorage
     /// <param name="options">The module options.</param>
     /// <param name="timeProvider">The time source for commit timestamps.</param>
     /// <param name="logger">The logger.</param>
+    /// <param name="detail">Whether logs carry the original exception and the blob key; masked when null.</param>
     public TenantStorage(
         IStorageProvider provider,
         IRepository<StorageObject, Guid> objects,
@@ -44,7 +48,8 @@ public sealed class TenantStorage : ITenantStorage
         IFileScanner scanner,
         StorageModuleOptions options,
         TimeProvider timeProvider,
-        ILogger<TenantStorage> logger)
+        ILogger<TenantStorage> logger,
+        IOptions<ExceptionLogDetailOptions>? detail = null)
     {
         ArgumentNullException.ThrowIfNull(provider);
         ArgumentNullException.ThrowIfNull(objects);
@@ -56,6 +61,7 @@ public sealed class TenantStorage : ITenantStorage
         ArgumentNullException.ThrowIfNull(timeProvider);
         ArgumentNullException.ThrowIfNull(logger);
         this.provider = provider;
+        includeDetail = detail?.Value.IncludeExceptionDetail == true;
         this.objects = objects;
         this.unitOfWork = unitOfWork;
         this.tenantContext = tenantContext;
@@ -152,7 +158,7 @@ public sealed class TenantStorage : ITenantStorage
             }
             catch (Exception compensation) when (compensation is not OperationCanceledException)
             {
-                logger.LogError(compensation, "Storage compensation failed for key {Key}; metadata may diverge from the blob state.", key);
+                logger.LogError(ForLog(compensation), "Storage compensation failed for object {ObjectId} (key {Key}); metadata may diverge from the blob state.", row.Id, ForLog(key));
                 throw new AggregateException(primary, compensation);
             }
 
@@ -207,11 +213,11 @@ public sealed class TenantStorage : ITenantStorage
         {
             // The blob IS deleted; only the CDN purge was refused. The edge may keep serving the object, and
             // nothing here retries the purge (the row is already gone), so say that instead of promising a sweep.
-            logger.LogWarning(ex, "Blob for key {Key} was deleted but the CDN purge failed; the edge may keep serving it until its cache expires, and nothing retries the purge from here.", key);
+            logger.LogWarning(ForLog(ex), "Blob for object {ObjectId} (key {Key}) was deleted but the CDN purge failed; the edge may keep serving it until its cache expires, and nothing retries the purge from here.", row.Id, ForLog(key));
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            logger.LogWarning(ex, "Best-effort blob delete failed for key {Key}; left for a future reconcile sweep.", key);
+            logger.LogWarning(ForLog(ex), "Best-effort blob delete failed for object {ObjectId} (key {Key}); left for a future reconcile sweep.", row.Id, ForLog(key));
         }
     }
 
@@ -366,7 +372,7 @@ public sealed class TenantStorage : ITenantStorage
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                logger.LogWarning(ex, "Best-effort blob delete of an over-quota upload failed for key {Key}; left for a future reconcile sweep.", key);
+                logger.LogWarning(ForLog(ex), "Best-effort blob delete of an over-quota upload failed for object {ObjectId} (key {Key}); left for a future reconcile sweep.", pending.Id, ForLog(key));
             }
 
             throw;
@@ -466,6 +472,11 @@ public sealed class TenantStorage : ITenantStorage
         buffer.Position = 0;
         return buffer;
     }
+
+    private Exception ForLog(Exception exception) => includeDetail ? exception : MaskedException.From(exception);
+
+    // Blob keys are caller-chosen and may hold file names or addresses; the object id finds the row instead.
+    private string ForLog(string key) => includeDetail ? key : "(masked)";
 
     // Strict scope match: a tenant scope sees only its own rows, a platform scope (CurrentTenantId == null)
     // only platform rows. Needed because EF's ThemiaDbContext.IncludeGlobalRecordsForTenants defaults true
