@@ -27,6 +27,8 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+## [0.79.0] - 2026-12-21
+
 ### Security
 
 - **(breaking)** `Themia.Modules.Storage` `TenantStorage` masks its logged exceptions and no longer logs blob keys,
