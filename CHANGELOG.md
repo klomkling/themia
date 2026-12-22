@@ -27,6 +27,8 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+## [0.79.1] - 2026-12-23
+
 ### Fixed
 
 - `Themia.Exceptional` alert store: on MySQL the alert job could fail with `Deadlock found when trying to get lock`
