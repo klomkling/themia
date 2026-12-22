@@ -25,13 +25,22 @@ internal sealed class FakeSmtpServer : IDisposable
     {
         this.replies = replies;
         listener.Start();
-        _ = Task.Run(ServeAsync);
+        Served = Task.Run(ServeAsync);
     }
+
+    /// <summary>Completes when the client has gone away (or the conversation ended); the recorded state is final then.</summary>
+    public Task Served { get; }
+
+    /// <summary>True once the client sent a whole message body (the terminating dot line), i.e. the server could accept it.</summary>
+    public bool MessageReceived { get; private set; }
 
     public int Port => ((IPEndPoint)listener.LocalEndpoint).Port;
 
-    /// <summary>The verbs the client sent, in order.</summary>
+    /// <summary>The verbs the client sent, in order. Read it only after <see cref="WaitUntilServedAsync"/>: the server thread appends to it.</summary>
     public List<string> Verbs { get; } = [];
+
+    /// <summary>Waits (bounded, so a stuck conversation fails the test instead of hanging it) until the client has gone away.</summary>
+    public Task WaitUntilServedAsync() => Served.WaitAsync(TimeSpan.FromSeconds(10));
 
     public void Dispose()
     {
@@ -62,6 +71,7 @@ internal sealed class FakeSmtpServer : IDisposable
             return;
 
         var recipients = 0;
+        var accepted = 0;
         while (await reader.ReadLineAsync(ct) is { } line)
         {
             var verb = line.Split(' ')[0].ToUpperInvariant();
@@ -71,8 +81,8 @@ internal sealed class FakeSmtpServer : IDisposable
                 "EHLO" or "HELO" => await ReplyAsync(client, "EHLO", "250 x", ct),
                 "STARTTLS" => await StartTlsAsync(client, ct),
                 "MAIL" => await ReplyAsync(client, "MAIL", "250 ok", ct),
-                "RCPT" => await ReplyAsync(client, $"RCPT{++recipients}", "250 ok", ct),
-                "DATA" => await ReceiveAsync(client, reader, ct),
+                "RCPT" => await ReplyRcptAsync(client, ++recipients, () => accepted++, ct),
+                "DATA" => await ReceiveAsync(client, reader, accepted, ct),
                 "QUIT" => await ReplyAsync(client, "QUIT", "221 bye", ct),
                 _ => await ReplyAsync(client, verb, "250 ok", ct),
             };
@@ -81,9 +91,18 @@ internal sealed class FakeSmtpServer : IDisposable
         }
     }
 
-    private async Task<bool> ReceiveAsync(TcpClient client, StreamReader reader, CancellationToken ct)
+    private async Task<bool> ReplyRcptAsync(TcpClient client, int number, Action accept, CancellationToken ct)
     {
-        var go = replies.GetValueOrDefault("DATA", "354 go");
+        var open = await ReplyAsync(client, $"RCPT{number}", "250 ok", ct);
+        if (open && replies.GetValueOrDefault($"RCPT{number}", "250 ok").StartsWith('2'))
+            accept();
+        return open;
+    }
+
+    private async Task<bool> ReceiveAsync(TcpClient client, StreamReader reader, int acceptedRecipients, CancellationToken ct)
+    {
+        // A real server refuses DATA when no recipient was accepted; some clients still send it after every RCPT failed.
+        var go = replies.GetValueOrDefault("DATA", acceptedRecipients == 0 ? "503 no valid recipients" : "354 go");
         if (!await ReplyAsync(client, "DATA", go, ct))
             return false;
         if (!go.StartsWith('3'))
@@ -93,6 +112,7 @@ internal sealed class FakeSmtpServer : IDisposable
         {
         }
 
+        MessageReceived = true;
         return await ReplyAsync(client, "final", "250 queued", ct);
     }
 
