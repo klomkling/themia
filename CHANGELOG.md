@@ -27,6 +27,17 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+### Fixed
+
+- `Themia.Exceptional` alert store: on MySQL the alert job could fail with `Deadlock found when trying to get lock`
+  when two instances ran together, leaving a sent batch claimed so it was re-sent after the lease (a duplicate alert).
+  The cleanup and fail-exhausted scans took REPEATABLE READ gap locks that cycled with another instance marking a
+  batch sent. Every alert-state write now runs at READ COMMITTED, a deadlock victim is retried (up to 3 times; all
+  statements are idempotent), and migration `202612220001` adds `IX_ExceptionAlertState_App_Status_Claimed` so
+  fail-exhausted range-scans instead of reading the whole table. `IExceptionAlertSqlDialect` gained a default
+  `IsDeadlock(Exception)` (false), overridden by the three in-box dialects.
+  MySQL READ COMMITTED writes need `binlog_format` ROW or MIXED when binary logging is on (the MySQL 8 default is ROW).
+
 ## [0.79.0] - 2026-12-21
 
 ### Security

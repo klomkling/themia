@@ -30,3 +30,4 @@ Themia.Exceptional.SqlServer.SqlServerExceptionalDialect.MarkSentSql.get -> stri
 Themia.Exceptional.SqlServer.SqlServerExceptionalDialect.ReclaimSql.get -> string!
 Themia.Exceptional.SqlServer.SqlServerExceptionalDialect.SentBatchesLastHourSql.get -> string!
 Themia.Exceptional.SqlServer.SqlServerExceptionalDialect.StaleBatchSql.get -> string!
+Themia.Exceptional.SqlServer.SqlServerExceptionalDialect.IsDeadlock(System.Exception! exception) -> bool

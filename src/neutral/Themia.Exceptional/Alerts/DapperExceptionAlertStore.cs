@@ -1,3 +1,4 @@
+using System.Data;
 using System.Data.Common;
 using Dapper;
 
@@ -9,6 +10,8 @@ internal sealed class DapperExceptionAlertStore : IExceptionAlertStore
     private readonly IExceptionAlertSqlDialect dialect;
 
     public DapperExceptionAlertStore(IExceptionAlertSqlDialect dialect) => this.dialect = dialect;
+
+    private const int DeadlockRetries = 3;
 
     public async Task<IReadOnlyList<ExceptionAlertCandidate>> GetCandidatesAsync(
         string applicationName, ExceptionAlertOptions options, int limit, CancellationToken cancellationToken)
@@ -89,12 +92,32 @@ internal sealed class DapperExceptionAlertStore : IExceptionAlertStore
 
     private static int Seconds(TimeSpan span) => (int)Math.Min(span.TotalSeconds, int.MaxValue);
 
+    /// <summary>
+    /// Runs one write at READ COMMITTED. MySQL defaults to REPEATABLE READ, where the maintenance scans (cleanup,
+    /// fail-exhausted) take next-key/gap locks that deadlock against another instance moving rows into the same
+    /// index (mark sent); READ COMMITTED takes record locks only. Every statement here is idempotent, so a deadlock
+    /// victim is retried a bounded number of times as a backstop.
+    /// </summary>
     private async Task<int> ExecuteAsync(string sql, object args, CancellationToken cancellationToken)
     {
-        await using var connection = dialect.CreateConnection();
-        await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
-        return await connection.ExecuteAsync(new CommandDefinition(sql, args, cancellationToken: cancellationToken))
-            .ConfigureAwait(false);
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                await using var connection = dialect.CreateConnection();
+                await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
+                await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken)
+                    .ConfigureAwait(false);
+                var affected = await connection.ExecuteAsync(new CommandDefinition(sql, args, transaction, cancellationToken: cancellationToken))
+                    .ConfigureAwait(false);
+                await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+                return affected;
+            }
+            catch (DbException ex) when (attempt < DeadlockRetries && dialect.IsDeadlock(ex))
+            {
+                await Task.Delay(TimeSpan.FromMilliseconds(50 * (attempt + 1)), cancellationToken).ConfigureAwait(false);
+            }
+        }
     }
 
     private async Task<IReadOnlyList<ExceptionAlertCandidate>> QueryAsync(

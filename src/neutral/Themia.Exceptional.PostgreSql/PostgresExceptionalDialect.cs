@@ -21,6 +21,9 @@ public sealed class PostgresExceptionalDialect : IExceptionalSqlDialect, Themia.
     public bool IsDuplicateClaim(Exception exception) => exception is PostgresException { SqlState: "23505" };
 
     /// <inheritdoc />
+    public bool IsDeadlock(Exception exception) => exception is PostgresException { SqlState: "40P01" };
+
+    /// <inheritdoc />
     public string CandidatesSql => AlertSql.Candidates;
 
     /// <inheritdoc />

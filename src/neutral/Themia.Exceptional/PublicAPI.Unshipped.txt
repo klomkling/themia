@@ -275,3 +275,8 @@ const Themia.Exceptional.Alerts.TelegramAlertChannel.HttpClientName = "Themia.Ex
 override Themia.Exceptional.Migrations.AddExceptionAlertState.Down() -> void
 override Themia.Exceptional.Migrations.AddExceptionAlertState.Up() -> void
 static Themia.Exceptional.Alerts.AlertServiceCollectionExtensions.AddThemiaExceptionalAlerts(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Themia.Exceptional.Alerts.ExceptionAlertOptions!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Themia.Exceptional.Alerts.IExceptionAlertSqlDialect.IsDeadlock(System.Exception! exception) -> bool
+Themia.Exceptional.Migrations.AddExceptionAlertStateMaintenanceIndex
+Themia.Exceptional.Migrations.AddExceptionAlertStateMaintenanceIndex.AddExceptionAlertStateMaintenanceIndex() -> void
+override Themia.Exceptional.Migrations.AddExceptionAlertStateMaintenanceIndex.Down() -> void
+override Themia.Exceptional.Migrations.AddExceptionAlertStateMaintenanceIndex.Up() -> void
