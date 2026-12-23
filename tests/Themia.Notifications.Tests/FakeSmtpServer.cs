@@ -71,7 +71,6 @@ internal sealed class FakeSmtpServer : IDisposable
             return;
 
         var recipients = 0;
-        var accepted = 0;
         while (await reader.ReadLineAsync(ct) is { } line)
         {
             var verb = line.Split(' ')[0].ToUpperInvariant();
@@ -81,8 +80,8 @@ internal sealed class FakeSmtpServer : IDisposable
                 "EHLO" or "HELO" => await ReplyAsync(client, "EHLO", "250 x", ct),
                 "STARTTLS" => await StartTlsAsync(client, ct),
                 "MAIL" => await ReplyAsync(client, "MAIL", "250 ok", ct),
-                "RCPT" => await ReplyRcptAsync(client, ++recipients, () => accepted++, ct),
-                "DATA" => await ReceiveAsync(client, reader, accepted, ct),
+                "RCPT" => await ReplyAsync(client, $"RCPT{++recipients}", "250 ok", ct),
+                "DATA" => await ReceiveAsync(client, reader, ct),
                 "QUIT" => await ReplyAsync(client, "QUIT", "221 bye", ct),
                 _ => await ReplyAsync(client, verb, "250 ok", ct),
             };
@@ -91,28 +90,20 @@ internal sealed class FakeSmtpServer : IDisposable
         }
     }
 
-    private async Task<bool> ReplyRcptAsync(TcpClient client, int number, Action accept, CancellationToken ct)
+    private async Task<bool> ReceiveAsync(TcpClient client, StreamReader reader, CancellationToken ct)
     {
-        var open = await ReplyAsync(client, $"RCPT{number}", "250 ok", ct);
-        if (open && replies.GetValueOrDefault($"RCPT{number}", "250 ok").StartsWith('2'))
-            accept();
-        return open;
-    }
-
-    private async Task<bool> ReceiveAsync(TcpClient client, StreamReader reader, int acceptedRecipients, CancellationToken ct)
-    {
-        // A real server refuses DATA when no recipient was accepted; some clients still send it after every RCPT failed.
-        var go = replies.GetValueOrDefault("DATA", acceptedRecipients == 0 ? "503 no valid recipients" : "354 go");
+        var go = replies.GetValueOrDefault("DATA", "354 go");
         if (!await ReplyAsync(client, "DATA", go, ct))
             return false;
         if (!go.StartsWith('3'))
             return true;
 
-        while (await reader.ReadLineAsync(ct) is { } body && body != ".")
+        string? last = null;
+        while (await reader.ReadLineAsync(ct) is { } body && (last = body) != ".")
         {
         }
 
-        MessageReceived = true;
+        MessageReceived = last == ".";
         return await ReplyAsync(client, "final", "250 queued", ct);
     }
 
