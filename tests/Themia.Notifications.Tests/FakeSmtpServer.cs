@@ -25,13 +25,22 @@ internal sealed class FakeSmtpServer : IDisposable
     {
         this.replies = replies;
         listener.Start();
-        _ = Task.Run(ServeAsync);
+        Served = Task.Run(ServeAsync);
     }
+
+    /// <summary>Completes when the client has gone away (or the conversation ended); the recorded state is final then.</summary>
+    public Task Served { get; }
+
+    /// <summary>True once the client sent a whole message body (the terminating dot line), i.e. the server could accept it.</summary>
+    public bool MessageReceived { get; private set; }
 
     public int Port => ((IPEndPoint)listener.LocalEndpoint).Port;
 
-    /// <summary>The verbs the client sent, in order.</summary>
+    /// <summary>The verbs the client sent, in order. Read it only after <see cref="WaitUntilServedAsync"/>: the server thread appends to it.</summary>
     public List<string> Verbs { get; } = [];
+
+    /// <summary>Waits (bounded, so a stuck conversation fails the test instead of hanging it) until the client has gone away.</summary>
+    public Task WaitUntilServedAsync() => Served.WaitAsync(TimeSpan.FromSeconds(10));
 
     public void Dispose()
     {
@@ -89,10 +98,12 @@ internal sealed class FakeSmtpServer : IDisposable
         if (!go.StartsWith('3'))
             return true;
 
-        while (await reader.ReadLineAsync(ct) is { } body && body != ".")
+        string? last = null;
+        while (await reader.ReadLineAsync(ct) is { } body && (last = body) != ".")
         {
         }
 
+        MessageReceived = last == ".";
         return await ReplyAsync(client, "final", "250 queued", ct);
     }
 

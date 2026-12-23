@@ -40,7 +40,11 @@ public sealed class SmtpEmailSenderOutcomeTests
         Assert.Equal(NotificationOutcome.Failed, result.Outcome);
         Assert.DoesNotContain("example.test", result.Error);
         Assert.Contains("every recipient (550, 450)", result.Error);
-        Assert.DoesNotContain("DATA", server.Verbs);
+
+        // Which verbs a client sends is its own business (the net8 SmtpClient sometimes issues DATA before it has
+        // read the last RCPT refusal). What Failed promises is that no message body reached the server.
+        await server.WaitUntilServedAsync();
+        Assert.False(server.MessageReceived);
     }
 
     [Theory]
@@ -53,6 +57,7 @@ public sealed class SmtpEmailSenderOutcomeTests
         await Assert.ThrowsAnyAsync<SmtpFailedRecipientException>(
             () => Sut(server.Port).SendAsync(Message("second@example.test")));
 
+        await server.WaitUntilServedAsync();
         Assert.Contains("DATA", server.Verbs); // the message went to the other recipient
     }
 
@@ -65,6 +70,7 @@ public sealed class SmtpEmailSenderOutcomeTests
         await Assert.ThrowsAsync<SmtpFailedRecipientsException>(
             () => Sut(server.Port).SendAsync(Message("second@example.test", "third@example.test")));
 
+        await server.WaitUntilServedAsync();
         Assert.Contains("DATA", server.Verbs);
     }
 
@@ -134,6 +140,7 @@ public sealed class SmtpEmailSenderOutcomeTests
 
         Assert.Equal(NotificationOutcome.Failed, result.Outcome);
         Assert.Contains("TLS handshake", result.Error);
+        await server.WaitUntilServedAsync();
         Assert.DoesNotContain("MAIL", server.Verbs);
     }
 
