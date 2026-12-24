@@ -8,7 +8,7 @@ public sealed record WithholdingEFilingAddress
     /// <summary>Building name (<c>BUILD_NAME</c>, C(40), optional).</summary>
     public string? BuildingName { get; init; }
 
-    /// <summary>Room number (<c>ROOM_NO</c>, C(20), optional).</summary>
+    /// <summary>Room number (<c>ROOM_NO</c>, C(20), optional). Preserves <c>/</c> such as <c>5/1</c>.</summary>
     public string? RoomNo { get; init; }
 
     /// <summary>Floor number (<c>FLOOR_NO</c>, C(20), optional).</summary>
@@ -20,10 +20,10 @@ public sealed record WithholdingEFilingAddress
     /// <summary>House number (<c>ADD_NO</c>, C(20), optional). Preserves <c>/</c> for Thai house numbers such as <c>99/9</c>.</summary>
     public string? HouseNo { get; init; }
 
-    /// <summary>Moo / village number (<c>MOO_NO</c>, C(20), optional).</summary>
+    /// <summary>Moo / village number (<c>MOO_NO</c>, C(20), optional). Preserves <c>/</c> such as <c>5/1</c>.</summary>
     public string? MooNo { get; init; }
 
-    /// <summary>Soi / alley (<c>SOI</c>, C(100), optional).</summary>
+    /// <summary>Soi / alley (<c>SOI</c>, C(100), optional). Preserves <c>/</c> such as <c>5/1</c>.</summary>
     public string? Soi { get; init; }
 
     /// <summary>Street / road (<c>STREET_NAME</c>, C(100), optional).</summary>

@@ -10,7 +10,7 @@ public sealed class WithholdingEFilingOptions
 
     /// <summary>
     /// When <see langword="false"/> (default), disallowed RD characters fail validation.
-    /// When <see langword="true"/>, disallowed characters are stripped (preserving <c>/</c> in <c>HouseNo</c>).
+    /// When <see langword="true"/>, disallowed characters are stripped (preserving <c>/</c> in <c>HouseNo</c>, <c>Soi</c>, <c>MooNo</c>, and <c>RoomNo</c>).
     /// </summary>
     public bool StripDisallowedCharacters { get; set; }
 

@@ -28,7 +28,7 @@ public static class WithholdingEFilingWriter
     private static readonly char[] DisallowedChars =
         ['*', '+', '/', '\\', '!', '$', '%', '#', '&', '@', ',', '\'', '"', '|', '\r', '\n', '\0'];
 
-    private static readonly char[] DisallowedHouseNoChars =
+    private static readonly char[] DisallowedCharsAllowSlash =
         ['*', '+', '\\', '!', '$', '%', '#', '&', '@', ',', '\'', '"', '|', '\r', '\n', '\0'];
 
     /// <summary>
@@ -185,12 +185,12 @@ public static class WithholdingEFilingWriter
                 }
 
                 detailFields[p++] = SanitizeOrPass(addr.BuildingName, opts.StripDisallowedCharacters, allowSlash: false);
-                detailFields[p++] = SanitizeOrPass(addr.RoomNo, opts.StripDisallowedCharacters, allowSlash: false);
+                detailFields[p++] = SanitizeOrPass(addr.RoomNo, opts.StripDisallowedCharacters, allowSlash: true);
                 detailFields[p++] = SanitizeOrPass(addr.FloorNo, opts.StripDisallowedCharacters, allowSlash: false);
                 detailFields[p++] = SanitizeOrPass(addr.VillageName, opts.StripDisallowedCharacters, allowSlash: false);
                 detailFields[p++] = SanitizeOrPass(addr.HouseNo, opts.StripDisallowedCharacters, allowSlash: true);
-                detailFields[p++] = SanitizeOrPass(addr.MooNo, opts.StripDisallowedCharacters, allowSlash: false);
-                detailFields[p++] = SanitizeOrPass(addr.Soi, opts.StripDisallowedCharacters, allowSlash: false);
+                detailFields[p++] = SanitizeOrPass(addr.MooNo, opts.StripDisallowedCharacters, allowSlash: true);
+                detailFields[p++] = SanitizeOrPass(addr.Soi, opts.StripDisallowedCharacters, allowSlash: true);
                 detailFields[p++] = SanitizeOrPass(addr.StreetName, opts.StripDisallowedCharacters, allowSlash: false);
                 detailFields[p++] = SanitizeOrPass(addr.Tambon, opts.StripDisallowedCharacters, allowSlash: false);
                 detailFields[p++] = SanitizeOrPass(addr.Amphur, opts.StripDisallowedCharacters, allowSlash: false);
@@ -463,12 +463,12 @@ public static class WithholdingEFilingWriter
         }
 
         ValidateTextField(addr.BuildingName, $"{prefix}.BuildingName", 40, required: false, allowSlash: false, stripDisallowed, errors);
-        ValidateTextField(addr.RoomNo, $"{prefix}.RoomNo", 20, required: false, allowSlash: false, stripDisallowed, errors);
+        ValidateTextField(addr.RoomNo, $"{prefix}.RoomNo", 20, required: false, allowSlash: true, stripDisallowed, errors);
         ValidateTextField(addr.FloorNo, $"{prefix}.FloorNo", 20, required: false, allowSlash: false, stripDisallowed, errors);
         ValidateTextField(addr.VillageName, $"{prefix}.VillageName", 100, required: false, allowSlash: false, stripDisallowed, errors);
         ValidateTextField(addr.HouseNo, $"{prefix}.HouseNo", 20, required: false, allowSlash: true, stripDisallowed, errors);
-        ValidateTextField(addr.MooNo, $"{prefix}.MooNo", 20, required: false, allowSlash: false, stripDisallowed, errors);
-        ValidateTextField(addr.Soi, $"{prefix}.Soi", 100, required: false, allowSlash: false, stripDisallowed, errors);
+        ValidateTextField(addr.MooNo, $"{prefix}.MooNo", 20, required: false, allowSlash: true, stripDisallowed, errors);
+        ValidateTextField(addr.Soi, $"{prefix}.Soi", 100, required: false, allowSlash: true, stripDisallowed, errors);
         ValidateTextField(addr.StreetName, $"{prefix}.StreetName", 100, required: false, allowSlash: false, stripDisallowed, errors);
         ValidateTextField(addr.Tambon, $"{prefix}.Tambon", 50, required: false, allowSlash: false, stripDisallowed, errors);
         ValidateTextField(addr.Amphur, $"{prefix}.Amphur", 50, required: isPnd3Family, allowSlash: false, stripDisallowed, errors);
@@ -536,7 +536,7 @@ public static class WithholdingEFilingWriter
         bool stripDisallowed,
         List<WithholdingEFilingError> errors)
     {
-        var disallowed = allowSlash ? DisallowedHouseNoChars : DisallowedChars;
+        var disallowed = allowSlash ? DisallowedCharsAllowSlash : DisallowedChars;
         if (!stripDisallowed && value is not null && value.IndexOfAny(disallowed) >= 0)
         {
             AddError(errors, "DISALLOWED_CHAR", field, "Field contains a character disallowed by RD Version 2.0.");
@@ -575,7 +575,7 @@ public static class WithholdingEFilingWriter
         if (string.IsNullOrWhiteSpace(value))
             return string.Empty;
 
-        var disallowed = allowSlash ? DisallowedHouseNoChars : DisallowedChars;
+        var disallowed = allowSlash ? DisallowedCharsAllowSlash : DisallowedChars;
         return stripDisallowed ? SanitizeText(value, disallowed) : value.Trim();
     }
 

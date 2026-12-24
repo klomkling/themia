@@ -556,4 +556,52 @@ public class WithholdingEFilingWriterTests
         var errors = WithholdingEFilingWriter.Validate(MediaPnd3Header(), [SamplePnd3Entry(lastName: "\r\n")]);
         Assert.Contains(errors, e => e.Field == "Entries[0].LastName" && e.Code == "DISALLOWED_CHAR");
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Soi_moo_no_room_no_and_house_no_preserve_slash_in_both_strict_and_strip_modes(bool stripMode)
+    {
+        var addr = FullAddress(houseNo: "99/9") with
+        {
+            RoomNo = "5/1",
+            MooNo = "5/1",
+            Soi = "5/1",
+        };
+        var opts = new WithholdingEFilingOptions { StripDisallowedCharacters = stripMode };
+
+        Assert.Empty(WithholdingEFilingWriter.Validate(MediaPnd3Header(), [SamplePnd3Entry(address: addr)], options: opts));
+
+        var result = WithholdingEFilingWriter.Build(MediaPnd3Header(), [SamplePnd3Entry(address: addr)], options: opts);
+        var d = result.Content.Split("\r\n")[1].Split('|');
+        Assert.Equal("5/1", d[27]);  // ROOM_NO
+        Assert.Equal("99/9", d[30]); // ADD_NO
+        Assert.Equal("5/1", d[31]);  // MOO_NO
+        Assert.Equal("5/1", d[32]);  // SOI
+    }
+
+    [Fact]
+    public void Soi_moo_no_and_room_no_still_reject_or_strip_other_disallowed_chars_while_keeping_slash()
+    {
+        var addr = FullAddress(houseNo: "99/9") with
+        {
+            RoomNo = "5/1*",
+            MooNo = "5/1*",
+            Soi = "5/1*",
+        };
+
+        var errors = WithholdingEFilingWriter.Validate(MediaPnd3Header(), [SamplePnd3Entry(address: addr)]);
+        Assert.Contains(errors, e => e.Field == "Entries[0].Address.RoomNo" && e.Code == "DISALLOWED_CHAR");
+        Assert.Contains(errors, e => e.Field == "Entries[0].Address.MooNo" && e.Code == "DISALLOWED_CHAR");
+        Assert.Contains(errors, e => e.Field == "Entries[0].Address.Soi" && e.Code == "DISALLOWED_CHAR");
+
+        var sanitized = WithholdingEFilingWriter.Build(
+            MediaPnd3Header(),
+            [SamplePnd3Entry(address: addr)],
+            options: new WithholdingEFilingOptions { StripDisallowedCharacters = true });
+        var d = sanitized.Content.Split("\r\n")[1].Split('|');
+        Assert.Equal("5/1", d[27]);
+        Assert.Equal("5/1", d[31]);
+        Assert.Equal("5/1", d[32]);
+    }
 }
