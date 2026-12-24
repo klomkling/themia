@@ -303,3 +303,146 @@ Themia.ETax.Withholding.WithholdingIssueOptions
 Themia.ETax.Withholding.WithholdingIssueOptions.TemplateVersion.get -> string!
 Themia.ETax.Withholding.WithholdingIssueOptions.TemplateVersion.set -> void
 Themia.ETax.Withholding.WithholdingIssueOptions.WithholdingIssueOptions() -> void
+Themia.ETax.Withholding.WithholdingEFilingForm
+Themia.ETax.Withholding.WithholdingEFilingForm.Pnd3 = 1 -> Themia.ETax.Withholding.WithholdingEFilingForm
+Themia.ETax.Withholding.WithholdingEFilingForm.Pnd3A = 2 -> Themia.ETax.Withholding.WithholdingEFilingForm
+Themia.ETax.Withholding.WithholdingEFilingForm.Pnd53 = 3 -> Themia.ETax.Withholding.WithholdingEFilingForm
+Themia.ETax.Withholding.WithholdingEFilingSenderRole
+Themia.ETax.Withholding.WithholdingEFilingSenderRole.Withholder = 1 -> Themia.ETax.Withholding.WithholdingEFilingSenderRole
+Themia.ETax.Withholding.WithholdingEFilingSenderRole.Agent = 2 -> Themia.ETax.Withholding.WithholdingEFilingSenderRole
+Themia.ETax.Withholding.WithholdingEFilingSenderRole.Intermediary = 3 -> Themia.ETax.Withholding.WithholdingEFilingSenderRole
+Themia.ETax.Withholding.WithholdingEFilingSenderRole.Combined = 4 -> Themia.ETax.Withholding.WithholdingEFilingSenderRole
+Themia.ETax.Withholding.WithholdingEFilingBranchType
+Themia.ETax.Withholding.WithholdingEFilingBranchType.None = 0 -> Themia.ETax.Withholding.WithholdingEFilingBranchType
+Themia.ETax.Withholding.WithholdingEFilingBranchType.Vat = 1 -> Themia.ETax.Withholding.WithholdingEFilingBranchType
+Themia.ETax.Withholding.WithholdingEFilingBranchType.Sbt = 2 -> Themia.ETax.Withholding.WithholdingEFilingBranchType
+Themia.ETax.Withholding.WithholdingEFilingChannel
+Themia.ETax.Withholding.WithholdingEFilingChannel.Media = 1 -> Themia.ETax.Withholding.WithholdingEFilingChannel
+Themia.ETax.Withholding.WithholdingEFilingChannel.Internet = 2 -> Themia.ETax.Withholding.WithholdingEFilingChannel
+Themia.ETax.Withholding.WithholdingEFilingAddress
+Themia.ETax.Withholding.WithholdingEFilingAddress.BuildingName.get -> string?
+Themia.ETax.Withholding.WithholdingEFilingAddress.BuildingName.init -> void
+Themia.ETax.Withholding.WithholdingEFilingAddress.RoomNo.get -> string?
+Themia.ETax.Withholding.WithholdingEFilingAddress.RoomNo.init -> void
+Themia.ETax.Withholding.WithholdingEFilingAddress.FloorNo.get -> string?
+Themia.ETax.Withholding.WithholdingEFilingAddress.FloorNo.init -> void
+Themia.ETax.Withholding.WithholdingEFilingAddress.VillageName.get -> string?
+Themia.ETax.Withholding.WithholdingEFilingAddress.VillageName.init -> void
+Themia.ETax.Withholding.WithholdingEFilingAddress.HouseNo.get -> string?
+Themia.ETax.Withholding.WithholdingEFilingAddress.HouseNo.init -> void
+Themia.ETax.Withholding.WithholdingEFilingAddress.MooNo.get -> string?
+Themia.ETax.Withholding.WithholdingEFilingAddress.MooNo.init -> void
+Themia.ETax.Withholding.WithholdingEFilingAddress.Soi.get -> string?
+Themia.ETax.Withholding.WithholdingEFilingAddress.Soi.init -> void
+Themia.ETax.Withholding.WithholdingEFilingAddress.StreetName.get -> string?
+Themia.ETax.Withholding.WithholdingEFilingAddress.StreetName.init -> void
+Themia.ETax.Withholding.WithholdingEFilingAddress.Tambon.get -> string?
+Themia.ETax.Withholding.WithholdingEFilingAddress.Tambon.init -> void
+Themia.ETax.Withholding.WithholdingEFilingAddress.Amphur.get -> string?
+Themia.ETax.Withholding.WithholdingEFilingAddress.Amphur.init -> void
+Themia.ETax.Withholding.WithholdingEFilingAddress.Province.get -> string?
+Themia.ETax.Withholding.WithholdingEFilingAddress.Province.init -> void
+Themia.ETax.Withholding.WithholdingEFilingAddress.PostalCode.get -> string?
+Themia.ETax.Withholding.WithholdingEFilingAddress.PostalCode.init -> void
+Themia.ETax.Withholding.WithholdingEFilingHeader
+Themia.ETax.Withholding.WithholdingEFilingHeader.Form.get -> Themia.ETax.Withholding.WithholdingEFilingForm
+Themia.ETax.Withholding.WithholdingEFilingHeader.Form.init -> void
+Themia.ETax.Withholding.WithholdingEFilingHeader.SenderId.get -> string!
+Themia.ETax.Withholding.WithholdingEFilingHeader.SenderId.init -> void
+Themia.ETax.Withholding.WithholdingEFilingHeader.SenderTaxId.get -> string!
+Themia.ETax.Withholding.WithholdingEFilingHeader.SenderTaxId.init -> void
+Themia.ETax.Withholding.WithholdingEFilingHeader.SenderBranch.get -> string!
+Themia.ETax.Withholding.WithholdingEFilingHeader.SenderBranch.init -> void
+Themia.ETax.Withholding.WithholdingEFilingHeader.SenderRole.get -> Themia.ETax.Withholding.WithholdingEFilingSenderRole
+Themia.ETax.Withholding.WithholdingEFilingHeader.SenderRole.init -> void
+Themia.ETax.Withholding.WithholdingEFilingHeader.WithholderTaxId.get -> string!
+Themia.ETax.Withholding.WithholdingEFilingHeader.WithholderTaxId.init -> void
+Themia.ETax.Withholding.WithholdingEFilingHeader.WithholderBranch.get -> string!
+Themia.ETax.Withholding.WithholdingEFilingHeader.WithholderBranch.init -> void
+Themia.ETax.Withholding.WithholdingEFilingHeader.DepartmentName.get -> string?
+Themia.ETax.Withholding.WithholdingEFilingHeader.DepartmentName.init -> void
+Themia.ETax.Withholding.WithholdingEFilingHeader.Section3.get -> bool
+Themia.ETax.Withholding.WithholdingEFilingHeader.Section3.init -> void
+Themia.ETax.Withholding.WithholdingEFilingHeader.Section48Or65.get -> bool
+Themia.ETax.Withholding.WithholdingEFilingHeader.Section48Or65.init -> void
+Themia.ETax.Withholding.WithholdingEFilingHeader.Section50Or69.get -> bool
+Themia.ETax.Withholding.WithholdingEFilingHeader.Section50Or69.init -> void
+Themia.ETax.Withholding.WithholdingEFilingHeader.IsLargeTaxpayer.get -> bool
+Themia.ETax.Withholding.WithholdingEFilingHeader.IsLargeTaxpayer.init -> void
+Themia.ETax.Withholding.WithholdingEFilingHeader.TaxYearGregorian.get -> int
+Themia.ETax.Withholding.WithholdingEFilingHeader.TaxYearGregorian.init -> void
+Themia.ETax.Withholding.WithholdingEFilingHeader.TaxMonth.get -> int
+Themia.ETax.Withholding.WithholdingEFilingHeader.TaxMonth.init -> void
+Themia.ETax.Withholding.WithholdingEFilingHeader.BranchType.get -> Themia.ETax.Withholding.WithholdingEFilingBranchType
+Themia.ETax.Withholding.WithholdingEFilingHeader.BranchType.init -> void
+Themia.ETax.Withholding.WithholdingEFilingHeader.FilingSequence.get -> int
+Themia.ETax.Withholding.WithholdingEFilingHeader.FilingSequence.init -> void
+Themia.ETax.Withholding.WithholdingEFilingHeader.SurchargeSatang.get -> long
+Themia.ETax.Withholding.WithholdingEFilingHeader.SurchargeSatang.init -> void
+Themia.ETax.Withholding.WithholdingEFilingHeader.BankTransferSatang.get -> long
+Themia.ETax.Withholding.WithholdingEFilingHeader.BankTransferSatang.init -> void
+Themia.ETax.Withholding.WithholdingEFilingHeader.UserId.get -> string!
+Themia.ETax.Withholding.WithholdingEFilingHeader.UserId.init -> void
+Themia.ETax.Withholding.WithholdingEFilingHeader.Channel.get -> Themia.ETax.Withholding.WithholdingEFilingChannel
+Themia.ETax.Withholding.WithholdingEFilingHeader.Channel.init -> void
+static Themia.ETax.Withholding.WithholdingEFilingHeader.ForPnd3(string! senderTaxId, string! withholderTaxId, int taxYearGregorian, int taxMonth, string! userId, Themia.ETax.Withholding.WithholdingEFilingChannel channel, bool isPnd3A = false, string! senderId = "0000", string! senderBranch = "000000", Themia.ETax.Withholding.WithholdingEFilingSenderRole senderRole = Themia.ETax.Withholding.WithholdingEFilingSenderRole.Withholder, string! withholderBranch = "000000", string? departmentName = null, bool section3 = false, bool section48 = false, bool section50 = false, bool isLargeTaxpayer = false, Themia.ETax.Withholding.WithholdingEFilingBranchType branchType = Themia.ETax.Withholding.WithholdingEFilingBranchType.None, int filingSequence = 0, long surchargeSatang = 0, long bankTransferSatang = 0) -> Themia.ETax.Withholding.WithholdingEFilingHeader!
+static Themia.ETax.Withholding.WithholdingEFilingHeader.ForPnd53(string! senderTaxId, string! withholderTaxId, int taxYearGregorian, int taxMonth, string! userId, Themia.ETax.Withholding.WithholdingEFilingChannel channel, string! senderId = "0000", string! senderBranch = "000000", Themia.ETax.Withholding.WithholdingEFilingSenderRole senderRole = Themia.ETax.Withholding.WithholdingEFilingSenderRole.Withholder, string! withholderBranch = "000000", string? departmentName = null, bool section3 = false, bool section65 = false, bool section69 = false, bool isLargeTaxpayer = false, Themia.ETax.Withholding.WithholdingEFilingBranchType branchType = Themia.ETax.Withholding.WithholdingEFilingBranchType.None, int filingSequence = 0, long surchargeSatang = 0, long bankTransferSatang = 0) -> Themia.ETax.Withholding.WithholdingEFilingHeader!
+Themia.ETax.Withholding.WithholdingEFilingItem
+Themia.ETax.Withholding.WithholdingEFilingItem.DatePaid.get -> System.DateOnly
+Themia.ETax.Withholding.WithholdingEFilingItem.DatePaid.init -> void
+Themia.ETax.Withholding.WithholdingEFilingItem.RateBasisPoints.get -> int
+Themia.ETax.Withholding.WithholdingEFilingItem.RateBasisPoints.init -> void
+Themia.ETax.Withholding.WithholdingEFilingItem.AmountPaidSatang.get -> long
+Themia.ETax.Withholding.WithholdingEFilingItem.AmountPaidSatang.init -> void
+Themia.ETax.Withholding.WithholdingEFilingItem.TaxWithheldSatang.get -> long
+Themia.ETax.Withholding.WithholdingEFilingItem.TaxWithheldSatang.init -> void
+Themia.ETax.Withholding.WithholdingEFilingItem.IncomeType.get -> string!
+Themia.ETax.Withholding.WithholdingEFilingItem.IncomeType.init -> void
+Themia.ETax.Withholding.WithholdingEFilingItem.Condition.get -> Themia.ETax.Withholding.WithholdingCondition
+Themia.ETax.Withholding.WithholdingEFilingItem.Condition.init -> void
+Themia.ETax.Withholding.WithholdingEFilingPayeeEntry
+Themia.ETax.Withholding.WithholdingEFilingPayeeEntry.PayerBranch.get -> string!
+Themia.ETax.Withholding.WithholdingEFilingPayeeEntry.PayerBranch.init -> void
+Themia.ETax.Withholding.WithholdingEFilingPayeeEntry.PayeeTaxId.get -> string!
+Themia.ETax.Withholding.WithholdingEFilingPayeeEntry.PayeeTaxId.init -> void
+Themia.ETax.Withholding.WithholdingEFilingPayeeEntry.PayeeLegacyTaxId.get -> string?
+Themia.ETax.Withholding.WithholdingEFilingPayeeEntry.PayeeLegacyTaxId.init -> void
+Themia.ETax.Withholding.WithholdingEFilingPayeeEntry.TitleName.get -> string?
+Themia.ETax.Withholding.WithholdingEFilingPayeeEntry.TitleName.init -> void
+Themia.ETax.Withholding.WithholdingEFilingPayeeEntry.FirstName.get -> string!
+Themia.ETax.Withholding.WithholdingEFilingPayeeEntry.FirstName.init -> void
+Themia.ETax.Withholding.WithholdingEFilingPayeeEntry.LastName.get -> string?
+Themia.ETax.Withholding.WithholdingEFilingPayeeEntry.LastName.init -> void
+Themia.ETax.Withholding.WithholdingEFilingPayeeEntry.Address.get -> Themia.ETax.Withholding.WithholdingEFilingAddress!
+Themia.ETax.Withholding.WithholdingEFilingPayeeEntry.Address.init -> void
+Themia.ETax.Withholding.WithholdingEFilingPayeeEntry.Items.get -> System.Collections.Generic.IReadOnlyList<Themia.ETax.Withholding.WithholdingEFilingItem!>!
+Themia.ETax.Withholding.WithholdingEFilingPayeeEntry.Items.init -> void
+Themia.ETax.Withholding.WithholdingEFilingError
+Themia.ETax.Withholding.WithholdingEFilingError.WithholdingEFilingError(string! Code, string! Field, string! Message) -> void
+Themia.ETax.Withholding.WithholdingEFilingError.Code.get -> string!
+Themia.ETax.Withholding.WithholdingEFilingError.Code.init -> void
+Themia.ETax.Withholding.WithholdingEFilingError.Field.get -> string!
+Themia.ETax.Withholding.WithholdingEFilingError.Field.init -> void
+Themia.ETax.Withholding.WithholdingEFilingError.Message.get -> string!
+Themia.ETax.Withholding.WithholdingEFilingError.Message.init -> void
+Themia.ETax.Withholding.WithholdingEFilingOptions
+Themia.ETax.Withholding.WithholdingEFilingOptions.WithholdingEFilingOptions() -> void
+Themia.ETax.Withholding.WithholdingEFilingOptions.ValidateTaxIdChecksum.get -> bool
+Themia.ETax.Withholding.WithholdingEFilingOptions.ValidateTaxIdChecksum.set -> void
+Themia.ETax.Withholding.WithholdingEFilingOptions.StripDisallowedCharacters.get -> bool
+Themia.ETax.Withholding.WithholdingEFilingOptions.StripDisallowedCharacters.set -> void
+Themia.ETax.Withholding.WithholdingEFilingOptions.EmitUtf8Bom.get -> bool
+Themia.ETax.Withholding.WithholdingEFilingOptions.EmitUtf8Bom.set -> void
+Themia.ETax.Withholding.WithholdingEFilingResult
+Themia.ETax.Withholding.WithholdingEFilingResult.Content.get -> string!
+Themia.ETax.Withholding.WithholdingEFilingResult.FileName.get -> string!
+Themia.ETax.Withholding.WithholdingEFilingResult.DetailRowCount.get -> int
+Themia.ETax.Withholding.WithholdingEFilingResult.ItemCount.get -> int
+Themia.ETax.Withholding.WithholdingEFilingResult.TotalPaidSatang.get -> long
+Themia.ETax.Withholding.WithholdingEFilingResult.TotalTaxSatang.get -> long
+Themia.ETax.Withholding.WithholdingEFilingResult.GrandTotalTaxSatang.get -> long
+Themia.ETax.Withholding.WithholdingEFilingResult.ToUtf8Bytes() -> byte[]!
+Themia.ETax.Withholding.WithholdingEFilingWriter
+static Themia.ETax.Withholding.WithholdingEFilingWriter.Build(Themia.ETax.Withholding.WithholdingEFilingHeader! header, System.Collections.Generic.IEnumerable<Themia.ETax.Withholding.WithholdingEFilingPayeeEntry!>! entries, int sendSequence = 0, Themia.ETax.Withholding.WithholdingEFilingOptions? options = null) -> Themia.ETax.Withholding.WithholdingEFilingResult!
+static Themia.ETax.Withholding.WithholdingEFilingWriter.Validate(Themia.ETax.Withholding.WithholdingEFilingHeader! header, System.Collections.Generic.IEnumerable<Themia.ETax.Withholding.WithholdingEFilingPayeeEntry!>! entries, int sendSequence = 0, Themia.ETax.Withholding.WithholdingEFilingOptions? options = null) -> System.Collections.Generic.IReadOnlyList<Themia.ETax.Withholding.WithholdingEFilingError!>!
+static Themia.ETax.Withholding.WithholdingEFilingWriter.BuildFileName(Themia.ETax.Withholding.WithholdingEFilingForm form, string! withholderTaxId, string! withholderBranch, int taxYearGregorian, int taxMonth, int filingSequence, int sendSequence = 0) -> string!
