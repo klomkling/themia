@@ -27,6 +27,14 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+## [0.79.2] - 2026-12-25
+
+### Added
+- `Themia.ETax.Withholding`: pure, deterministic, zero-I/O RD Version 2.0 (16/06/2568) withholding e-Filing writer, validator, and filename generator for PND3, PND3A, and PND53 (`WithholdingEFilingWriter`, `WithholdingEFilingHeader`, `WithholdingEFilingPayeeEntry`, `WithholdingEFilingItem`, `WithholdingEFilingAddress`, `WithholdingEFilingOptions`, `WithholdingEFilingResult`, #607). Preserves `/` in `HouseNo`, `Soi`, `MooNo`, and `RoomNo`; defaults to UTF-8 without BOM (opt-in `EmitUtf8Bom`); rejects negative tax amounts; keeps `WithholdingFilingCsv` and `WithholdingCertificateSnapshot` untouched.
+
+### Fixed
+- SMTP outcome test server timing race (#606, test-only).
+
 ## [0.79.1] - 2026-12-23
 
 ### Fixed
