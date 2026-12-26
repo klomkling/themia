@@ -253,4 +253,107 @@ public class BeamOptionsTests
         var client = provider.GetRequiredService<BeamPaymentClient>();
         Assert.Same(client, provider.GetRequiredService<BeamPaymentClient>());
     }
+
+    [Fact]
+    public void Playground_and_production_have_distinct_default_checkout_hosts()
+    {
+        Assert.Equal("playground-pay.beamcheckout.com", BeamOptions.PlaygroundCheckoutHost);
+        Assert.Equal("pay.beamcheckout.com", BeamOptions.ProductionCheckoutHost);
+        Assert.Equal(BeamOptions.PlaygroundCheckoutHost, BeamOptions.CheckoutHostFor(BeamEnvironment.Playground));
+        Assert.Equal(BeamOptions.ProductionCheckoutHost, BeamOptions.CheckoutHostFor(BeamEnvironment.Production));
+        Assert.Throws<ArgumentOutOfRangeException>(() => BeamOptions.CheckoutHostFor((BeamEnvironment)99));
+    }
+
+    [Fact]
+    public void Default_checkout_hosts_enforce_strict_environment_isolation()
+    {
+        var playground = new BeamOptions { Environment = BeamEnvironment.Playground };
+        Assert.Equal([BeamOptions.PlaygroundCheckoutHost], playground.EffectiveCheckoutHosts());
+        Assert.True(playground.IsAllowedCheckoutUrl(new Uri("https://playground-pay.beamcheckout.com/m/1")));
+        Assert.True(playground.TryValidateCheckoutUrl("https://playground-pay.beamcheckout.com/m/1", out var pgUri));
+        Assert.Equal("https://playground-pay.beamcheckout.com/m/1", pgUri.AbsoluteUri);
+        Assert.False(playground.IsAllowedCheckoutUrl(new Uri("https://pay.beamcheckout.com/m/1")));
+        Assert.False(playground.TryValidateCheckoutUrl("https://pay.beamcheckout.com/m/1", out _));
+
+        var production = new BeamOptions { Environment = BeamEnvironment.Production };
+        Assert.Equal([BeamOptions.ProductionCheckoutHost], production.EffectiveCheckoutHosts());
+        Assert.True(production.IsAllowedCheckoutUrl(new Uri("https://pay.beamcheckout.com/m/1")));
+        Assert.True(production.TryValidateCheckoutUrl("https://pay.beamcheckout.com/m/1", out var prodUri));
+        Assert.Equal("https://pay.beamcheckout.com/m/1", prodUri.AbsoluteUri);
+        Assert.False(production.IsAllowedCheckoutUrl(new Uri("https://playground-pay.beamcheckout.com/m/1")));
+        Assert.False(production.TryValidateCheckoutUrl("https://playground-pay.beamcheckout.com/m/1", out _));
+    }
+
+    [Fact]
+    public void Explicit_checkout_hosts_replace_the_environment_default()
+    {
+        var options = new BeamOptions
+        {
+            Environment = BeamEnvironment.Playground,
+            CheckoutHosts = ["pay.beam.test"],
+        };
+
+        Assert.Equal(["pay.beam.test"], options.EffectiveCheckoutHosts());
+        Assert.True(options.IsAllowedCheckoutUrl(new Uri("https://pay.beam.test/m/1")));
+        Assert.True(options.TryValidateCheckoutUrl("https://pay.beam.test/m/1", out _));
+        Assert.False(options.IsAllowedCheckoutUrl(new Uri("https://playground-pay.beamcheckout.com/m/1")));
+        Assert.False(options.IsAllowedCheckoutUrl(new Uri("https://pay.beamcheckout.com/m/1")));
+    }
+
+    [Fact]
+    public void Undefined_environment_without_checkout_host_override_fails_closed()
+    {
+        var options = new BeamOptions { Environment = (BeamEnvironment)99 };
+
+        Assert.False(options.IsAllowedCheckoutUrl(new Uri("https://playground-pay.beamcheckout.com/m/1")));
+        Assert.False(options.TryValidateCheckoutUrl("https://pay.beamcheckout.com/m/1", out var validated));
+        Assert.Null(validated);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("*.beamcheckout.com")]
+    [InlineData("https://pay.beamcheckout.com")]
+    [InlineData("pay.beamcheckout.com.")]
+    [InlineData("pay.beamcheckout.com:443")]
+    [InlineData("127.0.0.1")]
+    [InlineData("user:s3cret@evil.test")]
+    public void An_invalid_checkout_host_fails_startup_validation_without_echoing_the_value(string badHost)
+    {
+        var failures = string.Join(" ", Failures(o => o.CheckoutHosts = [badHost]));
+
+        Assert.Contains("CheckoutHosts", failures, StringComparison.Ordinal);
+        if (badHost.Trim().Length > 0)
+        {
+            Assert.DoesNotContain(badHost, failures, StringComparison.Ordinal);
+        }
+        Assert.DoesNotContain("s3cret", failures, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Null_checkout_hosts_list_fails_startup_validation()
+    {
+        var failures = string.Join(" ", Failures(o => o.CheckoutHosts = null!));
+
+        Assert.Contains("CheckoutHosts", failures, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void An_undefined_environment_without_a_base_address_override_fails_startup_validation()
+    {
+        var failures = string.Join(" ", Failures(o => o.Environment = (BeamEnvironment)99));
+
+        Assert.Contains("Environment", failures, StringComparison.Ordinal);
+        Assert.Contains("Playground", failures, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Valid_checkout_hosts_override_passes_startup_validation()
+    {
+        using var provider = Provider(o => o.CheckoutHosts = ["pay.beam.test"]);
+
+        var options = provider.GetRequiredService<IOptions<BeamOptions>>().Value;
+        Assert.Equal(["pay.beam.test"], options.CheckoutHosts);
+    }
 }

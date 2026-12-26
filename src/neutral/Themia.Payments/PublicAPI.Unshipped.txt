@@ -224,3 +224,8 @@ Themia.Payments.Charge.PaidMethod.get -> Themia.Payments.PaymentMethod?
 Themia.Payments.Charge.PaidMethod.init -> void
 Themia.Payments.Charge.PaidChannel.get -> string?
 Themia.Payments.Charge.PaidChannel.init -> void
+Themia.Payments.HostedCheckoutUrl
+static Themia.Payments.HostedCheckoutUrl.IsAllowed(System.Uri? url, System.Collections.Generic.IEnumerable<string!>! allowedHosts) -> bool
+static Themia.Payments.HostedCheckoutUrl.IsAllowed(string? rawUrl, System.Collections.Generic.IEnumerable<string!>! allowedHosts) -> bool
+static Themia.Payments.HostedCheckoutUrl.IsValidHost(string? host) -> bool
+static Themia.Payments.HostedCheckoutUrl.TryValidate(string? rawUrl, System.Collections.Generic.IEnumerable<string!>! allowedHosts, out System.Uri? validatedUri) -> bool

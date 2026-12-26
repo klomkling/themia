@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace Themia.Payments.Beam;
 
 /// <summary>Credentials and environment for the Beam adapter.</summary>
@@ -5,6 +7,12 @@ public sealed class BeamOptions
 {
     /// <summary>The configuration section these bind from.</summary>
     public const string SectionName = "Payments:Beam";
+
+    /// <summary>Default hosted checkout host for <see cref="BeamEnvironment.Playground"/>.</summary>
+    public const string PlaygroundCheckoutHost = "playground-pay.beamcheckout.com";
+
+    /// <summary>Default hosted checkout host for <see cref="BeamEnvironment.Production"/>.</summary>
+    public const string ProductionCheckoutHost = "pay.beamcheckout.com";
 
     /// <summary>The merchant id, used as the Basic-auth user.</summary>
     public string MerchantId { get; set; } = "";
@@ -24,6 +32,14 @@ public sealed class BeamOptions
     /// key are sent to this address, so only set it for an environment you control.
     /// </summary>
     public Uri? BaseAddress { get; set; }
+
+    /// <summary>
+    /// Optional replacement allowlist of exact ASCII DNS host names permitted for Beam hosted checkout redirects.
+    /// When empty, <see cref="EffectiveCheckoutHosts"/> returns only the single default host for
+    /// <see cref="Environment"/> (<see cref="PlaygroundCheckoutHost"/> or <see cref="ProductionCheckoutHost"/>).
+    /// When non-empty, these hosts replace (rather than extend) the environment default.
+    /// </summary>
+    public List<string> CheckoutHosts { get; set; } = [];
 
     /// <summary>
     /// The base64 HMAC key from Lighthouse, used to verify webhooks. Never logged. Optional, but when set it
@@ -46,4 +62,50 @@ public sealed class BeamOptions
         BeamEnvironment.Production => new Uri("https://api.beamcheckout.com"),
         _ => throw new ArgumentOutOfRangeException(nameof(environment)),
     };
+
+    /// <summary>The default hosted checkout host for an environment.</summary>
+    /// <param name="environment">The environment.</param>
+    /// <returns>Its hosted checkout host name.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="environment"/> is not a defined <see cref="BeamEnvironment"/>.</exception>
+    public static string CheckoutHostFor(BeamEnvironment environment) => environment switch
+    {
+        BeamEnvironment.Playground => PlaygroundCheckoutHost,
+        BeamEnvironment.Production => ProductionCheckoutHost,
+        _ => throw new ArgumentOutOfRangeException(nameof(environment)),
+    };
+
+    /// <summary>
+    /// Returns the effective hosted checkout host allowlist: <see cref="CheckoutHosts"/> when non-empty,
+    /// otherwise a single-element list containing <see cref="CheckoutHostFor(BeamEnvironment)"/> for <see cref="Environment"/>.
+    /// </summary>
+    /// <returns>The effective hosted checkout hosts.</returns>
+    public IReadOnlyList<string> EffectiveCheckoutHosts() =>
+        CheckoutHosts is { Count: > 0 } ? CheckoutHosts : [CheckoutHostFor(Environment)];
+
+    /// <summary>
+    /// Returns <see langword="true"/> when <paramref name="url"/> is a valid HTTPS hosted checkout URL whose host
+    /// matches <see cref="EffectiveCheckoutHosts"/>.
+    /// </summary>
+    /// <param name="url">The redirect URL to validate.</param>
+    /// <returns><see langword="true"/> if <paramref name="url"/> is trusted; otherwise <see langword="false"/>.</returns>
+    public bool IsAllowedCheckoutUrl([NotNullWhen(true)] Uri? url) =>
+        (CheckoutHosts is { Count: > 0 } || Enum.IsDefined(Environment))
+        && HostedCheckoutUrl.IsAllowed(url, EffectiveCheckoutHosts());
+
+    /// <summary>
+    /// Attempts to parse and validate <paramref name="rawUrl"/> against <see cref="EffectiveCheckoutHosts"/>.
+    /// </summary>
+    /// <param name="rawUrl">The raw redirect URL text to validate.</param>
+    /// <param name="validatedUri">When this method returns <see langword="true"/>, the validated absolute <see cref="Uri"/>; otherwise <see langword="null"/>.</param>
+    /// <returns><see langword="true"/> if <paramref name="rawUrl"/> is trusted; otherwise <see langword="false"/>.</returns>
+    public bool TryValidateCheckoutUrl(string? rawUrl, [NotNullWhen(true)] out Uri? validatedUri)
+    {
+        if (CheckoutHosts is not { Count: > 0 } && !Enum.IsDefined(Environment))
+        {
+            validatedUri = null;
+            return false;
+        }
+
+        return HostedCheckoutUrl.TryValidate(rawUrl, EffectiveCheckoutHosts(), out validatedUri);
+    }
 }
