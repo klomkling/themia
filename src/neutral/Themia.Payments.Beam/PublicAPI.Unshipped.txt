@@ -90,3 +90,11 @@ Themia.Payments.Beam.BeamPaymentClient.GetPaymentLinkAsync(string! paymentLinkId
 Themia.Payments.Beam.BeamPaymentClient.DisablePaymentLinkAsync(string! paymentLinkId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Themia.Payments.Beam.BeamPaymentClient.VerifyQrSlipAsync(string! rawQrContent, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.Payments.Beam.BeamSlipVerification!>!
 Themia.Payments.Beam.BeamPaymentClient.VerifyQrSlipAsync(System.IO.Stream! image, string! fileName, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.Payments.Beam.BeamSlipVerification!>!
+const Themia.Payments.Beam.BeamOptions.PlaygroundCheckoutHost = "playground-pay.beamcheckout.com" -> string!
+const Themia.Payments.Beam.BeamOptions.ProductionCheckoutHost = "pay.beamcheckout.com" -> string!
+Themia.Payments.Beam.BeamOptions.CheckoutHosts.get -> System.Collections.Generic.List<string!>!
+Themia.Payments.Beam.BeamOptions.CheckoutHosts.set -> void
+static Themia.Payments.Beam.BeamOptions.CheckoutHostFor(Themia.Payments.Beam.BeamEnvironment environment) -> string!
+Themia.Payments.Beam.BeamOptions.EffectiveCheckoutHosts() -> System.Collections.Generic.IReadOnlyList<string!>!
+Themia.Payments.Beam.BeamOptions.IsAllowedCheckoutUrl(System.Uri? url) -> bool
+Themia.Payments.Beam.BeamOptions.TryValidateCheckoutUrl(string? rawUrl, out System.Uri? validatedUri) -> bool

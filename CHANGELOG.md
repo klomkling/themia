@@ -27,6 +27,12 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+## [0.79.3] - 2026-12-26
+
+### Added
+- `Themia.Payments`: `HostedCheckoutUrl` strict HTTPS + plain ASCII DNS host allowlist validator (`IsValidHost`, `IsAllowed`, `TryValidate`) closing open-redirect and parser-differential bypasses (credentials, empty-userinfo `@`, WHATWG backslash `\`, non-default/malformed ports, trailing/leading/double dots, `%2e`, IP/hex/numeric-TLD literals, subdomains/suffixes, wildcards, IDN/fullwidth/ideographic-dot homographs, and control characters).
+- `Themia.Payments.Beam`: `BeamOptions` hosted checkout host defaults (`PlaygroundCheckoutHost`, `ProductionCheckoutHost`, `CheckoutHostFor`), optional replacement `CheckoutHosts`, environment-isolated helpers (`EffectiveCheckoutHosts`, `IsAllowedCheckoutUrl`, `TryValidateCheckoutUrl`), and startup `BeamCheckoutHostsValidator` (never echoing raw values).
+
 ## [0.79.2] - 2026-12-25
 
 ### Added

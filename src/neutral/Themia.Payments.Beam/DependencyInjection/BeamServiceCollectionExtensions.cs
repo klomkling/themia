@@ -37,6 +37,7 @@ public static class BeamServiceCollectionExtensions
             .ValidateOnStart();
 
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<BeamOptions>, BeamBaseAddressValidator>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<BeamOptions>, BeamCheckoutHostsValidator>());
 
         services.AddHttpClient(BeamPaymentGateway.HttpClientName, (sp, client) =>
         {
