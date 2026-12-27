@@ -27,6 +27,12 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+## [0.82.0] - 2026-12-27
+
+### Removed
+- **(breaking)** Dropped **MySQL and MariaDB** support across Themia (#616): removed all 10 `*.MySql` packages and 3 `*MySql*` test projects, `MySqlConnector`, `FluentMigrator.Runner.MySql`, `Testcontainers.MySql`, `Testcontainers.MariaDb`, and MySQL/MariaDB branches across migrations, dialects, and tests. Fork from tag `v0.81.0` for the last release supporting MySQL/MariaDB on `net10.0` (with `MySqlConnector 3.1.0`).
+- **(breaking)** Removed enum members `DatabaseProviderNames.MySql`, `SequenceEngine.MySql`, `AuditEngine.MySql`, `MigrationEngine.MySql` (`Postgres = 0`, `SqlServer = 2` remain pinned), and internal `AlertSqlFlavor.MySql`.
+
 ## [0.81.0] - 2026-12-27
 
 ### Changed
