@@ -171,4 +171,41 @@ public sealed class TaxDocumentTypstDataAbbreviatedV1Tests
         Assert.Equal(TypstTaxDocumentTemplateCatalog.AbbreviatedVersion, stored!.TemplateVersion);
         Assert.DoesNotContain("logoSha256", stored.SnapshotJson, StringComparison.Ordinal);
     }
+
+    [Theory]
+    [InlineData(TaxDocumentKind.CreditNote)]
+    [InlineData(TaxDocumentKind.DebitNote)]
+    public async Task TaxDocumentService_IssueAsync_ShouldReturnValidationFailed_ForAbbreviatedNotesUnderTaxV2(TaxDocumentKind kind)
+    {
+        var store = new InMemoryTaxDocumentStore();
+        var numbers = new FakeNumberSource();
+        var templates = new TaxDocumentTemplateOptions { TemplateVersion = "tax/v2" };
+        var service = new TaxDocumentService(
+            store,
+            numbers,
+            new SelectiveRenderer(v => v is "tax/v2" or "taxabb/v1" or "taxnote/v2"),
+            new TaxDocumentValidationOptions(),
+            templates,
+            new OptionsTaxDocumentLogoSource(templates),
+            new TypstTaxDocumentTemplateCatalog(),
+            TimeProvider.System,
+            NullLogger<TaxDocumentService>.Instance);
+
+        var note = Samples.AdjustmentNote(kind, kind == TaxDocumentKind.CreditNote ? 200_000 : 100_000, kind == TaxDocumentKind.CreditNote ? 100_000 : 200_000) with
+        {
+            Form = TaxDocumentForm.Abbreviated,
+        };
+
+        await using var tx = new InMemoryTaxDocumentStore.FakeTransaction();
+        var result = await service.IssueAsync(tx, new IssueTaxDocumentRequest
+        {
+            Key = new TaxDocumentKey(kind, $"abb_note_{kind}"),
+            SellerId = "seller-1",
+            Snapshot = note,
+        });
+
+        Assert.Equal(TaxDocumentIssueOutcome.ValidationFailed, result.Outcome);
+        Assert.Contains(result.Errors, e => e.Code == TaxDocumentValidationCode.NotAllowed && e.Field == "form");
+        Assert.Equal(0, numbers.Calls);
+    }
 }

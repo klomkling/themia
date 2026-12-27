@@ -25,7 +25,14 @@ with the *why* and concrete upgrade steps.
 **Why.** Allow Typst-only apps to drop `Themia.Pdf`, `PuppeteerSharp`, and Chromium binaries entirely from their dependency graph and container images, and support abbreviated tax invoices (§86/6) natively in Typst.
 
 **How to upgrade.**
-- **Typst-only apps:** keep `Themia.ETax`, `Themia.ETax.Typst`, `Themia.ETax.Withholding`; delete `<PackageReference Include="Themia.Pdf" />`, remove `AddThemiaETaxRendering()`, call `AddThemiaETaxDocuments(configure, configureValidation)` + `AddThemiaETaxTypst()` + `AddThemiaETaxWithholdingRendering()`, and configure `"tax/v2"` / `"wht/v1"`.
+- **Pre-flight check (historical rows):** before dropping `Themia.ETax.Chromium` / `Themia.Pdf`, check whether your database holds any historical rows stamped with legacy template versions (tax `"1"`–`"7"` or WHT `"1"`/`"2"`), including pending outbox rows awaiting send or reprints:
+  ```sql
+  SELECT DISTINCT template_version FROM tax_documents;
+  SELECT DISTINCT template_version FROM withholding_certificates;
+  ```
+  On a Typst-only host (without `Themia.ETax.Chromium`), historical tax `"1"`–`"7"` and WHT `"1"`/`"2"` rows **cannot be rendered** (reprints and pending outbox sends fail closed with `InvalidOperationException`). If any legacy rows exist and must remain printable in-app, keep referencing `Themia.ETax.Chromium` and registering `AddThemiaETaxRendering` / `AddThemiaETaxWithholdingChromiumRendering`.
+- **Typst-only apps:** keep `Themia.ETax`, `Themia.ETax.Typst`, `Themia.ETax.Withholding`; delete `<PackageReference Include="Themia.Pdf" />`, remove `AddThemiaETaxRendering()`, call `AddThemiaETaxDocuments(configure, configureValidation)` + `AddThemiaETaxTypst()` + `AddThemiaETaxWithholdingRendering()`, and configure `"tax/v2"` and `"wht/v1"`.
+  - **Note on WHT default:** `WithholdingTemplates.CurrentVersion` remains `"2"`, so a Typst-only host using defaults fails closed when resolving `WithholdingCertificateService`. Call `ConfigureThemiaETaxWithholdingTemplates(o => o.TemplateVersion = WithholdingTemplates.TypstVersion)` explicitly.
 - **Apps or offline tools that still render legacy HTML templates (`"1"`–`"7"` / WHT `"1"`–`"2"`):** add `<PackageReference Include="Themia.ETax.Chromium" />`, call `AddThemiaETaxRendering(configurePdf)` and/or `AddThemiaETaxWithholdingChromiumRendering(configurePdf)`, and construct `ChromiumWithholdingPdfRenderer` when calling `WithholdingCertificateRenderer` directly.
 
 ## 0.79.0

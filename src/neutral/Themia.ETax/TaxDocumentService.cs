@@ -256,7 +256,7 @@ public sealed class TaxDocumentService
         var errors = TaxDocumentSnapshotValidator.Validate(snapshot, _validation).ToList();
         if (snapshot.Kind != key.Kind)
             errors.Add(new TaxDocumentValidationError(TaxDocumentValidationCode.Malformed, "kind"));
-        if (Enum.IsDefined(key.Kind) && Enum.IsDefined(snapshot.Form))
+        if (Enum.IsDefined(key.Kind) && Enum.IsDefined(snapshot.Form) && Array.IndexOf(IssuablePairs, (key.Kind, snapshot.Form)) >= 0)
             errors.AddRange(CatalogErrors(snapshot, _templates.StoredVersionOf(_catalog, key.Kind, snapshot.Form)));
         return errors;
     }

@@ -88,4 +88,23 @@ public sealed class DocumentRegistrationTests
         Assert.Null(sp.GetService<Themia.Pdf.IVersionedPdfRenderer>());
         Assert.Throws<InvalidOperationException>(() => sp.GetRequiredService<TaxDocumentService>());
     }
+
+    [Fact]
+    public void AddThemiaETaxDocuments_BeforeAddThemiaETaxRendering_WithoutTypst_ShouldResolveLegacyRenderer()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSingleton<ITaxDocumentStore>(new InMemoryTaxDocumentStore());
+        services.AddSingleton<ITaxDocumentNumberSource, StubNumbers>();
+        services.AddSingleton<ITaxDocumentMailer, StubMailer>();
+        services.AddThemiaETaxDocuments(o => o.RevenueDepartmentAddress = "rd@example.test");
+        services.AddThemiaETaxRendering();
+        using var sp = services.BuildServiceProvider();
+
+        var renderer = sp.GetRequiredService<ITaxDocumentPdfRenderer>();
+        Assert.IsType<TaxDocumentRenderer>(renderer);
+        Assert.True(renderer.Supports("1"));
+        Assert.True(renderer.Supports("6"));
+        Assert.NotNull(sp.GetRequiredService<TaxDocumentService>());
+    }
 }

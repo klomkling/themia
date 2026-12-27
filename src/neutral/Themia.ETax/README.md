@@ -1,7 +1,7 @@
 # Themia.ETax
 
 Neutral core for Thai tax invoices, credit/debit notes and e-Tax (route A, e-Tax by Email). Targets `net8.0` and `net10.0`.
-No database, no HTTP: it holds the parts every issuing app must agree on, and it prints PDFs through `Themia.Pdf`.
+No database, no HTTP: it holds the parts every issuing app must agree on, with no Chromium or `Themia.Pdf` dependency. Render via `Themia.ETax.Typst` (recommended) or opt-in `Themia.ETax.Chromium` (legacy HTML templates `"1"`–`"7"`).
 
 - **`TaxDocumentSnapshot`**: everything a document prints, frozen at issue (money in satang, rates in basis points).
   `TaxDocumentSnapshotSerializer` writes it as deterministic, ASCII-only versioned JSON and hashes the exact text
