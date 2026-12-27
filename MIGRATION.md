@@ -10,6 +10,25 @@ with the *why* and concrete upgrade steps.
 - Each entry states: **What changed**, **Why**, and **How to upgrade** (before → after).
 - Non-breaking changes are *not* listed here — see the CHANGELOG.
 
+## 0.83.0
+
+### SQL Server support removed — Themia is now PostgreSQL-only (breaking)
+
+**What changed.**
+- Removed all 11 dedicated `*.SqlServer` packages (`Themia.Framework.Data.Dapper.SqlServer`, `Themia.Framework.Data.EFCore.SqlServer`, `Themia.Modules.Notifications.SqlServer`, `Themia.AspNetCore.DataProtection.SqlServer`, `Themia.Audit.SqlServer`, `Themia.Challenges.SqlServer`, `Themia.Content.SqlServer`, `Themia.Conversations.SqlServer`, `Themia.Data.Migrations.SqlServer`, `Themia.Exceptional.SqlServer`, `Themia.Messaging.SqlServer`) and 6 `*SqlServer*` integration test projects (#618).
+- Removed `FluentMigrator.Runner.SqlServer`, `Microsoft.EntityFrameworkCore.SqlServer`, `Microsoft.Data.SqlClient`, `Testcontainers.MsSql`, and the transitive `System.Security.Cryptography.Pkcs` pin from `Directory.Packages.props`.
+- Removed enum members `DatabaseProviderNames.SqlServer`, `SequenceEngine.SqlServer`, `AuditEngine.SqlServer`, `MigrationEngine.SqlServer`, internal `AlertSqlFlavor.SqlServer`, and internal `MigrationLock.TextKey`/`TextKeyPrefix`.
+- Removed SQL Server branches, DDL (`SqlServerDdl`/`SqlServerDrop`), `InternalsVisibleTo`, and tests (`PinTokenHashBinaryCollationMigration` remains as a PostgreSQL-only no-op to preserve migration ledger sequence).
+
+**Why.** All active ecosystem consumers run PostgreSQL on `.NET 10`. Removing SQL Server eliminates `Microsoft.Data.SqlClient` CVE pin maintenance, heavy `Testcontainers.MsSql` CI runtime, and cross-dialect parity overhead.
+
+**How to upgrade.**
+- **PostgreSQL apps:** update packages normally; you may also remove any transitive security pins that existed solely for `Microsoft.Data.SqlClient`.
+- **Apps requiring SQL Server (or other dropped targets):** stay pinned on or fork from the corresponding tag:
+  - Last release with **`.NET 8` (`net8.0`)** + MySQL/MariaDB (patched `MySqlConnector 3.1.0`) + SQL Server: **`v0.80.1`**
+  - Last release with **MySQL / MariaDB** (`net10.0`, patched `MySqlConnector 3.1.0`): **`v0.81.0`**
+  - Last release with **SQL Server** (`net10.0`): **`v0.82.0`**
+
 ## 0.82.0
 
 ### MySQL and MariaDB support removed (breaking)
