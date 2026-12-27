@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
     <PackageId>Themia.Exceptional.MySql</PackageId>
     <Description>MySQL dialect + MySqlConnector driver + FluentMigrator runner for Themia.Exceptional.</Description>
   </PropertyGroup>

@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- Neutral cross-framework package: MUST include net8.0 (cross-framework reuse). -->
-    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
     <PackageId>Themia.Payments.TwoCTwoP</PackageId>
     <Description>2C2P PGW 4.3 (Redirect API) adapter for Themia.Payments's IPaymentGateway: JWT-signed payment token requests, inquiry, refund and backend-notification verification.</Description>
     <!-- Version is inherited from Directory.Build.props (shared). Do not set it here. -->

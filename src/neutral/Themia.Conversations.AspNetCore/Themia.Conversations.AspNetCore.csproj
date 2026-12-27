@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- Neutral cross-framework package: MUST include net8.0 (cross-framework reuse). -->
-    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
     <PackageId>Themia.Conversations.AspNetCore</PackageId>
     <Description>HTTP surface for Themia.Conversations: minimal-API endpoints for the guest link exchange, listing, posting (JSON and multipart), read marks and attachment download, with a per-conversation guest cookie, a CSRF header, boundary validation and built-in rate limits. The host supplies identity; the package never decides it.</Description>
     <PackageTags>themia;conversations;chat;aspnetcore;guest</PackageTags>

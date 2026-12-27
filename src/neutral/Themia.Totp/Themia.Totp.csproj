@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- Neutral cross-framework package: MUST include net8.0 (cross-framework reuse). -->
-    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
     <PackageId>Themia.Totp</PackageId>
     <Description>Neutral TOTP core (RFC 6238): secret generation, otpauth provisioning URIs, and verification with the single-use replay guard a hand-rolled implementation omits.</Description>
     <!-- Version is inherited from Directory.Build.props (shared). Do not set it here. -->

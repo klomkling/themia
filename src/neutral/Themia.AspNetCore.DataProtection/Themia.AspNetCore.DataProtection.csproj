@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- Neutral cross-framework package: MUST include net8.0 (cross-framework reuse). -->
-    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
     <PackageId>Themia.AspNetCore.DataProtection</PackageId>
     <Description>Shared Data Protection key store for multi-instance apps: an IXmlRepository over a Dapper store with a per-DB dialect strategy and FluentMigrator schema.</Description>
     <!-- Version is inherited from Directory.Build.props (shared). Do not set it here. -->
@@ -12,7 +11,6 @@
   <ItemGroup>
     <PackageReference Include="Dapper" />
     <PackageReference Include="FluentMigrator" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers">

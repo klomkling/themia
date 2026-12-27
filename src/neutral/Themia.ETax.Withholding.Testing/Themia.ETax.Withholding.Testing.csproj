@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
     <PackageId>Themia.ETax.Withholding.Testing</PackageId>
     <Description>Conformance tests for Themia.ETax.Withholding's IWithholdingCertificateStore: inherit the abstract class from your own xUnit project, supply a store factory, and your store gets the same key, cancel and payer-scope semantics as every other adopter's.</Description>
     <PackageTags>themia;etax;withholding;testing;xunit</PackageTags>

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>Themia.Pdf.Typst</RootNamespace>
     <PackageId>Themia.Pdf.Typst</PackageId>
     <Description>Themia neutral Typst PDF renderer — runs the pinned typst CLI out of process with Sarabun bundled, byte-deterministic for a given input. Stateless; no tenant or database dependency, and no Chromium.</Description>

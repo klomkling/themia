@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- Neutral cross-framework package: MUST include net8.0 (cross-framework reuse). -->
-    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
     <PackageId>Themia.Notifications.Line</PackageId>
     <Description>LINE Messaging API sender: push a text message and link with a retry key, probe whether a user is reachable, typed results and capped retries. Writes no logs and keeps LINE user ids out of HttpClient logging and tracing.</Description>
     <!-- Version is inherited from Directory.Build.props (shared). Do not set it here. -->

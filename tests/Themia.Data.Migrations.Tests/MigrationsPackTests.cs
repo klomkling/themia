@@ -85,8 +85,7 @@ public sealed class MigrationsPackTests
             using var nuspecStream = nuspecEntry.Open();
             var nuspec = XDocument.Load(nuspecStream);
 
-            // net8.0;net10.0 (neutral cross-framework package, per CLAUDE.md's target-framework policy),
-            // so the nuspec carries one <group> per TFM. Assert every group, not just the first: a
+            // The nuspec carries a <group> per TFM (net10.0). Assert every group, not just the first: a
             // driver could in principle leak back into only one leg.
             var groups = nuspec.Descendants().Where(e => e.Name.LocalName == "group").ToArray();
             Assert.NotEmpty(groups);
@@ -140,7 +139,7 @@ public sealed class MigrationsPackTests
     /// </summary>
     public static TheoryData<string, string> DriverFreePackages() => new()
     {
-        { "Themia.Exceptional", "net8.0;net10.0" },
+        { "Themia.Exceptional", "net10.0" },
         { "Themia.Scheduling", "net10.0" },
     };
 

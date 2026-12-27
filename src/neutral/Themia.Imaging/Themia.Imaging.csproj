@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- Neutral cross-framework package: MUST include net8.0 (cross-framework reuse). -->
-    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
     <PackageId>Themia.Imaging</PackageId>
     <Description>Neutral image-processing core: downscale, bake in EXIF orientation, strip metadata, and re-encode — with the decompression-bomb guard a hand-rolled processor omits.</Description>
     <!-- Version is inherited from Directory.Build.props (shared). Do not set it here. -->

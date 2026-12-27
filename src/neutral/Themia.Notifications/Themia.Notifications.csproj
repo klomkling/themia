@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>Themia.Notifications</RootNamespace>
     <PackageId>Themia.Notifications</PackageId>
     <Description>Themia neutral notification sending core — channel senders (email/SMS/push) with Handlebars.Net templating, an SMTP provider, an HTTP-SMS base, and dev logger stubs. Stateless; no tenant or database dependency.</Description>

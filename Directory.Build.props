@@ -3,7 +3,7 @@
   <!--
     Repo-wide build + package settings for all Themia projects.
     NOTE: TargetFrameworks is deliberately NOT set here — it varies per layer
-    (neutral cores = net8.0;net10.0, framework/modules = net10.0). Each csproj
+    (neutral cores and framework/modules = net10.0). Each csproj
     sets its own. Tests override GenerateDocumentationFile/IsPackable.
   -->
 
