@@ -24,6 +24,7 @@ public sealed class DocumentRegistrationTests
         services.AddSingleton<ITaxDocumentStore>(new InMemoryTaxDocumentStore());
         services.AddSingleton<ITaxDocumentNumberSource, StubNumbers>();
         services.AddSingleton<ITaxDocumentMailer, StubMailer>();
+        services.AddThemiaETaxRendering();
         services.AddThemiaETaxDocuments(o => o.RevenueDepartmentAddress = "rd@example.test");
         using var sp = services.BuildServiceProvider();
 
@@ -42,6 +43,7 @@ public sealed class DocumentRegistrationTests
         services.AddScoped<ITaxDocumentStore>(_ => new InMemoryTaxDocumentStore());
         services.AddScoped<ITaxDocumentNumberSource, StubNumbers>();
         services.AddScoped<ITaxDocumentMailer, StubMailer>();
+        services.AddThemiaETaxRendering();
         services.AddThemiaETaxDocuments(o => o.RevenueDepartmentAddress = "rd@example.test");
         using var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
         using var scope = provider.CreateScope();
@@ -69,5 +71,40 @@ public sealed class DocumentRegistrationTests
             o.MaxAttempts = options.MaxAttempts;
             o.BatchSize = options.BatchSize;
         }));
+    }
+
+    [Fact]
+    public void AddThemiaETaxDocuments_WithoutAnyRenderer_ShouldFailClosedWhenResolvingService()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSingleton<ITaxDocumentStore>(new InMemoryTaxDocumentStore());
+        services.AddSingleton<ITaxDocumentNumberSource, StubNumbers>();
+        services.AddSingleton<ITaxDocumentMailer, StubMailer>();
+        services.AddThemiaETaxDocuments(o => o.RevenueDepartmentAddress = "rd@example.test");
+        using var sp = services.BuildServiceProvider();
+
+        Assert.False(sp.GetRequiredService<ITaxDocumentPdfRenderer>().Supports("1"));
+        Assert.Null(sp.GetService<Themia.Pdf.IVersionedPdfRenderer>());
+        Assert.Throws<InvalidOperationException>(() => sp.GetRequiredService<TaxDocumentService>());
+    }
+
+    [Fact]
+    public void AddThemiaETaxDocuments_BeforeAddThemiaETaxRendering_WithoutTypst_ShouldResolveLegacyRenderer()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSingleton<ITaxDocumentStore>(new InMemoryTaxDocumentStore());
+        services.AddSingleton<ITaxDocumentNumberSource, StubNumbers>();
+        services.AddSingleton<ITaxDocumentMailer, StubMailer>();
+        services.AddThemiaETaxDocuments(o => o.RevenueDepartmentAddress = "rd@example.test");
+        services.AddThemiaETaxRendering();
+        using var sp = services.BuildServiceProvider();
+
+        var renderer = sp.GetRequiredService<ITaxDocumentPdfRenderer>();
+        Assert.IsType<TaxDocumentRenderer>(renderer);
+        Assert.True(renderer.Supports("1"));
+        Assert.True(renderer.Supports("6"));
+        Assert.NotNull(sp.GetRequiredService<TaxDocumentService>());
     }
 }

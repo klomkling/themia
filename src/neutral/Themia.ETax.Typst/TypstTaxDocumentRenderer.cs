@@ -4,14 +4,15 @@ using Themia.Pdf.Typst;
 namespace Themia.ETax.Typst;
 
 /// <summary>
-/// Prints a stored <c>tax/v2</c> (receipt / tax invoice) or <c>taxnote/v2</c> (credit / debit note) document with the Typst modules of
-/// <c>Themia.Pdf.Typst</c>. The data comes from <see cref="TaxDocumentTypstData"/>; the creation instant is the issue date, so a re-render of an issued
-/// document is byte-identical under the same <c>RendererVersion</c>. <see cref="TaxDocumentPdfNormaliser"/> is not used: Typst output has no dates to rewrite.
+/// Prints a stored <c>tax/v2</c> (full receipt / tax invoice), <c>taxabb/v1</c> (abbreviated receipt / tax invoice), or <c>taxnote/v2</c> (credit / debit note)
+/// document with the Typst modules of <c>Themia.Pdf.Typst</c>. The data comes from <see cref="TaxDocumentTypstData"/>; the creation instant is the issue date, so a
+/// re-render of an issued document is byte-identical under the same <c>RendererVersion</c>. <see cref="TaxDocumentPdfNormaliser"/> is not used: Typst output has no dates to rewrite.
 /// </summary>
 public sealed class TypstTaxDocumentRenderer : ITypstTaxDocumentRenderer
 {
     // The entry points are part of the issued document: a change here changes the bytes of every re-render, so it is a new module version, never an edit.
     internal const string TaxMainSource = "#import \"/themia/tax/v2/tax.typ\": tax-document\n#tax-document(json(\"data.json\"))\n";
+    internal const string AbbreviatedMainSource = "#import \"/themia/taxabb/v1/taxabb.typ\": taxabb-document\n#taxabb-document(json(\"data.json\"))\n";
     internal const string NoteMainSource = "#import \"/themia/taxnote/v2/taxnote.typ\": taxnote-document\n#taxnote-document(json(\"data.json\"))\n";
 
     private readonly ITypstPdfRenderer _typst;
@@ -28,11 +29,10 @@ public sealed class TypstTaxDocumentRenderer : ITypstTaxDocumentRenderer
     }
 
     /// <inheritdoc />
-    public bool Supports(string templateVersion) =>
-        templateVersion is TypstTaxDocumentTemplateCatalog.ReceiptVersion or TypstTaxDocumentTemplateCatalog.NoteVersion;
+    public bool Supports(string templateVersion) => TypstTaxDocumentTemplateCatalog.IsTypst(templateVersion);
 
     /// <inheritdoc />
-    /// <exception cref="ArgumentException"><paramref name="templateVersion"/> is neither <c>tax/v2</c> nor <c>taxnote/v2</c>, or <paramref name="sellerId"/> is blank.</exception>
+    /// <exception cref="ArgumentException"><paramref name="templateVersion"/> is not a Typst template version, or <paramref name="sellerId"/> is blank.</exception>
     /// <exception cref="TaxDocumentLogoException">The snapshot records a logo the source does not hold.</exception>
     /// <exception cref="NotSupportedException">The snapshot is not printable by the module (the catalog is meant to refuse it at issue time).</exception>
     public async Task<TaxDocumentRender> RenderForSellerAsync(
@@ -43,15 +43,23 @@ public sealed class TypstTaxDocumentRenderer : ITypstTaxDocumentRenderer
         if (!Supports(templateVersion))
             throw new ArgumentException($"Template version '{templateVersion}' is not printed by the Typst renderer.", nameof(templateVersion));
 
-        var logo = snapshot.LogoSha256 is { } sha
-            ? await _logos.FindAsync(sellerId, sha, ct).ConfigureAwait(false) ?? throw new TaxDocumentLogoException(sha)
-            : null;
+        TypstDocument document;
+        if (templateVersion == TypstTaxDocumentTemplateCatalog.AbbreviatedVersion)
+        {
+            document = Compose(AbbreviatedMainSource, TaxDocumentTypstData.ForTaxAbbreviatedV1(snapshot, marker));
+        }
+        else
+        {
+            var logo = snapshot.LogoSha256 is { } sha
+                ? await _logos.FindAsync(sellerId, sha, ct).ConfigureAwait(false) ?? throw new TaxDocumentLogoException(sha)
+                : null;
 
-        var receipt = templateVersion == TypstTaxDocumentTemplateCatalog.ReceiptVersion;
-        var data = receipt
-            ? TaxDocumentTypstData.ForTaxV2(snapshot, marker, logo)
-            : TaxDocumentTypstData.ForTaxNoteV2(snapshot, marker, logo);
-        var document = Compose(receipt ? TaxMainSource : NoteMainSource, data);
+            var receipt = templateVersion == TypstTaxDocumentTemplateCatalog.ReceiptVersion;
+            var data = receipt
+                ? TaxDocumentTypstData.ForTaxV2(snapshot, marker, logo)
+                : TaxDocumentTypstData.ForTaxNoteV2(snapshot, marker, logo);
+            document = Compose(receipt ? TaxMainSource : NoteMainSource, data);
+        }
 
         var rendered = await _typst.RenderAsync(document, ct).ConfigureAwait(false);
         return new TaxDocumentRender(rendered.Pdf, Convert.ToHexString(SHA256.HashData(rendered.Pdf)).ToLowerInvariant(), rendered.RendererVersion);

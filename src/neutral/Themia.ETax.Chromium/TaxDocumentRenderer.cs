@@ -5,11 +5,11 @@ using Themia.Pdf;
 namespace Themia.ETax;
 
 /// <summary>
-/// Renders a stored <see cref="TaxDocumentSnapshot"/> to a normalised PDF. Reads only the snapshot and the
-/// pinned template version, never today's VAT or withholding policy, so a later copy matches the original except
+/// Renders a stored <see cref="TaxDocumentSnapshot"/> to a normalised PDF using the legacy Handlebars/Chromium templates (<c>"1"</c> to <c>"7"</c>).
+/// Reads only the snapshot and the pinned template version, never today's VAT or withholding policy, so a later copy matches the original except
 /// for its marker. Does not validate (stored documents are never re-validated) and does not log.
 /// </summary>
-public sealed class TaxDocumentRenderer : ITaxDocumentPdfRenderer
+public sealed class TaxDocumentRenderer : ILegacyTaxDocumentPdfRenderer
 {
     private static readonly Lazy<string> FontCss = new(TaxDocumentRenderModel.FontFaceCss);
 
@@ -108,7 +108,7 @@ public sealed class TaxDocumentRenderer : ITaxDocumentPdfRenderer
         TaxDocumentSnapshot snapshot, string templateVersion, TaxDocumentMarker marker, CancellationToken ct = default) =>
         await RenderWithLogoAsync(snapshot, templateVersion, marker, logo: null, ct).ConfigureAwait(false);
 
-    /// <summary>Renders a snapshot like <see cref="RenderForSellerAsync"/>, printing <paramref name="logo"/> in the logo slot of the paged templates (versions <c>"4"</c> and <c>"5"</c>).</summary>
+    /// <summary>Renders a snapshot like <see cref="RenderForSellerAsync"/>, printing <paramref name="logo"/> in the logo slot of the paged templates (versions <c>"4"</c> to <c>"7"</c>).</summary>
     /// <param name="snapshot">The document content.</param>
     /// <param name="templateVersion">The version recorded on the document.</param>
     /// <param name="marker">Original, copy or cancelled copy.</param>
@@ -146,12 +146,12 @@ public sealed class TaxDocumentRenderer : ITaxDocumentPdfRenderer
         if (snapshot.Form == TaxDocumentForm.Abbreviated)
         {
             var abbreviatedModel = TaxDocumentRenderModel.Build(snapshot, marker, FontCss.Value, TaxDocumentTemplates.EtModeOf(templateVersion));
-            return Handlebars.Compile(TaxDocumentTemplates.GetAbbreviated())(abbreviatedModel);
+            return Handlebars.Compile(ChromiumTaxDocumentTemplates.GetAbbreviated())(abbreviatedModel);
         }
 
         var model = TaxDocumentTemplates.PageSizeOf(templateVersion) is { } size
             ? TaxDocumentPagedModel.Build(snapshot, marker, FontCss.Value, TaxDocumentTemplates.EtModeOf(templateVersion), logo, size)
             : TaxDocumentRenderModel.Build(snapshot, marker, FontCss.Value, TaxDocumentTemplates.EtModeOf(templateVersion));
-        return Handlebars.Compile(TaxDocumentTemplates.Get(templateVersion))(model);
+        return Handlebars.Compile(ChromiumTaxDocumentTemplates.Get(templateVersion))(model);
     }
 }

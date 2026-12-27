@@ -1,0 +1,16 @@
+#nullable enable
+Microsoft.Extensions.DependencyInjection.ThemiaETaxChromiumServiceCollectionExtensions
+static Microsoft.Extensions.DependencyInjection.ThemiaETaxChromiumServiceCollectionExtensions.AddThemiaETaxRendering(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Themia.Pdf.ThemiaPdfOptions!>? configurePdf = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Microsoft.Extensions.DependencyInjection.ThemiaETaxWithholdingChromiumRenderingExtensions
+static Microsoft.Extensions.DependencyInjection.ThemiaETaxWithholdingChromiumRenderingExtensions.AddThemiaETaxWithholdingChromiumRendering(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Themia.Pdf.ThemiaPdfOptions!>? configurePdf = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Themia.ETax.TaxDocumentRenderer
+Themia.ETax.TaxDocumentRenderer.RenderAsync(Themia.ETax.TaxDocumentSnapshot! snapshot, string! templateVersion, Themia.ETax.TaxDocumentMarker marker, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.ETax.TaxDocumentRender!>!
+Themia.ETax.TaxDocumentRenderer.RenderForSellerAsync(string! sellerId, Themia.ETax.TaxDocumentSnapshot! snapshot, string! templateVersion, Themia.ETax.TaxDocumentMarker marker, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.ETax.TaxDocumentRender!>!
+Themia.ETax.TaxDocumentRenderer.RenderWithLogoAsync(Themia.ETax.TaxDocumentSnapshot! snapshot, string! templateVersion, Themia.ETax.TaxDocumentMarker marker, Themia.ETax.TaxDocumentLogo? logo, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.ETax.TaxDocumentRender!>!
+Themia.ETax.TaxDocumentRenderer.Supports(string! templateVersion) -> bool
+Themia.ETax.TaxDocumentRenderer.TaxDocumentRenderer(Themia.Pdf.IVersionedPdfRenderer! pdf) -> void
+Themia.ETax.TaxDocumentRenderer.TaxDocumentRenderer(Themia.Pdf.IVersionedPdfRenderer! pdf, Themia.ETax.ITaxDocumentLogoSource! logos) -> void
+Themia.ETax.Withholding.ChromiumWithholdingPdfRenderer
+Themia.ETax.Withholding.ChromiumWithholdingPdfRenderer.ChromiumWithholdingPdfRenderer(Themia.Pdf.IVersionedPdfRenderer! pdf) -> void
+Themia.ETax.Withholding.ChromiumWithholdingPdfRenderer.RenderAsync(Themia.ETax.Withholding.WithholdingCertificateSnapshot! snapshot, string! templateVersion, Themia.ETax.Withholding.WithholdingCopy copy, Themia.ETax.Withholding.WithholdingRenderMode mode, Themia.ETax.Withholding.WithholdingSignatureImage? signature = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.ETax.TaxDocumentRender!>!
+Themia.ETax.Withholding.ChromiumWithholdingPdfRenderer.Supports(string? templateVersion) -> bool

@@ -3,7 +3,7 @@ namespace Themia.ETax;
 /// <summary>
 /// Turns a stored <see cref="TaxDocumentSnapshot"/> into a PDF with its evidence. <see cref="TaxDocumentSender"/> and
 /// <see cref="TaxDocumentService"/> render only through this seam, so an adopter can change the snapshot-to-PDF step
-/// without forking their lease, retry and evidence logic. The default is <see cref="TaxDocumentRenderer"/> (Chromium).
+/// without forking their lease, retry and evidence logic. Register <c>AddThemiaETaxTypst</c> for Typst or <c>Themia.ETax.Chromium</c> (<c>AddThemiaETaxRendering</c>) for legacy HTML templates.
 /// </summary>
 public interface ITaxDocumentPdfRenderer
 {

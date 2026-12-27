@@ -27,6 +27,18 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+### Added
+- `Themia.ETax.Chromium` (new opt-in legacy package, `net8.0;net10.0`): holds `TaxDocumentRenderer` (same `Themia.ETax` namespace), `AddThemiaETaxRendering`, `ChromiumWithholdingPdfRenderer`, `AddThemiaETaxWithholdingChromiumRendering`, and all embedded `.hbs` templates for legacy tax (`"1"`–`"7"`) and withholding (`"1"`, `"2"`) rendering.
+- `Themia.ETax` / `Themia.ETax.Withholding`: `ILegacyTaxDocumentPdfRenderer` and `ILegacyWithholdingPdfRenderer` seams so `Themia.ETax`, `Themia.ETax.Typst`, and `Themia.ETax.Withholding` have zero references to `Themia.Pdf`, `PuppeteerSharp`, or `Handlebars.Net`.
+- `Themia.Pdf.Typst`: new `taxabb/v1` module (`/themia/taxabb/v1/taxabb.typ`, 9 chars <= `varchar(10)`) for Thai Revenue Code §86/6 abbreviated tax invoice / receipt — no buyer card, ex-VAT line/subtotal labels, statutory VAT-included statement on the Grand Total bar, payment-method row, and `CancelledCopy` watermark.
+- `Themia.ETax`: `TaxDocumentTypstData.ForTaxAbbreviatedV1` (strips `"buyer"` PII, overrides `titleTh`/`titleEn`, keeps empty payment boxes and `CancelledCopy`, refuses notes/`Full`/`Discount`/`LogoSha256`/`WithheldSatang > 0`) and 3-arg `ITaxDocumentTemplateCatalog.StoredVersionFor(configuredVersion, kind, form)` default interface method.
+- `Themia.ETax.Typst`: `TypstTaxDocumentTemplateCatalog.AbbreviatedVersion` (`"taxabb/v1"`), standalone permutation-safe `AddThemiaETaxTypst()` sharing one `TaxDocumentTemplateOptions` instance via internal `AddThemiaETaxCoreTemplateServices()`.
+
+### Changed
+- **(breaking)** `Themia.ETax`: removed `ProjectReference` to `Themia.Pdf`, `PackageReference` to `Handlebars.Net`, embedded `tax-document.*.hbs` templates, `TaxDocumentRenderer`, and `AddThemiaETaxRendering` (moved to opt-in `Themia.ETax.Chromium`). `AddThemiaETaxDocuments` drops its `Action<ThemiaPdfOptions>? configurePdf` parameter and resolves `ILegacyTaxDocumentPdfRenderer` lazily, failing closed when no renderer is registered. `TaxDocumentService` constructor now validates all 4 issuable `(kind, form)` pairs (`(TaxInvoiceReceipt, Full/Abbreviated)`, `(CreditNote, Full)`, `(DebitNote, Full)`) while keeping `HasLogoSlot` validation on the 3 `Full` pairs. See [MIGRATION.md](MIGRATION.md).
+- **(breaking)** `Themia.ETax.Withholding`: removed `PackageReference` to `Handlebars.Net` and embedded `withholding-certificate.*.hbs` templates (moved to opt-in `Themia.ETax.Chromium`). Replaced `WithholdingCertificateRenderer(IVersionedPdfRenderer[, ITypstPdfRenderer])` constructors with `(ITypstPdfRenderer)` and `(ITypstPdfRenderer?, ILegacyWithholdingPdfRenderer?)`. `AddThemiaETaxWithholdingRendering()` drops `Action<ThemiaPdfOptions>? configurePdf` and registers via explicit factory lambda, failing closed when no backend supports the configured version. See [MIGRATION.md](MIGRATION.md).
+- **(breaking)** `Themia.ETax.Typst`: `AddThemiaETaxTypst()` no longer requires `AddThemiaETaxDocuments` or Chromium to be registered; legacy template versions (`"1"`–`"7"`) fail closed (`Supports(_) == false`) on Typst-only hosts. See [MIGRATION.md](MIGRATION.md).
+
 ## [0.79.3] - 2026-12-26
 
 ### Added

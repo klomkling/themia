@@ -16,24 +16,6 @@ public static class TaxDocumentTemplates
     /// </summary>
     public const string LatestVersion = "3";
 
-    private static readonly Lazy<string> Version1 = new(() =>
-        System.Text.Encoding.UTF8.GetString(TaxDocumentFonts.ReadBytes("Templates.tax-document.v1.hbs")));
-
-    private static readonly Lazy<string> Version2 = new(() =>
-        System.Text.Encoding.UTF8.GetString(TaxDocumentFonts.ReadBytes("Templates.tax-document.v2.hbs")));
-
-    private static readonly Lazy<string> Version6 = new(() =>
-        System.Text.Encoding.UTF8.GetString(TaxDocumentFonts.ReadBytes("Templates.tax-document.v6.hbs")));
-
-    private static readonly Lazy<string> Version4 = new(() =>
-        System.Text.Encoding.UTF8.GetString(TaxDocumentFonts.ReadBytes("Templates.tax-document.v4.hbs")));
-
-    private static readonly Lazy<string> Abbreviated = new(() =>
-        System.Text.Encoding.UTF8.GetString(TaxDocumentFonts.ReadBytes("Templates.tax-document.abbreviated.hbs")));
-
-    /// <summary>The single-sheet template every abbreviated document renders with, whatever version it records: it has no buyer block and no payment or withholding rows.</summary>
-    internal static string GetAbbreviated() => Abbreviated.Value;
-
     /// <summary>The paper of a paged version ("4" A4 portrait, "5" A5 landscape); <see langword="null"/> for the single-sheet versions "1" to "3".</summary>
     internal static TaxDocumentPageSize? PageSizeOf(string templateVersion) => templateVersion switch
     {
@@ -66,14 +48,5 @@ public static class TaxDocumentTemplates
     {
         "3" or "4" or "5" or "6" or "7" => ThaiBahtTextEtMode.TensOnly,
         _ => ThaiBahtTextEtMode.Always,
-    };
-
-    internal static string Get(string templateVersion) => templateVersion switch
-    {
-        "1" => Version1.Value,
-        "2" or "3" => Version2.Value,
-        "4" or "5" => Version4.Value,
-        "6" or "7" => Version6.Value,
-        _ => throw new ArgumentException($"Unknown tax document template version '{templateVersion}'.", nameof(templateVersion)),
     };
 }

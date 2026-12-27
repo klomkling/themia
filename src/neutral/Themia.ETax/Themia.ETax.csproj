@@ -11,6 +11,9 @@
     <InternalsVisibleTo Include="Themia.ETax.IntegrationTests" />
     <!-- The withholding certificate renderer prints through the same fonts, number/date formatting, print options and PDF normaliser. -->
     <InternalsVisibleTo Include="Themia.ETax.Withholding" />
+    <!-- Typst and Chromium packages share internal template options, unconfigured renderer placeholder, and render models. -->
+    <InternalsVisibleTo Include="Themia.ETax.Typst" />
+    <InternalsVisibleTo Include="Themia.ETax.Chromium" />
     <!-- The Typst spike builds its data from the same paged model the Handlebars template reads. -->
     <InternalsVisibleTo Include="Themia.Pdf.Typst.Spike" />
   </ItemGroup>
@@ -19,18 +22,9 @@
     <EmbeddedResource Include="Fonts/Sarabun-Regular.ttf" LogicalName="Fonts.Sarabun-Regular.ttf" />
     <EmbeddedResource Include="Fonts/Sarabun-Bold.ttf" LogicalName="Fonts.Sarabun-Bold.ttf" />
     <EmbeddedResource Include="Fonts/OFL.txt" LogicalName="Fonts.OFL.txt" />
-    <EmbeddedResource Include="Templates/tax-document.v1.hbs" LogicalName="Templates.tax-document.v1.hbs" />
-    <EmbeddedResource Include="Templates/tax-document.v2.hbs" LogicalName="Templates.tax-document.v2.hbs" />
-    <EmbeddedResource Include="Templates/tax-document.v4.hbs" LogicalName="Templates.tax-document.v4.hbs" />
-    <EmbeddedResource Include="Templates/tax-document.v6.hbs" LogicalName="Templates.tax-document.v6.hbs" />
-    <EmbeddedResource Include="Templates/tax-document.abbreviated.hbs" LogicalName="Templates.tax-document.abbreviated.hbs" />
     <None Include="Fonts/OFL.txt" Pack="true" PackagePath="licenses/Sarabun-OFL.txt" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../Themia.Pdf/Themia.Pdf.csproj" />
-  </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="Handlebars.Net" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
     <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers">

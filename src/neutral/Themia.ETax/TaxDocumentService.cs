@@ -23,6 +23,14 @@ public sealed class TaxDocumentService
 
     private const int MaxStoredTemplateVersionLength = 10;
 
+    private static readonly (TaxDocumentKind Kind, TaxDocumentForm Form)[] IssuablePairs =
+    [
+        (TaxDocumentKind.TaxInvoiceReceipt, TaxDocumentForm.Full),
+        (TaxDocumentKind.TaxInvoiceReceipt, TaxDocumentForm.Abbreviated),
+        (TaxDocumentKind.CreditNote, TaxDocumentForm.Full),
+        (TaxDocumentKind.DebitNote, TaxDocumentForm.Full),
+    ];
+
     /// <summary>Creates the service.</summary>
     /// <param name="store">The app's store.</param>
     /// <param name="numbers">The gapless number source.</param>
@@ -113,13 +121,13 @@ public sealed class TaxDocumentService
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _numbers = numbers ?? throw new ArgumentNullException(nameof(numbers));
         _renderer = renderer ?? throw new ArgumentNullException(nameof(renderer));
-        foreach (var kind in Enum.GetValues<TaxDocumentKind>())
+        foreach (var (kind, form) in IssuablePairs)
         {
-            var stored = _templates.StoredVersionOf(_catalog, kind);
+            var stored = _templates.StoredVersionOf(_catalog, kind, form);
             if (stored.Length > MaxStoredTemplateVersionLength)
-                throw new InvalidOperationException($"Template version '{stored}' ({kind}) is {stored.Length} characters; the stored column holds at most {MaxStoredTemplateVersionLength}.");
+                throw new InvalidOperationException($"Template version '{stored}' ({kind}, {form}) is {stored.Length} characters; the stored column holds at most {MaxStoredTemplateVersionLength}.");
             if (!_catalog.IsSupported(stored) || !_renderer.Supports(stored))
-                throw new InvalidOperationException($"The registered {nameof(ITaxDocumentPdfRenderer)} cannot print template version '{stored}' ({kind}); register the renderer for it.");
+                throw new InvalidOperationException($"The registered {nameof(ITaxDocumentPdfRenderer)} cannot print template version '{stored}' ({kind}, {form}); register the renderer for it.");
         }
         _validation = validation ?? throw new ArgumentNullException(nameof(validation));
         _clock = clock ?? throw new ArgumentNullException(nameof(clock));
@@ -173,7 +181,7 @@ public sealed class TaxDocumentService
 
         // Before the number: a source that fails must not leave a taken number (a hole in a gapless sequence) behind.
         // The stored version is per kind; the configured (family) id never reaches a row. The kind is defined here: validation above refused anything else.
-        var storedVersion = _templates.StoredVersionOf(_catalog, request.Key.Kind);
+        var storedVersion = _templates.StoredVersionOf(_catalog, request.Key.Kind, draft.Form);
         var logo = draft.Form == TaxDocumentForm.Abbreviated || !_catalog.HasLogoSlot(storedVersion)
             ? null
             : await _logos.GetCurrentAsync(request.SellerId, ct).ConfigureAwait(false);
@@ -248,8 +256,8 @@ public sealed class TaxDocumentService
         var errors = TaxDocumentSnapshotValidator.Validate(snapshot, _validation).ToList();
         if (snapshot.Kind != key.Kind)
             errors.Add(new TaxDocumentValidationError(TaxDocumentValidationCode.Malformed, "kind"));
-        if (Enum.IsDefined(key.Kind))
-            errors.AddRange(CatalogErrors(snapshot, _templates.StoredVersionOf(_catalog, key.Kind)));
+        if (Enum.IsDefined(key.Kind) && Enum.IsDefined(snapshot.Form) && Array.IndexOf(IssuablePairs, (key.Kind, snapshot.Form)) >= 0)
+            errors.AddRange(CatalogErrors(snapshot, _templates.StoredVersionOf(_catalog, key.Kind, snapshot.Form)));
         return errors;
     }
 

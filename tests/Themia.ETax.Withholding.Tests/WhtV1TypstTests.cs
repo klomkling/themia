@@ -69,7 +69,7 @@ public sealed class WhtV1TypstTests
     private static async Task<TaxDocumentRender> RenderAsync(
         ITypstPdfRenderer typst, WithholdingCertificateSnapshot snapshot, WithholdingCopy copy = WithholdingCopy.Copy1,
         WithholdingRenderMode mode = WithholdingRenderMode.Issued, WithholdingSignatureImage? signature = null) =>
-        await new WithholdingCertificateRenderer(new ThrowingChromium(), typst)
+        await new WithholdingCertificateRenderer(typst, new ChromiumWithholdingPdfRenderer(new ThrowingChromium()))
             .RenderAsync(snapshot, WithholdingTemplates.TypstVersion, copy, mode, signature);
 
     // The message carries the full hash: xunit truncates long strings in a plain Assert.Equal diff.
@@ -107,7 +107,7 @@ public sealed class WhtV1TypstTests
     {
         var typst = new CapturingTypst();
 
-        var render = await new WithholdingCertificateRenderer(new ThrowingChromium(), typst)
+        var render = await new WithholdingCertificateRenderer(typst, new ChromiumWithholdingPdfRenderer(new ThrowingChromium()))
             .RenderStoredAsync(Stored(WithholdingCertificateState.Cancelled), WithholdingCopy.Copy1, WithholdingRenderMode.Issued);
 
         using var json = JsonDocument.Parse(typst.Document!.DataJson);
@@ -121,7 +121,7 @@ public sealed class WhtV1TypstTests
         var typst = new CapturingTypst();
         var record = Stored(WithholdingCertificateState.Issued, new WithholdingSignatureImage(SignatureFixtures.Png).Sha256);
 
-        var ex = await Assert.ThrowsAsync<WithholdingSignatureException>(() => new WithholdingCertificateRenderer(new ThrowingChromium(), typst)
+        var ex = await Assert.ThrowsAsync<WithholdingSignatureException>(() => new WithholdingCertificateRenderer(typst, new ChromiumWithholdingPdfRenderer(new ThrowingChromium()))
             .RenderStoredAsync(record, WithholdingCopy.Copy1, WithholdingRenderMode.Issued, new WithholdingSignatureImage(SignatureFixtures.Jpeg)));
 
         Assert.Equal(WithholdingSignatureFailure.DifferentImage, ex.Failure);
@@ -188,7 +188,7 @@ public sealed class WhtV1TypstTests
     [Fact]
     public async Task Render_ShouldThrowNamingTheRegistration_WhenNoTypstRendererIsGiven()
     {
-        var sut = new WithholdingCertificateRenderer(new ThrowingChromium());
+        var sut = new WithholdingCertificateRenderer(typst: null, new ChromiumWithholdingPdfRenderer(new ThrowingChromium()));
 
         var ex = await Assert.ThrowsAsync<InvalidOperationException>(() =>
             sut.RenderAsync(Samples.Valid(), WithholdingTemplates.TypstVersion, WithholdingCopy.Copy1, WithholdingRenderMode.Issued));
@@ -200,12 +200,36 @@ public sealed class WhtV1TypstTests
     public async Task Render_ShouldNotTouchTypst_WhenTemplateIsAChromiumVersion()
     {
         var typst = new CapturingTypst();
-        var sut = new WithholdingCertificateRenderer(new ThrowingChromium(), typst);
+        var sut = new WithholdingCertificateRenderer(typst, new ChromiumWithholdingPdfRenderer(new ThrowingChromium()));
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             sut.RenderAsync(Samples.Valid(), "2", WithholdingCopy.Copy1, WithholdingRenderMode.Issued));
 
         Assert.Null(typst.Document);
+    }
+
+    [Fact]
+    public async Task Render_ShouldFailClosedOnLegacyVersions_WhenConstructedTypstOnly()
+    {
+        var typst = new CapturingTypst();
+        var sut = new WithholdingCertificateRenderer(typst);
+
+        Assert.True(sut.Supports(WithholdingTemplates.TypstVersion));
+        Assert.False(sut.Supports("1"));
+        Assert.False(sut.Supports("2"));
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            sut.RenderAsync(Samples.Valid(), "2", WithholdingCopy.Copy1, WithholdingRenderMode.Issued));
+        Assert.Contains("Themia.ETax.Chromium", ex.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Supports_ShouldBeFalseForAllVersions_WhenBothBackendsAreNull()
+    {
+        var sut = new WithholdingCertificateRenderer(typst: null, legacy: null);
+
+        Assert.False(sut.Supports(WithholdingTemplates.TypstVersion));
+        Assert.False(sut.Supports("1"));
+        Assert.False(sut.Supports("2"));
     }
 
     [Fact]

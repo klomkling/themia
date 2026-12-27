@@ -79,7 +79,7 @@ public sealed class TemplateVersion1GoldenTests
     public void Html_ShouldMatchTheGolden_BecauseVersion1MustNeverChange(string name, string expectedSha256)
     {
         var (snapshot, copy, mode, signature) = Fixture(name);
-        var html = new WithholdingCertificateRenderer(new NoPdf()).RenderHtml(snapshot, "1", copy, mode, signature);
+        var html = new ChromiumWithholdingPdfRenderer(new NoPdf()).RenderHtml(snapshot, "1", copy, mode, signature);
 
         Assert.Equal(expectedSha256, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(html))).ToLowerInvariant());
     }
@@ -87,7 +87,7 @@ public sealed class TemplateVersion1GoldenTests
     [Fact]
     public void PrintOptions_ShouldMatchTheGolden_BecauseTheyAreHalfOfWhatVersion1Prints()
     {
-        var o = WithholdingCertificateRenderer.PrintOptions;
+        var o = ChromiumWithholdingPdfRenderer.PrintOptions;
         var text = $"{o.PaperFormat}|{o.PrintBackground}|{o.Tagged}|{o.MarginTop}|{o.MarginBottom}|{o.MarginLeft}|{o.MarginRight}";
 
         Assert.Equal("A4|True|False|8mm|8mm|8mm|8mm", text);

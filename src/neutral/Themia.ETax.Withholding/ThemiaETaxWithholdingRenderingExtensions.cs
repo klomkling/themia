@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Themia.Pdf;
 using Themia.ETax.Withholding;
+using Themia.Pdf.Typst;
 
 namespace Microsoft.Extensions.DependencyInjection;
 
@@ -8,18 +8,17 @@ namespace Microsoft.Extensions.DependencyInjection;
 public static class ThemiaETaxWithholdingRenderingExtensions
 {
     /// <summary>
-    /// Registers <see cref="WithholdingCertificateRenderer"/> and the Puppeteer PDF renderer it prints through
-    /// (<c>IVersionedPdfRenderer</c> resolves to it even when the app registers its own <c>IPdfRenderer</c>).
+    /// Registers <see cref="WithholdingCertificateRenderer"/> over whichever backends are registered (<see cref="ITypstPdfRenderer"/> for <c>wht/v1</c>
+    /// and/or <see cref="ILegacyWithholdingPdfRenderer"/> from <c>Themia.ETax.Chromium</c> for <c>"1"</c> and <c>"2"</c>). Does not register Chromium or <c>Themia.Pdf</c>.
     /// </summary>
     /// <param name="services">The service collection.</param>
-    /// <param name="configurePdf">Optional PDF renderer configuration (Chromium path, concurrency).</param>
-    public static IServiceCollection AddThemiaETaxWithholdingRendering(
-        this IServiceCollection services, Action<ThemiaPdfOptions>? configurePdf = null)
+    public static IServiceCollection AddThemiaETaxWithholdingRendering(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
 
-        services.AddThemiaPdf(configurePdf);
-        services.TryAddSingleton<WithholdingCertificateRenderer>();
+        services.TryAddSingleton(sp => new WithholdingCertificateRenderer(
+            sp.GetService<ITypstPdfRenderer>(),
+            sp.GetService<ILegacyWithholdingPdfRenderer>()));
         return services;
     }
 }

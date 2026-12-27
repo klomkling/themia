@@ -37,7 +37,7 @@ public sealed class TemplateVersion2Tests
     {
         Assert.Equal(
             "b8dd7fbf30dd2d7d477c6caf533288d6fec38f283e518f1f6f604ebc8f15fe61",
-            Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(TaxDocumentTemplates.Get("2")))).ToLowerInvariant());
+            Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(ChromiumTaxDocumentTemplates.Get("2")))).ToLowerInvariant());
     }
 
     private static string HtmlOf(TaxDocumentSnapshot snapshot, string version) =>
@@ -112,8 +112,8 @@ public sealed class TemplateVersion2Tests
         Assert.False(TaxDocumentTemplates.IsSupported(null));
         Assert.Equal("1", TaxDocumentTemplates.CurrentVersion);
         Assert.Equal("3", TaxDocumentTemplates.LatestVersion);
-        Assert.Equal(TaxDocumentTemplates.Get("2"), TaxDocumentTemplates.Get("3"));
-        Assert.Throws<ArgumentException>(() => TaxDocumentTemplates.Get("8"));
+        Assert.Equal(ChromiumTaxDocumentTemplates.Get("2"), ChromiumTaxDocumentTemplates.Get("3"));
+        Assert.Throws<ArgumentException>(() => ChromiumTaxDocumentTemplates.Get("8"));
     }
 
     [Fact]

@@ -21,7 +21,7 @@ public sealed partial class WithholdingChromiumEqualityTests(ITestOutputHelper o
     {
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddThemiaETaxWithholdingRendering(o =>
+        services.AddThemiaETaxWithholdingChromiumRendering(o =>
         {
             o.MaxConcurrency = maxConcurrency;
             ChromiumPath.Apply(o);
@@ -36,9 +36,9 @@ public sealed partial class WithholdingChromiumEqualityTests(ITestOutputHelper o
 
     private static Task<PdfRenderResult> RawRender(IServiceProvider host, WithholdingCertificateSnapshot snapshot)
     {
-        var html = host.GetRequiredService<WithholdingCertificateRenderer>()
+        var html = host.GetRequiredService<ChromiumWithholdingPdfRenderer>()
             .RenderHtml(snapshot, WithholdingTemplates.CurrentVersion, WithholdingCopy.Copy1, WithholdingRenderMode.Issued);
-        return host.GetRequiredService<IVersionedPdfRenderer>().RenderHtmlWithVersionAsync(html, WithholdingCertificateRenderer.PrintOptions);
+        return host.GetRequiredService<IVersionedPdfRenderer>().RenderHtmlWithVersionAsync(html, ChromiumWithholdingPdfRenderer.PrintOptions);
     }
 
     [Fact]

@@ -235,7 +235,7 @@ public sealed partial class TaxDocumentRendererTests
         // labels, print options) is pinned by TemplateVersion1GoldenTests.
         Assert.Equal(
             "3aa6f5309cb8060cb7c9244a82112dd95ad766693983182c9ec85f078d8a8bde",
-            Sha256Hex(Encoding.UTF8.GetBytes(TaxDocumentTemplates.Get("1"))));
+            Sha256Hex(Encoding.UTF8.GetBytes(ChromiumTaxDocumentTemplates.Get("1"))));
         Assert.Equal("226d4f368fbc0457990ddef2692679badfd2c1a4e89e5ac4d43c10ba7743b2f1", Sha256Hex(TaxDocumentFonts.Regular));
         Assert.Equal("d38308ca27d067b9a1b79006337c1f9a66c29aa016d96a9d88d3801da7fa83b9", Sha256Hex(TaxDocumentFonts.Bold));
     }

@@ -45,18 +45,40 @@ public sealed class RegistrationTests
     }
 
     [Fact]
-    public void AddThemiaETaxWithholdingRendering_ShouldResolveTheRenderer_AndThePdfRendererItPrintsThrough()
+    public void AddThemiaETaxWithholdingRendering_ShouldResolveWithoutChromium_AndFailClosedOnAllVersionsWhenNoBackendRegistered()
     {
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddThemiaETaxWithholdingRendering();
         using var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
 
-        Assert.NotNull(provider.GetRequiredService<WithholdingCertificateRenderer>());
+        var renderer = provider.GetRequiredService<WithholdingCertificateRenderer>();
+        Assert.Null(provider.GetService<Themia.Pdf.IVersionedPdfRenderer>());
+        Assert.False(renderer.Supports("1"));
+        Assert.False(renderer.Supports("2"));
+        Assert.False(renderer.Supports(WithholdingTemplates.TypstVersion));
+    }
+
+    [Fact]
+    public void AddThemiaETaxWithholdingChromiumRendering_ShouldResolveTheRenderer_AndThePdfRendererItPrintsThrough()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddThemiaETaxWithholdingChromiumRendering();
+        using var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+
+        var renderer = provider.GetRequiredService<WithholdingCertificateRenderer>();
         Assert.NotNull(provider.GetRequiredService<Themia.Pdf.IVersionedPdfRenderer>());
+        Assert.True(renderer.Supports("1"));
+        Assert.True(renderer.Supports("2"));
+        Assert.False(renderer.Supports(WithholdingTemplates.TypstVersion));
     }
 
     [Fact]
     public void AddThemiaETaxWithholdingRendering_ShouldRejectANullCollection() =>
         Assert.Throws<ArgumentNullException>(() => ((IServiceCollection)null!).AddThemiaETaxWithholdingRendering());
+
+    [Fact]
+    public void AddThemiaETaxWithholdingChromiumRendering_ShouldRejectANullCollection() =>
+        Assert.Throws<ArgumentNullException>(() => ((IServiceCollection)null!).AddThemiaETaxWithholdingChromiumRendering());
 }
