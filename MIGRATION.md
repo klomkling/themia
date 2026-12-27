@@ -10,7 +10,38 @@ with the *why* and concrete upgrade steps.
 - Each entry states: **What changed**, **Why**, and **How to upgrade** (before → after).
 - Non-breaking changes are *not* listed here — see the CHANGELOG.
 
-## Unreleased (0.80.0)
+## 0.82.0
+
+### MySQL and MariaDB support removed (breaking)
+
+**What changed.**
+- Removed all 10 dedicated `*.MySql` packages (`Themia.Framework.Data.Dapper.MySql`, `Themia.Modules.Notifications.MySql`, `Themia.AspNetCore.DataProtection.MySql`, `Themia.Audit.MySql`, `Themia.Challenges.MySql`, `Themia.Content.MySql`, `Themia.Conversations.MySql`, `Themia.Data.Migrations.MySql`, `Themia.Exceptional.MySql`, `Themia.Messaging.MySql`) and 3 `*MySql*` integration test projects (#616).
+- Removed `MySqlConnector`, `FluentMigrator.Runner.MySql`, `Testcontainers.MySql`, and `Testcontainers.MariaDb` from central package management and `Themia.Framework.Data.Sequences`. (`Microsoft.Extensions.*` remains aligned at `10.0.16`.)
+- Removed enum members `DatabaseProviderNames.MySql`, `SequenceEngine.MySql`, `AuditEngine.MySql`, `MigrationEngine.MySql` (`Postgres = 0` and `SqlServer = 2` remain pinned), and internal `AlertSqlFlavor.MySql`.
+- Removed MySQL/MariaDB branches across migrations, dialects, DI extensions, and tests.
+
+**Why.** Themia is maintained as a public MIT monorepo focused on PostgreSQL (all active consumers run PostgreSQL). Maintaining unused MySQL/MariaDB drivers, CVE exposure (`MySqlConnector`), and Testcontainers slowed CI and increased maintenance overhead.
+
+**How to upgrade.**
+- **PostgreSQL / SQL Server apps:** update packages normally; remove any unused references to `*.MySql` packages. If you relied on `MySql` enum members, switch to `Postgres` or `SqlServer`.
+- **Apps requiring MySQL / MariaDB:** stay pinned on or fork from tag **`v0.81.0`** (last release supporting MySQL/MariaDB on `net10.0`, including the `MySqlConnector 3.1.0` fix for `CVE-2026-160212`), or implement the dialect interfaces externally.
+
+## 0.81.0
+
+### `.NET 8` (`net8.0`) target framework removed (breaking)
+
+**What changed.**
+- All 96 multitargeted packages now target **`net10.0` only** (#614).
+- Removed redundant explicit `PackageReference` items (`NU1510` on `net10.0`) from `Themia.Audit`, `Themia.AspNetCore.DataProtection`, and `Themia.Exceptional`.
+- Collapsed conditional `net8.0`/`net10.0` pins in `Directory.Packages.props` (`System.Security.Cryptography.Pkcs` → `10.0.13`, `Microsoft.AspNetCore.TestHost` → `10.0.9`), dropped `8.0.x` SDK entries from CI workflows, and removed `.github/dependabot-nuget/Manifest.Net8.csproj`.
+
+**Why.** `.NET 8` reached EOL in November 2026 and all ecosystem consumers already run `net10.0`. Dropping `net8.0` halves build/test legs and removes dual-version package pinning.
+
+**How to upgrade.**
+- **Apps on `net10.0`:** update packages normally — no code changes required.
+- **Apps still on `net8.0`:** upgrade the host app to `net10.0`, or stay pinned on / fork from tag **`v0.80.1`** (last release supporting `net8.0`, including the `MySqlConnector 3.1.0` fix for `CVE-2026-160212`).
+
+## 0.80.0
 
 ### Typst-only DI & `Themia.Pdf` decoupling (breaking)
 
