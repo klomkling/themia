@@ -27,6 +27,12 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+## [0.80.1] - 2026-12-27
+
+### Security
+- **`MySqlConnector`** bumped `2.6.2` → `3.1.0` to remediate **CVE-2026-160212** (CVSS 4.0: 9.1, improper TLS certificate validation / MITM relay affecting `2.4.0`–`3.0.0`, #612).
+- Aligned `Microsoft.Extensions.*` packages from `10.0.9` → `10.0.16` as required by `MySqlConnector 3.1.0` (`Logging.Abstractions` / `DependencyInjection.Abstractions >= 10.0.16`).
+
 ## [0.80.0] - 2026-12-27
 
 ### Added
