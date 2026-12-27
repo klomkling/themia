@@ -32,7 +32,7 @@ public sealed record MeResponse(Guid? UserId, bool IsAuthenticated, string? Tena
 
 /// <summary>
 /// Abstract base for in-process HTTP integration tests covering the full JWT auth flow.
-/// Concrete subclasses supply the data peer (EF or Dapper, PG or SqlServer).
+/// Concrete subclasses supply the data peer (EF or Dapper on PostgreSQL).
 /// </summary>
 public abstract partial class AuthFlowConformanceTests : IAsyncLifetime
 {

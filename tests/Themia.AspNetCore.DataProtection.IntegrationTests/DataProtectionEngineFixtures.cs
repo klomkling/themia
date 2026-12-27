@@ -1,4 +1,3 @@
-using Testcontainers.MsSql;
 using Testcontainers.PostgreSql;
 
 using Themia.AspNetCore.DataProtection.Migrations;
@@ -10,9 +9,9 @@ namespace Themia.AspNetCore.DataProtection.IntegrationTests;
 
 /// <summary>
 /// One real container per engine, shared across every test class for that engine via xUnit's
-/// collection-fixture mechanism (<see cref="PostgresDataProtectionCollection"/> and its SQL Server
-/// sibling) — the Postgres collection is joined by both <see cref="DataProtectionKeyStorePostgresTests"/>
-/// and <see cref="DataProtectionSchemaProbeTests"/> — instead of each test class/method starting its own.
+/// collection-fixture mechanism (<see cref="PostgresDataProtectionCollection"/>) — joined by both
+/// <see cref="DataProtectionKeyStorePostgresTests"/> and <see cref="DataProtectionSchemaProbeTests"/> —
+/// instead of each test class/method starting its own.
 /// The schema migration runs once, here, in <see cref="InitializeAsync"/>.
 /// <para>
 /// Test isolation no longer comes from a fresh container: <see cref="DataProtectionKeyStoreTestsBase"/>
@@ -66,28 +65,6 @@ public sealed class PostgresDataProtectionFixture : DataProtectionEngineFixture
     protected override async Task StopContainerAsync() => await container.DisposeAsync();
 }
 
-/// <summary>SQL Server fixture: one <c>mssql/server:2022-CU14-ubuntu-22.04</c> container shared by every
-/// SQL Server test class in this assembly.</summary>
-public sealed class SqlServerDataProtectionFixture : DataProtectionEngineFixture
-{
-    // MsSqlBuilder 4.12.0: parameterless ctor is [Obsolete] as error — must pass image explicitly.
-    private readonly MsSqlContainer container =
-        new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-CU14-ubuntu-22.04").Build();
-
-    /// <inheritdoc />
-    protected override MigrationEngine Engine => MigrationEngine.SqlServer;
-
-    /// <inheritdoc />
-    protected override async Task<string> StartContainerAsync()
-    {
-        await container.StartAsync();
-        return container.GetConnectionString();
-    }
-
-    /// <inheritdoc />
-    protected override async Task StopContainerAsync() => await container.DisposeAsync();
-}
-
 /// <summary>xUnit collection tying every PostgreSQL test class in this assembly to one shared
 /// <see cref="PostgresDataProtectionFixture"/> container instance.</summary>
 [CollectionDefinition(Name)]
@@ -95,13 +72,4 @@ public sealed class PostgresDataProtectionCollection : ICollectionFixture<Postgr
 {
     /// <summary>The collection name test classes reference via <c>[Collection(Name)]</c>.</summary>
     public const string Name = "Postgres DataProtection";
-}
-
-/// <summary>xUnit collection tying every SQL Server test class in this assembly to one shared
-/// <see cref="SqlServerDataProtectionFixture"/> container instance.</summary>
-[CollectionDefinition(Name)]
-public sealed class SqlServerDataProtectionCollection : ICollectionFixture<SqlServerDataProtectionFixture>
-{
-    /// <summary>The collection name test classes reference via <c>[Collection(Name)]</c>.</summary>
-    public const string Name = "SqlServer DataProtection";
 }

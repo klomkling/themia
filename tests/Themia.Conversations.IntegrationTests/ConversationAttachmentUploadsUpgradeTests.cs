@@ -103,8 +103,3 @@ public abstract class ConversationAttachmentUploadsUpgradeTests(ConversationEngi
 [Collection(PostgresConversationCollection.Name)]
 [Trait("Category", "Integration")]
 public sealed class PostgresConversationAttachmentUploadsUpgradeTests(PostgresConversationFixture fixture) : ConversationAttachmentUploadsUpgradeTests(fixture);
-
-
-[Collection(SqlServerConversationCollection.Name)]
-[Trait("Category", "Integration")]
-public sealed class SqlServerConversationAttachmentUploadsUpgradeTests(SqlServerConversationFixture fixture) : ConversationAttachmentUploadsUpgradeTests(fixture);

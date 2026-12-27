@@ -56,5 +56,5 @@ public static class AlertServiceCollectionExtensions
         sp.GetRequiredService<IExceptionalSqlDialect>() as IExceptionAlertSqlDialect
         ?? throw new InvalidOperationException(
             "Exception alerts are enabled, but the registered IExceptionalSqlDialect does not implement " +
-            nameof(IExceptionAlertSqlDialect) + ". Use the PostgreSQL or SQL Server provider, or implement it on a custom dialect.");
+            nameof(IExceptionAlertSqlDialect) + ". Use the PostgreSQL provider, or implement it on a custom dialect.");
 }

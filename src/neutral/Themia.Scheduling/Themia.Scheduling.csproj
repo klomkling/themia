@@ -12,13 +12,9 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Quartz" />
-    <!-- No ADO driver here on purpose. Npgsql and Microsoft.Data.SqlClient were named explicitly while
-         the connection factory constructed those types directly; that reasoning rested on their being
-         "already in the graph via Themia.Data.Migrations", which stopped being true when the engine
-         split moved them out (coord #0116/#0117), leaving this package as the path that put
-         Microsoft.IdentityModel.* and Azure.Identity into a PostgreSQL-only adopter's image
-         (coord #0126). The factory now routes through IMigrationEngineAdapter.CreateConnection, so the
-         driver comes from whichever single Themia.Data.Migrations.{Engine} package the adopter chose. -->
+    <!-- No ADO driver here on purpose: the connection factory routes through
+         IMigrationEngineAdapter.CreateConnection, so the driver comes from
+         Themia.Data.Migrations.PostgreSql. -->
     <PackageReference Include="Dapper" />
     <PackageReference Include="Quartz.Serialization.SystemTextJson" />
     <PackageReference Include="Quartz.Extensions.Hosting" />

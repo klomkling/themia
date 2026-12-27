@@ -5,7 +5,7 @@ namespace Themia.Modules.Identity.Migrations;
 
 /// <summary>Creates <c>identity.session_second_factor</c>: one row per session (refresh-token family); <c>id</c> is the family id holding the second-factor proof the
 /// session passed (amr, strength, time) and its restriction. Forward-only. Sessions open at upgrade have no row, which means no second
-/// factor: they fail closed for any action that needs a proof. PostgreSQL and SQL Server only.</summary>
+/// factor: they fail closed for any action that needs a proof. PostgreSQL only.</summary>
 [Migration(202611080001, "Themia.Identity: create session_second_factor")]
 public sealed class SessionSecondFactorMigration : Migration
 {
@@ -21,13 +21,11 @@ public sealed class SessionSecondFactorMigration : Migration
             return;
         }
 
-        IfDatabase("postgresql", "sqlserver").Delegate(CreateTable);
+        IfDatabase("postgresql").Delegate(CreateTable);
 
-        IfDatabase(p =>
-                !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
+        IfDatabase(p => !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.Identity supports only PostgreSQL and SQL Server. The active database provider " +
+                "Themia.Identity supports only PostgreSQL. The active database provider " +
                 "is not supported; add a migration branch for it."));
     }
 

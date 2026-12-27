@@ -4,7 +4,6 @@ namespace Themia.Exceptional.Alerts;
 internal enum AlertSqlFlavor
 {
     PostgreSql = 1,
-    SqlServer = 3,
 }
 
 /// <summary>
@@ -36,13 +35,6 @@ internal sealed class AlertSqlBuilder
 
     public string Claim => flavor switch
     {
-        AlertSqlFlavor.SqlServer => $"""
-            INSERT INTO {State} ({ClaimColumns})
-            SELECT @ExceptionId, @AlertTrigger, {Claimed}, @BatchId, @ApplicationName, @ErrorHash, 1, {Now}
-            WHERE NOT EXISTS (
-                SELECT 1 FROM {State} WITH (UPDLOCK, HOLDLOCK)
-                WHERE {Q("ExceptionId")} = @ExceptionId AND {Q("AlertTrigger")} = @AlertTrigger);
-            """,
         AlertSqlFlavor.PostgreSql => $"""
             INSERT INTO {State} ({ClaimColumns})
             VALUES (@ExceptionId, @AlertTrigger, {Claimed}, @BatchId, @ApplicationName, @ErrorHash, 1, {Now})
@@ -109,27 +101,24 @@ internal sealed class AlertSqlBuilder
     private string Now => flavor switch
     {
         AlertSqlFlavor.PostgreSql => "now()",
-        AlertSqlFlavor.SqlServer => "SYSUTCDATETIME()",
         _ => throw new ArgumentOutOfRangeException(nameof(flavor), flavor, "Unsupported alert SQL flavor."),
     };
 
     private string Q(string name) => flavor switch
     {
         AlertSqlFlavor.PostgreSql => $"\"{name}\"",
-        AlertSqlFlavor.SqlServer => $"[{name}]",
         _ => throw new ArgumentOutOfRangeException(nameof(flavor), flavor, "Unsupported alert SQL flavor."),
     };
 
-    private string Top(string count) => flavor == AlertSqlFlavor.SqlServer ? $"TOP ({count})" : string.Empty;
+    private string Top(string count) => string.Empty;
 
-    private string LimitSuffix(string count) => flavor == AlertSqlFlavor.SqlServer ? string.Empty : $" LIMIT {count}";
+    private string LimitSuffix(string count) => $" LIMIT {count}";
 
     private string Ago(string seconds) => Minus(Now, seconds);
 
     private string Minus(string timestamp, string seconds) => flavor switch
     {
         AlertSqlFlavor.PostgreSql => $"({timestamp} - ({seconds} * interval '1 second'))",
-        AlertSqlFlavor.SqlServer => $"DATEADD(SECOND, -({seconds}), {timestamp})",
         _ => throw new ArgumentOutOfRangeException(nameof(flavor), flavor, "Unsupported alert SQL flavor."),
     };
 

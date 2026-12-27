@@ -19,9 +19,7 @@ public static class RepositoryServiceCollectionExtensions
         where TContext : ThemiaDbContext
     {
         services.TryAddScoped<IDataFilterScope, DataFilterScope>();
-        // Default SQLSTATE-based unique-violation detection (PostgreSQL). The SQL Server provider
-        // replaces this in its ConfigureServices with a SqlException.Number-based interpreter, since
-        // SqlClient does not surface a usable SqlState.
+        // Default SQLSTATE-based unique-violation detection (PostgreSQL).
         services.TryAddSingleton<ISqlExceptionInterpreter, SqlStateUniqueConstraintInterpreter>();
         services.AddScoped<ThemiaDbContext>(sp => sp.GetRequiredService<TContext>());
         services.AddScoped(typeof(IReadRepository<,>), typeof(EfReadRepository<,>));

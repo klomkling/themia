@@ -70,7 +70,7 @@ updates:
           - "xunit*"
       # Catch-all for everything else: bundle remaining minor/patch updates into one PR.
       # Must stay LAST — it has no patterns, so it would otherwise grab every dependency first.
-      # The ungrouped set includes security-facing packages (SSH.NET, Microsoft.Data.SqlClient,
+      # The ungrouped set includes security-facing packages (SSH.NET,
       # StackExchange.Redis, Konscious…Argon2, MessagePack); under the old root
       # discovery none of them was ever reached.
       nuget-minor-patch:

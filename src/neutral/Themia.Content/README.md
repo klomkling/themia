@@ -12,7 +12,7 @@ services.AddThemiaContent(options =>
     options.Languages.Add("en");
     options.FallbackLanguage = "th";
 });
-services.AddThemiaContentPostgres(connectionString); // or AddThemiaContentSqlServer
+services.AddThemiaContentPostgres(connectionString);
 ```
 
 

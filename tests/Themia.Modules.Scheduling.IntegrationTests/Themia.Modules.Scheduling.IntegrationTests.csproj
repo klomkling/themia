@@ -17,15 +17,12 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Testcontainers.PostgreSql" />
-    <PackageReference Include="Testcontainers.MsSql" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/modules/Themia.Modules.Scheduling/Themia.Modules.Scheduling.csproj" />
     <!-- SchedulingModule migrates via SchedulingSchema.Migrate, which dispatches on MigrationEngine
-         through the registry (spec §6) — these fixtures run against both real engines, so both adapters
-         must be registered. -->
+         through the registry (spec §6) — register the PostgreSQL adapter. -->
     <ProjectReference Include="../../src/neutral/Themia.Data.Migrations.PostgreSql/Themia.Data.Migrations.PostgreSql.csproj" />
-    <ProjectReference Include="../../src/neutral/Themia.Data.Migrations.SqlServer/Themia.Data.Migrations.SqlServer.csproj" />
   </ItemGroup>
 </Project>

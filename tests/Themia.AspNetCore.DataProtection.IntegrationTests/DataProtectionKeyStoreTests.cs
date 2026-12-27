@@ -1,9 +1,7 @@
 using Microsoft.AspNetCore.DataProtection;
-using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Themia.AspNetCore.DataProtection.PostgreSql;
-using Themia.AspNetCore.DataProtection.SqlServer;
 using Xunit;
 
 namespace Themia.AspNetCore.DataProtection.IntegrationTests;
@@ -155,44 +153,4 @@ public class DataProtectionKeyStorePostgresTests(PostgresDataProtectionFixture f
 
     protected override string InsertWithoutCreatedAtSql =>
         "INSERT INTO data_protection_keys (friendly_name, xml) VALUES ('no-created-at', '<key/>')";
-}
-
-[Collection(SqlServerDataProtectionCollection.Name)]
-[Trait("Category", "Integration")]
-public class DataProtectionKeyStoreSqlServerTests(SqlServerDataProtectionFixture fixture) : DataProtectionKeyStoreTestsBase
-{
-    protected override string ConnectionString => fixture.ConnectionString;
-
-    protected override IDataProtectionBuilder PersistKeys(IDataProtectionBuilder builder) =>
-        builder.PersistKeysToThemiaSqlServer(ConnectionString);
-
-    protected override async Task<long> CountKeysAsync()
-    {
-        await using var connection = new SqlConnection(ConnectionString);
-        await connection.OpenAsync();
-        await using var command = connection.CreateCommand();
-        command.CommandText = "SELECT COUNT(*) FROM [data_protection_keys]";
-        return Convert.ToInt64(await command.ExecuteScalarAsync());
-    }
-
-    protected override async Task<string?> FirstKeyXmlAsync()
-    {
-        await using var connection = new SqlConnection(ConnectionString);
-        await connection.OpenAsync();
-        await using var command = connection.CreateCommand();
-        command.CommandText = "SELECT TOP 1 [xml] FROM [data_protection_keys] ORDER BY [id]";
-        return await command.ExecuteScalarAsync() as string;
-    }
-
-    protected override async Task ExecuteAsync(string sql)
-    {
-        await using var connection = new SqlConnection(ConnectionString);
-        await connection.OpenAsync();
-        await using var command = connection.CreateCommand();
-        command.CommandText = sql;
-        await command.ExecuteNonQueryAsync();
-    }
-
-    protected override string InsertWithoutCreatedAtSql =>
-        "INSERT INTO [data_protection_keys] ([friendly_name], [xml]) VALUES ('no-created-at', '<key/>')";
 }

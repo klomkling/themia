@@ -216,7 +216,7 @@ public sealed class AuditStoreEngine : IAuditStore
     // DATETIME(6) as a Kind=Unspecified DateTime, and the .NET explicit DateTime -> DateTimeOffset
     // conversion operator treats an Unspecified Kind as LOCAL time, stamping the row with whatever UTC
     // offset the process happens to be running under instead of zero. PostgreSQL (Npgsql, timestamptz)
-    // and SQL Server (datetimeoffset) are unaffected: the DateTimeOffset branch below passes an
+    // is unaffected: the DateTimeOffset branch below passes an
     // already-correct value straight through, and re-labelling an already-Kind=Utc DateTime as UTC is a
     // no-op. Scoped to this store's own column mapping (see AuditEntryRow.OccurredAt) rather than a
     // Dapper-global SqlMapper.AddTypeHandler<DateTimeOffset>, which would silently reinterpret every

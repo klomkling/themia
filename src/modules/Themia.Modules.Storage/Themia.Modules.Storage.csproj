@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <PackageId>Themia.Modules.Storage</PackageId>
-    <Description>Tenant-aware object storage — key-prefix isolation, DB-backed metadata + per-tenant quota over EF or Dapper, validation/scan seams, and a Local/S3/R2 backend builder. FluentMigrator schema (PostgreSQL + SQL Server).</Description>
+    <Description>Tenant-aware object storage — key-prefix isolation, DB-backed metadata + per-tenant quota over EF or Dapper, validation/scan seams, and a Local/S3/R2 backend builder. FluentMigrator schema (PostgreSQL).</Description>
     <PackageTags>themia;storage;object-storage;multi-tenancy;s3;r2;efcore;dapper</PackageTags>
   </PropertyGroup>
   <ItemGroup>

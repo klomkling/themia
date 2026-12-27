@@ -431,8 +431,3 @@ public abstract class ConversationNotificationTests(ConversationEngineFixture fi
 [Collection(PostgresConversationCollection.Name)]
 [Trait("Category", "Integration")]
 public sealed class PostgresConversationNotificationTests(PostgresConversationFixture fixture) : ConversationNotificationTests(fixture);
-
-
-[Collection(SqlServerConversationCollection.Name)]
-[Trait("Category", "Integration")]
-public sealed class SqlServerConversationNotificationTests(SqlServerConversationFixture fixture) : ConversationNotificationTests(fixture);

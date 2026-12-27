@@ -39,18 +39,10 @@ public sealed class ConversationNotifyCursorsMigration : Migration
             CreateTable(c => c.AsDateTimeOffset());
             CreateConstraints();
         });
-        IfDatabase("sqlserver").Delegate(() =>
-        {
-            CreateTable(c => c.AsDateTimeOffset());
-            PinTenantCollation(quote: c => $"[{c}]", alterVerb: "ALTER COLUMN", text: n => $"NVARCHAR({n})", collation: "Latin1_General_BIN2");
-            CreateConstraints();
-        });
 
-        IfDatabase(p =>
-                !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
+        IfDatabase(p => !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.Conversations supports only PostgreSQL and SQL Server. The active database provider is not " +
+                "Themia.Conversations supports only PostgreSQL. The active database provider is not " +
                 "supported; add a migration branch for it."));
     }
 
@@ -76,7 +68,4 @@ public sealed class ConversationNotifyCursorsMigration : Migration
         Create.ForeignKey("fk_conversation_notify_cursors_participant").FromTable(CursorsTable).ForeignColumns("tenant_id", "conversation_id", "participant_id")
             .ToTable(ConversationSchemaMigration.ParticipantsTable).PrimaryColumns("tenant_id", "conversation_id", "id");
     }
-
-    private void PinTenantCollation(Func<string, string> quote, string alterVerb, Func<int, string> text, string collation) =>
-        Execute.Sql($"ALTER TABLE {CursorsTable} {alterVerb} {quote("tenant_id")} {text(ConversationSchemaMigration.TenantIdWidth)} COLLATE {collation} NOT NULL;");
 }

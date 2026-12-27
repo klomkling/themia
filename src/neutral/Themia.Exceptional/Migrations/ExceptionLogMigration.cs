@@ -22,18 +22,15 @@ public sealed class ExceptionLogMigration : Migration
         // prefix to the guard leaves it throwing NotSupportedException; adding it to the guard without a
         // branch here lets it through to a column-type failure. Edit BOTH when adding a provider.
         IfDatabase("postgresql").Delegate(() => CreateTable(c => c.AsDateTimeOffset()));
-        IfDatabase("sqlserver").Delegate(() => CreateTable(c => c.AsDateTime2()));
 
         // Fail fast if run against an unsupported provider so the caller gets a clear error at
         // migration time rather than a confusing "table does not exist" failure at runtime.
-        // The predicate receives the processor's primary DatabaseType (e.g. "Postgres",
-        // "SqlServer2016") — not the friendly aliases used by the string overload — so we match by
-        // prefix to cover all versioned variants of each supported family.
-        IfDatabase(p =>
-                !p.StartsWith("Postgres", System.StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("SqlServer", System.StringComparison.OrdinalIgnoreCase))
+        // The predicate receives the processor's primary DatabaseType (e.g. "Postgres") — not the
+        // friendly aliases used by the string overload — so we match by prefix to cover all
+        // versioned variants of each supported family.
+        IfDatabase(p => !p.StartsWith("Postgres", System.StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new System.NotSupportedException(
-                "Themia.Exceptional supports only PostgreSQL and SQL Server. " +
+                "Themia.Exceptional supports only PostgreSQL. " +
                 "The active database provider is not supported; add a migration branch for it."));
     }
 

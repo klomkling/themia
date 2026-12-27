@@ -118,8 +118,3 @@ public abstract class ContentEffectiveDateTests(ContentEngineFixture fixture)
 [Collection(PostgresContentCollection.Name)]
 [Trait("Category", "Integration")]
 public sealed class PostgresContentEffectiveDateTests(PostgresContentFixture fixture) : ContentEffectiveDateTests(fixture);
-
-
-[Collection(SqlServerContentCollection.Name)]
-[Trait("Category", "Integration")]
-public sealed class SqlServerContentEffectiveDateTests(SqlServerContentFixture fixture) : ContentEffectiveDateTests(fixture);

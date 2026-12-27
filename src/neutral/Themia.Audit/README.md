@@ -20,7 +20,7 @@ different shape and is **not** in this package. It is planned for `0.24.0`.
 
 ```bash
 dotnet add package Themia.Audit
-dotnet add package Themia.Audit.PostgreSql   # or .SqlServer
+dotnet add package Themia.Audit.PostgreSql
 ```
 
 ```csharp
@@ -41,8 +41,7 @@ write.
 **The migration needs both calls.** `AddThemiaAudit` records the request; the matching
 `AddThemiaAudit{Engine}()` supplies the engine, and whichever of the two runs second applies the
 migration. Order between them does not matter, but *both* are required: if you use this core with your
-own `IAuditDialect`/`IAuditStore` and never call one of `AddThemiaAuditPostgreSql()` /
-`AddThemiaAuditSqlServer()`, the requested migration cannot run, and startup
+own `IAuditDialect`/`IAuditStore` and never call `AddThemiaAuditPostgreSql()`, the requested migration cannot run, and startup
 fails with an options-validation error naming the call to add. Pass `runMigration: false` if you create
 the audit table yourself.
 

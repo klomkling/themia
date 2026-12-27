@@ -14,7 +14,4 @@ public enum AuditEngine
 
     /// <summary>PostgreSQL.</summary>
     Postgres,
-
-    /// <summary>Microsoft SQL Server.</summary>
-    SqlServer,
 }

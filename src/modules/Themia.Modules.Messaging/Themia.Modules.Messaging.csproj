@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <PackageId>Themia.Modules.Messaging</PackageId>
-    <Description>Tenant-aware inter-service messaging — transactional outbox over the shared Themia.Messaging drainer, deduplicating inbox, and retention purge. FluentMigrator schema (PostgreSQL + SQL Server).</Description>
+    <Description>Tenant-aware inter-service messaging — transactional outbox over the shared Themia.Messaging drainer, deduplicating inbox, and retention purge. FluentMigrator schema (PostgreSQL).</Description>
     <PackageTags>themia;messaging;outbox;inbox;integration;efcore;dapper</PackageTags>
   </PropertyGroup>
   <ItemGroup>

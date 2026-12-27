@@ -31,8 +31,8 @@ namespace Themia.Modules.Identity.AspNetCore.IntegrationTests;
 /// Abstract base for in-process HTTP integration tests covering the headless external-login slice
 /// (<c>POST /auth/external/{provider}</c>). Mirrors <see cref="AuthFlowConformanceTests"/>'s host
 /// shape but additionally wires <c>AddThemiaExternalAuth().AddProvider(fake)</c> +
-/// <c>MapIdentityExternalAuthEndpoints()</c>. Concrete subclasses supply the data peer (EF or Dapper,
-/// PG or SqlServer). A deterministic in-test provider (<see cref="FakeExternalAuthProvider"/>) drives
+/// <c>MapIdentityExternalAuthEndpoints()</c>. Concrete subclasses supply the data peer (EF or Dapper
+/// on PostgreSQL). A deterministic in-test provider (<see cref="FakeExternalAuthProvider"/>) drives
 /// subject/email/emailVerified from the posted <c>Code</c> — no real network.
 /// </summary>
 public abstract class ExternalAuthConformanceTests : IAsyncLifetime

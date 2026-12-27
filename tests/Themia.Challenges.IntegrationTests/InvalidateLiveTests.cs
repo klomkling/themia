@@ -164,14 +164,4 @@ public abstract class InvalidateLiveTests
         }
     }
 
-    /// <summary>SQL Server execution of <see cref="InvalidateLiveTests"/>.</summary>
-    [Collection(SqlServerChallengesCollection.Name)]
-    [Trait("Category", "Integration")]
-    public sealed class SqlServerInvalidateLiveTests : InvalidateLiveTests
-    {
-        /// <summary>Creates the suite over the shared <see cref="SqlServerChallengeFixture"/> container.</summary>
-        public SqlServerInvalidateLiveTests(SqlServerChallengeFixture fixture) : base(fixture)
-        {
-        }
-    }
 }

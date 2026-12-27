@@ -231,8 +231,3 @@ public abstract class ConversationSchemaTests(ConversationEngineFixture fixture)
 [Collection(PostgresConversationCollection.Name)]
 [Trait("Category", "Integration")]
 public sealed class PostgresConversationSchemaTests(PostgresConversationFixture fixture) : ConversationSchemaTests(fixture);
-
-
-[Collection(SqlServerConversationCollection.Name)]
-[Trait("Category", "Integration")]
-public sealed class SqlServerConversationSchemaTests(SqlServerConversationFixture fixture) : ConversationSchemaTests(fixture);

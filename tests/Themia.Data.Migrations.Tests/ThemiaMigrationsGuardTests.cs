@@ -1,7 +1,6 @@
 using System.Reflection;
 using Themia.Data.Migrations;
 using Themia.Data.Migrations.PostgreSql;
-using Themia.Data.Migrations.SqlServer;
 using Xunit;
 
 namespace Themia.Data.Migrations.Tests;
@@ -91,9 +90,6 @@ public class ThemiaMigrationsGuardTests
     //
     //   Postgres  — the static constructor above registers it for every other test in this class, so this
     //               test clears the registry and restores it in a finally.
-    //   SqlServer — this project references Themia.Data.Migrations.SqlServer for ConnectTimeoutRetryTests,
-    //               and the sibling Run_ResolvesTheLateRegisteredAdapter… test below registers it then
-    //               unregisters it again in its own finally.
     //
     // Across classes the guarantee is MigrationEngineRegistryCollection: this class is pinned into a
     // non-parallel collection, so no other class in the assembly can be resolving through the registry
@@ -112,48 +108,6 @@ public class ThemiaMigrationsGuardTests
         }
         finally
         {
-            MigrationEngineRegistry.Add(PostgresMigrationEngine.Adapter);
-        }
-    }
-
-    [Fact]
-    public void Run_ThrowsNamingSqlServerPackage_WhenAdapterNotRegistered()
-    {
-        var ex = Assert.Throws<InvalidOperationException>(
-            () => ThemiaMigrations.Run(MigrationEngine.SqlServer, "Server=localhost;Database=x", NoMigrationAssembly));
-
-        Assert.Contains("Themia.Data.Migrations.SqlServer", ex.Message, StringComparison.Ordinal);
-        Assert.Contains("AddThemiaDataMigrationsSqlServer", ex.Message, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void Run_ResolvesTheLateRegisteredAdapter_RegardlessOfOtherStartupStepsInBetween()
-    {
-        // Proves spec §6's "position-independent in startup" claim for the registry group. Every
-        // Themia.Modules.* constructor and SchedulingSchema.Migrate migrate from InitializeAsync, a phase
-        // that runs strictly after ConfigureServices (StorageModule.cs:40-52), so
-        // AddThemiaDataMigrationsSqlServer() may be called anywhere in an adopter's startup — even after
-        // unrelated registrations — as long as it precedes the Run call the module eventually makes.
-        try
-        {
-            var unrelatedStartupStepsRan = new List<string> { "AddDbContext", "AddQuartz" }; // stand-ins for
-            // other ConfigureServices work that runs before the adapter is registered
-            Assert.Equal(2, unrelatedStartupStepsRan.Count);
-
-            MigrationEngineRegistry.Add(SqlServerMigrationEngine.Adapter); // registered late; still resolves
-
-            // With the adapter now resolvable, Run reaches its next guard (no [Migration] types in this
-            // assembly) instead of the "no adapter is registered" failure — proof the late registration
-            // took effect regardless of what ran before it.
-            var ex = Assert.Throws<ArgumentException>(
-                () => ThemiaMigrations.Run(MigrationEngine.SqlServer, "Server=localhost;Database=x", NoMigrationAssembly));
-            Assert.DoesNotContain("no adapter is registered", ex.Message, StringComparison.Ordinal);
-        }
-        finally
-        {
-            // SqlServer must go back to unregistered so Run_ThrowsNamingSqlServerPackage_WhenAdapterNotRegistered
-            // stays valid no matter which order xunit picks for these two tests.
-            MigrationEngineRegistry.Reset();
             MigrationEngineRegistry.Add(PostgresMigrationEngine.Adapter);
         }
     }

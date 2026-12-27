@@ -24,6 +24,5 @@
          This is the compile-level proof of the README "two references" claim (Task 2
          adds the runtime proof). Do not add other Themia ProjectReferences here. -->
     <ProjectReference Include="../../src/framework/Themia.Framework/Themia.Framework.csproj" />
-    <ProjectReference Include="../../src/framework/Themia.Framework.Data.EFCore.SqlServer/Themia.Framework.Data.EFCore.SqlServer.csproj" />
   </ItemGroup>
 </Project>

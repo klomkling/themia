@@ -4,30 +4,28 @@ using FluentMigrator.Builders.Create.Table;
 namespace Themia.Modules.Export.Migrations;
 
 /// <summary>Creates the <c>export</c> schema and its two tables (<c>export_runs</c>, <c>export_schedules</c>)
-/// on PostgreSQL and SQL Server. FluentMigrator is the single DDL authority for both the EF and Dapper data
+/// on PostgreSQL. FluentMigrator is the single DDL authority for both the EF and Dapper data
 /// layers (DECISION #6).</summary>
 [Migration(202606270001, "Themia.Export: create export schema and tables")]
 public sealed class ExportSchemaMigration : Migration
 {
     private const string SchemaName = "export";
 
-    /// <summary>Maps a datetime column to the engine-appropriate type. Both supported engines use
-    /// <c>datetimeoffset</c> (Postgres maps it to <c>timestamptz</c>), matching EF's DateTimeOffset mapping.</summary>
+    /// <summary>Maps a datetime column to the engine-appropriate type (PostgreSQL maps
+    /// <c>datetimeoffset</c> to <c>timestamptz</c>), matching EF's DateTimeOffset mapping.</summary>
     private delegate ICreateTableColumnOptionOrWithColumnSyntax DateTimeType(ICreateTableColumnAsTypeSyntax column);
 
     /// <inheritdoc />
     public override void Up()
     {
         // LOCKSTEP: this engine whitelist and the unsupported-provider guard below must agree. PostgreSQL
-        // and SQL Server are the only supported engines, and the runtime provider switch in
-        // ExportModuleServiceCollectionExtensions only accepts those two.
-        IfDatabase("postgresql", "sqlserver").Delegate(() => CreateTables(c => c.AsDateTimeOffset()));
+        // is the only supported engine, and the runtime provider switch in
+        // ExportModuleServiceCollectionExtensions only accepts it.
+        IfDatabase("postgresql").Delegate(() => CreateTables(c => c.AsDateTimeOffset()));
 
-        IfDatabase(p =>
-                !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
+        IfDatabase(p => !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.Modules.Export supports only PostgreSQL and SQL Server. The active " +
+                "Themia.Modules.Export supports only PostgreSQL. The active " +
                 "database provider is not supported; add a migration branch for it."));
     }
 

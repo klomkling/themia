@@ -15,7 +15,7 @@ namespace Themia.Modules.Identity.EFCore;
 /// <remarks>
 /// One module per data peer since the engine split (coord #0058). A single module could only register the
 /// engine-agnostic core, which on EFCore would mean no signal that the ModelBuilder configuration still has to be applied — silently, until a query failed.
-/// The <see cref="MigrationEngine"/> constructor argument is the DATABASE (PostgreSQL / SQL Server) and is
+/// The <see cref="MigrationEngine"/> constructor argument is the DATABASE (PostgreSQL) and is
 /// orthogonal to the peer; it stays explicit because the data layers expose no uniform engine signal.
 /// </remarks>
 public sealed class IdentityEFCoreModule : ThemiaModuleBase

@@ -59,8 +59,3 @@ public abstract class ContentCategoryImportTests(ContentEngineFixture fixture)
 [Collection(PostgresContentCollection.Name)]
 [Trait("Category", "Integration")]
 public sealed class PostgresContentCategoryImportTests(PostgresContentFixture fixture) : ContentCategoryImportTests(fixture);
-
-
-[Collection(SqlServerContentCollection.Name)]
-[Trait("Category", "Integration")]
-public sealed class SqlServerContentCategoryImportTests(SqlServerContentFixture fixture) : ContentCategoryImportTests(fixture);

@@ -1,5 +1,3 @@
-using Microsoft.Data.SqlClient;
-
 using Npgsql;
 
 using Themia.Framework.Data.Sequences;
@@ -12,7 +10,6 @@ public sealed class SequenceDialectTests
 {
     [Theory]
     [InlineData(SequenceEngine.Postgres, "Npgsql")]
-    [InlineData(SequenceEngine.SqlServer, "Microsoft.Data.SqlClient")]
     public void Factory_ReturnsTheEngineSpecificDialect(SequenceEngine engine, string expectedConnectionNamespace)
     {
         var dialect = SequenceDialectFactory.For(engine);
@@ -29,7 +26,6 @@ public sealed class SequenceDialectTests
     // NextValue and both return it -- the duplicate this package exists to prevent.
     [Theory]
     [InlineData(SequenceEngine.Postgres, "FOR UPDATE")]
-    [InlineData(SequenceEngine.SqlServer, "UPDLOCK")]
     public void SelectForUpdate_TakesARowLock(SequenceEngine engine, string lockClause)
         => Assert.Contains(lockClause, SequenceDialectFactory.For(engine).SelectForUpdateSql, StringComparison.OrdinalIgnoreCase);
 
@@ -37,13 +33,11 @@ public sealed class SequenceDialectTests
     // see no row, both insert, the second gets a primary-key violation.
     [Theory]
     [InlineData(SequenceEngine.Postgres, "ON CONFLICT")]
-    [InlineData(SequenceEngine.SqlServer, "WHERE NOT EXISTS")]
     public void InsertIfMissing_IsAtomic(SequenceEngine engine, string marker)
         => Assert.Contains(marker, SequenceDialectFactory.For(engine).InsertIfMissingSql, StringComparison.OrdinalIgnoreCase);
 
     [Theory]
     [InlineData(SequenceEngine.Postgres)]
-    [InlineData(SequenceEngine.SqlServer)]
     public void EveryStatement_KeysOnBothTenantAndSequenceKey(SequenceEngine engine)
     {
         // The primary key is (tenant_id, sequence_key). A statement that filtered on sequence_key alone
@@ -70,20 +64,9 @@ public sealed class SequenceDialectTests
         Assert.False(builder.Enlist);
     }
 
-    [Fact]
-    public void SqlServerDialect_SuppressesEnlistment()
-    {
-        var dialect = SequenceDialectFactory.For(SequenceEngine.SqlServer);
-        using var connection = dialect.CreateConnection(ConnectionStringFor(SequenceEngine.SqlServer));
-
-        var builder = new SqlConnectionStringBuilder(connection.ConnectionString);
-        Assert.False(builder.Enlist);
-    }
-
     private static string ConnectionStringFor(SequenceEngine engine) => engine switch
     {
         SequenceEngine.Postgres => "Host=localhost;Database=x;Username=u;Password=p",
-        SequenceEngine.SqlServer => "Server=localhost;Database=x;User Id=u;Password=p;TrustServerCertificate=true",
         _ => throw new NotSupportedException(),
     };
 }

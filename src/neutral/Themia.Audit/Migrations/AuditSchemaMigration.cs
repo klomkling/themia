@@ -32,11 +32,9 @@ public sealed class AuditSchemaMigration : Migration
         // The unsupported-provider guard runs FIRST, before the adopt-if-exists check below. Reversed, a
         // run against an unsupported engine that already had the table would return silently, the ledger
         // would record the migration as applied, and this exception would never fire again.
-        IfDatabase(p =>
-                !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
+        IfDatabase(p => !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.Audit supports only PostgreSQL and SQL Server. The active database " +
+                "Themia.Audit supports only PostgreSQL. The active database " +
                 "provider is not supported; add a migration branch for it."));
 
         // Adopt-if-exists (coord #0078/#0085/#0096): the per-assembly version ledger starts empty on
@@ -52,7 +50,6 @@ public sealed class AuditSchemaMigration : Migration
         // NotSupportedException; adding it to the guard without a branch here lets it through to a
         // column-type failure. Edit BOTH when adding a provider.
         IfDatabase("postgresql").Delegate(() => CreateSchema(c => c.AsDateTimeOffset()));
-        IfDatabase("sqlserver").Delegate(() => CreateSchema(c => c.AsDateTimeOffset()));
     }
 
     private void CreateSchema(OccurredAtType occurredAt)

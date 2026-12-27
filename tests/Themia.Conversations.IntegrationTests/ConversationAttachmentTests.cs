@@ -750,8 +750,3 @@ public abstract class ConversationAttachmentTests(ConversationEngineFixture fixt
 [Collection(PostgresConversationCollection.Name)]
 [Trait("Category", "Integration")]
 public sealed class PostgresConversationAttachmentTests(PostgresConversationFixture fixture) : ConversationAttachmentTests(fixture);
-
-
-[Collection(SqlServerConversationCollection.Name)]
-[Trait("Category", "Integration")]
-public sealed class SqlServerConversationAttachmentTests(SqlServerConversationFixture fixture) : ConversationAttachmentTests(fixture);

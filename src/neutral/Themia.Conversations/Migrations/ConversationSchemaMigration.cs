@@ -4,7 +4,7 @@ using FluentMigrator.Builders.Create.Table;
 namespace Themia.Conversations.Migrations;
 
 /// <summary>
-/// Creates the whole conversation schema on PostgreSQL and SQL Server: <c>conversations</c>, <c>conversation_participants</c>,
+/// Creates the whole conversation schema on PostgreSQL: <c>conversations</c>, <c>conversation_participants</c>,
 /// <c>conversation_messages</c>, <c>conversation_attachments</c>, <c>conversation_guest_sessions</c>, <c>conversation_events</c> and
 /// <c>conversation_tombstones</c>. Every table the design needs is here, including those whose logic ships later: a migration that has
 /// shipped is never edited, so what is expensive to change afterwards (keys, clustering, column types, NOT NULL columns, unique constraints,
@@ -57,20 +57,12 @@ public sealed class ConversationSchemaMigration : Migration
         IfDatabase("postgresql").Delegate(() =>
         {
             CreateTables(c => c.AsDateTimeOffset(), c => c.AsCustom("TEXT"), c => c.AsBinary(32));
-            CreateConstraints(sqlServer: false);
-        });
-        IfDatabase("sqlserver").Delegate(() =>
-        {
-            CreateTables(c => c.AsDateTimeOffset(), c => c.AsCustom("NVARCHAR(MAX)"), c => c.AsBinary(32));
-            PinComparedColumnCollation(quote: c => $"[{c}]", alterVerb: "ALTER COLUMN", text: n => $"NVARCHAR({n})", collation: "Latin1_General_BIN2");
-            CreateConstraints(sqlServer: true);
+            CreateConstraints();
         });
 
-        IfDatabase(p =>
-                !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
+        IfDatabase(p => !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.Conversations supports only PostgreSQL and SQL Server. The active database provider is not " +
+                "Themia.Conversations supports only PostgreSQL. The active database provider is not " +
                 "supported; add a migration branch for it."));
     }
 
@@ -171,7 +163,7 @@ public sealed class ConversationSchemaMigration : Migration
         dt(tombstones.WithColumn("purged_at")).NotNullable();
     }
 
-    private void CreateConstraints(bool sqlServer)
+    private void CreateConstraints()
     {
         // conversations: one per subject, and the (tenant_id, id) key every child binds.
         Create.UniqueConstraint("ux_conversations_subject").OnTable(ConversationsTable).Columns("tenant_id", "subject_type", "subject_id");
@@ -189,17 +181,8 @@ public sealed class ConversationSchemaMigration : Migration
         Create.ForeignKey("fk_conversation_participants_conversation").FromTable(ParticipantsTable).ForeignColumns("tenant_id", "conversation_id")
             .ToTable(ConversationsTable).PrimaryColumns("tenant_id", "id");
 
-        // messages: NONCLUSTERED primary key and clustering on (conversation_id, seq) on SQL Server; the idempotency key doubles as the index of the participant key.
-        if (sqlServer)
-        {
-            Execute.Sql($"ALTER TABLE {MessagesTable} ADD CONSTRAINT pk_conversation_messages PRIMARY KEY NONCLUSTERED (id);");
-            Execute.Sql($"ALTER TABLE {MessagesTable} ADD CONSTRAINT ux_conversation_messages_seq UNIQUE CLUSTERED (conversation_id, seq);");
-        }
-        else
-        {
-            Create.PrimaryKey("pk_conversation_messages").OnTable(MessagesTable).Column("id");
-            Create.UniqueConstraint("ux_conversation_messages_seq").OnTable(MessagesTable).Columns("conversation_id", "seq");
-        }
+        Create.PrimaryKey("pk_conversation_messages").OnTable(MessagesTable).Column("id");
+        Create.UniqueConstraint("ux_conversation_messages_seq").OnTable(MessagesTable).Columns("conversation_id", "seq");
 
         Create.UniqueConstraint("ux_conversation_messages_key").OnTable(MessagesTable).Columns("tenant_id", "conversation_id", "id");
         Create.UniqueConstraint("ux_conversation_messages_idempotency").OnTable(MessagesTable)
@@ -233,38 +216,5 @@ public sealed class ConversationSchemaMigration : Migration
         // tombstones: the audit lookup by subject.
         Create.Index("ix_conversation_tombstones_subject").OnTable(TombstonesTable)
             .OnColumn("tenant_id").Ascending().OnColumn("subject_type").Ascending().OnColumn("subject_id").Ascending();
-    }
-
-    /// <summary>
-    /// Pins a byte-exact collation on every string column the store compares with <c>=</c>. See the type-level remarks and
-    /// <c>ChallengeSchemaMigration.PinComparedColumnCollation</c>, which this mirrors.
-    /// </summary>
-    private void PinComparedColumnCollation(Func<string, string> quote, string alterVerb, Func<int, string> text, string collation)
-    {
-        // (table, column, declared width, nullable): MODIFY/ALTER COLUMN replaces the whole definition, so width and nullability are restated.
-        (string Table, string Column, int Width, bool Nullable)[] columns =
-        [
-            (ConversationsTable, "tenant_id", TenantIdWidth, false),
-            (ConversationsTable, "subject_type", SubjectTypeWidth, false),
-            (ConversationsTable, "subject_id", SubjectIdWidth, false),
-            (ParticipantsTable, "tenant_id", TenantIdWidth, false),
-            (ParticipantsTable, "user_ref", UserRefWidth, true),
-            (ParticipantsTable, "pepper_key_id", 40, true),
-            (MessagesTable, "tenant_id", TenantIdWidth, false),
-            (MessagesTable, "client_message_id", 64, false),
-            (AttachmentsTable, "tenant_id", TenantIdWidth, false),
-            (AttachmentsTable, "storage_key", 300, false),
-            (GuestSessionsTable, "tenant_id", TenantIdWidth, false),
-            (EventsTable, "tenant_id", TenantIdWidth, false),
-            (TombstonesTable, "tenant_id", TenantIdWidth, false),
-            (TombstonesTable, "subject_type", SubjectTypeWidth, false),
-            (TombstonesTable, "subject_id", SubjectIdWidth, false),
-        ];
-
-        foreach (var (table, column, width, nullable) in columns)
-        {
-            // COLLATE belongs to the type spec and must precede NULL/NOT NULL on both engines.
-            Execute.Sql($"ALTER TABLE {table} {alterVerb} {quote(column)} {text(width)} COLLATE {collation} " + (nullable ? "NULL;" : "NOT NULL;"));
-        }
     }
 }

@@ -20,7 +20,6 @@ Themia.Framework.Data.Sequences.Migrations.SequencesSchemaMigration
 Themia.Framework.Data.Sequences.Migrations.SequencesSchemaMigration.SequencesSchemaMigration() -> void
 Themia.Framework.Data.Sequences.SequenceEngine
 Themia.Framework.Data.Sequences.SequenceEngine.Postgres = 1 -> Themia.Framework.Data.Sequences.SequenceEngine
-Themia.Framework.Data.Sequences.SequenceEngine.SqlServer = 3 -> Themia.Framework.Data.Sequences.SequenceEngine
 Themia.Framework.Data.Sequences.SequenceEngine.Unspecified = 0 -> Themia.Framework.Data.Sequences.SequenceEngine
 Themia.Framework.Data.Sequences.SequenceOptions
 Themia.Framework.Data.Sequences.SequenceOptions.ConnectionString.get -> string!

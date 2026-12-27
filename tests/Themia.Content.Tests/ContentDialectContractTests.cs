@@ -1,7 +1,6 @@
 using System.Data.Common;
 using System.Text.RegularExpressions;
 using Themia.Content.PostgreSql;
-using Themia.Content.SqlServer;
 using Xunit;
 
 namespace Themia.Content.Tests;
@@ -12,7 +11,6 @@ public class ContentDialectContractTests
     {
         // Never opened: these tests inspect SQL text only.
         yield return new object[] { new PostgresContentDialect("Host=localhost;Database=content_contract") };
-        yield return new object[] { new SqlServerContentDialect("Server=localhost;Database=content_contract") };
     }
 
     private static readonly Dictionary<string, (Func<IContentPageDialect, string> Sql, string[] Parameters)> Statements = new()

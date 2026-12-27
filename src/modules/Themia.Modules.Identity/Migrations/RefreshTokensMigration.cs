@@ -4,7 +4,7 @@ using FluentMigrator;
 namespace Themia.Modules.Identity.Migrations;
 
 /// <summary>Creates <c>identity.refresh_tokens</c> (parent-keyed child of <c>users</c>, no tenant
-/// column) on PostgreSQL and SQL Server. Forward-only addition after the 0.5.0 identity schema.</summary>
+/// column) on PostgreSQL. Forward-only addition after the 0.5.0 identity schema.</summary>
 [Migration(202606150001, "Themia.Identity: create identity.refresh_tokens")]
 public sealed class RefreshTokensMigration : Migration
 {
@@ -22,13 +22,11 @@ public sealed class RefreshTokensMigration : Migration
             return;
         }
 
-        IfDatabase("postgresql", "sqlserver").Delegate(CreateRefreshTokens);
+        IfDatabase("postgresql").Delegate(CreateRefreshTokens);
 
-        IfDatabase(p =>
-                !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
+        IfDatabase(p => !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.Identity supports only PostgreSQL and SQL Server. The active database provider " +
+                "Themia.Identity supports only PostgreSQL. The active database provider " +
                 "is not supported; add a migration branch for it."));
     }
 

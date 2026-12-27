@@ -39,7 +39,7 @@ public static class SchedulingServiceCollectionExtensions
     /// <param name="configure">Optional options configuration.</param>
     /// <returns>The same service collection.</returns>
     /// <exception cref="ArgumentException"><paramref name="connectionString"/> is null or empty.</exception>
-    /// <exception cref="NotSupportedException"><paramref name="engine"/> is neither PostgreSQL nor SQL Server.</exception>
+    /// <exception cref="NotSupportedException"><paramref name="engine"/> is not PostgreSQL.</exception>
     public static IServiceCollection AddThemiaScheduling(
         this IServiceCollection services,
         MigrationEngine engine,
@@ -87,22 +87,9 @@ public static class SchedulingServiceCollectionExtensions
                         });
                         break;
 
-                    case MigrationEngine.SqlServer:
-                        store.UseSqlServer(ado =>
-                        {
-                            ado.ConnectionString = connectionString;
-
-                            // UPPERCASE to match the verbatim Quartz SQL Server DDL, which creates
-                            // [quartz].[QRTZ_*]. A case-insensitive collation forgives a lowercase
-                            // prefix; a case-sensitive one answers "Invalid object name" at runtime.
-                            // The schema itself is lowercase in both.
-                            ado.TablePrefix = "quartz.QRTZ_";
-                        });
-                        break;
-
                     default:
                         throw new NotSupportedException(
-                            $"Themia.Scheduling supports PostgreSQL and SQL Server; '{engine}' is not supported. "
+                            $"Themia.Scheduling supports PostgreSQL; '{engine}' is not supported. "
                             + "The schema migrations carry the same restriction, so this would also have failed "
                             + "at migration time.");
                 }
@@ -160,11 +147,9 @@ public static class SchedulingServiceCollectionExtensions
     /// <see cref="IMigrationEngineAdapter.CreateConnection"/> rather than constructing a driver type here.
     /// </summary>
     /// <remarks>
-    /// A <c>switch</c> returning <c>new NpgsqlConnection(…)</c> / <c>new SqlConnection(…)</c> forced this
-    /// package to declare BOTH drivers, so a PostgreSQL-only adopter still took
-    /// <c>Microsoft.Data.SqlClient</c> and the <c>Microsoft.IdentityModel.*</c> / <c>Azure.Identity</c>
-    /// stack it drags with it (coord #0126). The adapter seam already exists for exactly this, and only
-    /// the one <c>Themia.Data.Migrations.{Engine}</c> package the adopter chose carries a driver.
+    /// A <c>switch</c> constructing driver types directly forced this package to declare every driver
+    /// (coord #0126). The adapter seam already exists for exactly this, and only
+    /// <c>Themia.Data.Migrations.PostgreSql</c> carries a driver.
     /// <para>
     /// <b>Pooled, not <see cref="IMigrationEngineAdapter.CreateUnpooledConnection"/>.</b> That one exists
     /// for the migration lock, which is held for a whole migration; a job-store connection is short-lived
@@ -181,10 +166,10 @@ public static class SchedulingServiceCollectionExtensions
     /// </remarks>
     internal static Func<DbConnection> ConnectionFactory(MigrationEngine engine, string connectionString)
     {
-        if (engine is not (MigrationEngine.Postgres or MigrationEngine.SqlServer))
+        if (engine is not MigrationEngine.Postgres)
         {
             throw new NotSupportedException(
-                $"Themia.Scheduling supports PostgreSQL and SQL Server; '{engine}' is not supported.");
+                $"Themia.Scheduling supports PostgreSQL; '{engine}' is not supported.");
         }
 
         return () => MigrationEngineRegistry.Resolve(engine).CreateConnection(connectionString);

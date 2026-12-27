@@ -8,7 +8,4 @@ public enum MigrationEngine
 {
     /// <summary>PostgreSQL (FluentMigrator <c>AddPostgres</c>).</summary>
     Postgres = 0,
-
-    /// <summary>SQL Server (FluentMigrator <c>AddSqlServer</c>).</summary>
-    SqlServer = 2,
 }

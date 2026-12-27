@@ -4,13 +4,13 @@ using FluentMigrator.Builders.Create.Table;
 namespace Themia.Modules.Pdf.Migrations;
 
 /// <summary>Creates the <c>pdf_templates</c> table (no schema) with per-tenant + global filtered unique
-/// indexes on the resolution key, on PostgreSQL and SQL Server. FluentMigrator is the single DDL
+/// indexes on the resolution key, on PostgreSQL. FluentMigrator is the single DDL
 /// authority for both the EF and Dapper data layers (DECISION #6).</summary>
 [Migration(202607070001, "Themia.Pdf: create pdf_templates table")]
 public sealed class PdfTemplateSchemaMigration : Migration
 {
-    /// <summary>Maps a datetime column to the engine-appropriate type. PostgreSQL and SQL Server use
-    /// <c>datetimeoffset</c> (Postgres maps it to <c>timestamptz</c>), matching EF's
+    /// <summary>Maps a datetime column to the engine-appropriate type. PostgreSQL uses
+    /// <c>datetimeoffset</c> (mapped to <c>timestamptz</c>), matching EF's
     /// DateTimeOffset mapping.</summary>
     private delegate ICreateTableColumnOptionOrWithColumnSyntax DateTimeType(ICreateTableColumnAsTypeSyntax column);
 
@@ -26,19 +26,14 @@ public sealed class PdfTemplateSchemaMigration : Migration
         }
 
         IfDatabase("postgresql").Delegate(() => CreateTable(c => c.AsDateTimeOffset()));
-        IfDatabase("sqlserver").Delegate(() => CreateTable(c => c.AsDateTimeOffset()));
 
         // Filtered unique indexes are not expressible via the fluent API, so they are emitted as raw SQL
-        // with the reserved-word `key` column quoted per engine. The boolean literal differs per engine
-        // (PostgreSQL: false, SQL Server bit: 0).
+        // with the reserved-word `key` column quoted.
         IfDatabase("postgresql").Delegate(() => CreateFilteredUniqueIndexes("\"key\"", "false"));
-        IfDatabase("sqlserver").Delegate(() => CreateFilteredUniqueIndexes("[key]", "0"));
 
-        IfDatabase(p =>
-                !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
+        IfDatabase(p => !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.Modules.Pdf supports only PostgreSQL and SQL Server. The active " +
+                "Themia.Modules.Pdf supports only PostgreSQL. The active " +
                 "database provider is not supported; add a migration branch for it."));
     }
 
@@ -66,12 +61,11 @@ public sealed class PdfTemplateSchemaMigration : Migration
         t.WithColumn("restored_by").AsString(100).Nullable();
     }
 
-    /// <summary>Emits the per-tenant and global filtered unique indexes on the resolution key for
-    /// engines with native partial-index support (PostgreSQL, SQL Server), excluding soft-deleted rows
-    /// so a deleted key can be re-created. <paramref name="keyColumn"/> is the quoted <c>key</c>
-    /// identifier (<c>"key"</c> on PostgreSQL, <c>[key]</c> on SQL Server — <c>key</c> is a reserved
-    /// word). <paramref name="falseLiteral"/> is the engine's boolean-false literal (<c>false</c> on
-    /// PostgreSQL, <c>0</c> on SQL Server).</summary>
+    /// <summary>Emits the per-tenant and global filtered unique indexes on the resolution key,
+    /// excluding soft-deleted rows so a deleted key can be re-created. <paramref name="keyColumn"/> is
+    /// the quoted <c>key</c> identifier (<c>"key"</c> on PostgreSQL — <c>key</c> is a reserved word).
+    /// <paramref name="falseLiteral"/> is the engine's boolean-false literal (<c>false</c> on
+    /// PostgreSQL).</summary>
     private void CreateFilteredUniqueIndexes(string keyColumn, string falseLiteral)
     {
         Execute.Sql($"CREATE UNIQUE INDEX ux_pdf_templates_tenant_key ON pdf_templates (tenant_id, {keyColumn}) WHERE tenant_id IS NOT NULL AND is_deleted = {falseLiteral};");

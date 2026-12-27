@@ -1,14 +1,11 @@
 using System.Data.Common;
 using Dapper;
-using Microsoft.Data.SqlClient;
 using Npgsql;
-using Testcontainers.MsSql;
 using Testcontainers.PostgreSql;
 using Themia.Data.Migrations;
 using Themia.Modules.Notifications.Migrations;
 using Themia.Modules.Notifications.Outbox;
 using Themia.Modules.Notifications.PostgreSql;
-using Themia.Modules.Notifications.SqlServer;
 using Themia.Notifications;
 using Xunit;
 
@@ -17,7 +14,7 @@ namespace Themia.Modules.Notifications.IntegrationTests;
 /// <summary>
 /// Proves the per-engine atomic claim is correct under concurrency: two drainers on separate
 /// connections never double-claim a row, future-scheduled rows are skipped, and a stale-lease
-/// sending row is reclaimed. One concrete class per engine (Postgres / SQL Server).
+/// sending row is reclaimed. Runs on PostgreSQL.
 /// </summary>
 public abstract class OutboxClaimConcurrencyTests
 {
@@ -241,28 +238,6 @@ public sealed class PostgresOutboxClaimConcurrencyTests : OutboxClaimConcurrency
         var connString = container.GetConnectionString();
         ThemiaMigrations.Run(MigrationEngine.Postgres, connString, typeof(NotificationsSchemaMigration).Assembly);
         dialect = new PostgresNotificationsDialect(connString);
-    }
-
-    public async Task DisposeAsync() => await container.DisposeAsync();
-}
-
-/// <summary>SQL Server execution of <see cref="OutboxClaimConcurrencyTests"/>.</summary>
-[Trait("Category", "Integration")]
-public sealed class SqlServerOutboxClaimConcurrencyTests : OutboxClaimConcurrencyTests, IAsyncLifetime
-{
-    private readonly MsSqlContainer container =
-        new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-CU14-ubuntu-22.04").Build();
-    private INotificationsSqlDialect dialect = null!;
-
-    protected override INotificationsSqlDialect Dialect => dialect;
-    protected override string OutboxTable => "notifications.outbox_messages";
-
-    public async Task InitializeAsync()
-    {
-        await container.StartAsync();
-        var connString = container.GetConnectionString();
-        ThemiaMigrations.Run(MigrationEngine.SqlServer, connString, typeof(NotificationsSchemaMigration).Assembly);
-        dialect = new SqlServerNotificationsDialect(connString);
     }
 
     public async Task DisposeAsync() => await container.DisposeAsync();

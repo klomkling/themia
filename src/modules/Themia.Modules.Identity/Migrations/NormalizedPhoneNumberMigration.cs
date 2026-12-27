@@ -53,35 +53,21 @@ public sealed class NormalizedPhoneNumberMigration : Migration
         // treat every NULL as distinct on some engines and collapse them on others, and a tenant's user
         // must never collide with a platform user's number.
         //
-        // The schema qualifier is escaped per engine because IDENTITY is a reserved keyword on SQL
-        // Server — an unbracketed identity.users is a parse error there, and only there, so it passes
-        // PostgreSQL and fails the whole migration on the other engine. Same reason
-        // IdentitySchemaMigration.CreateFilteredIndexes takes the qualifier as a parameter.
         IfDatabase("postgresql").Delegate(() => CreatePhoneIndexes(SchemaName));
-        IfDatabase("sqlserver").Delegate(() => CreatePhoneIndexes($"[{SchemaName}]"));
 
-        IfDatabase(p =>
-                !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
+        IfDatabase(p => !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.Identity supports only PostgreSQL and SQL Server. The active database provider "
+                "Themia.Identity supports only PostgreSQL. The active database provider "
                 + "is not supported; add a migration branch for it."));
     }
 
     /// <inheritdoc />
     public override void Down()
     {
-        // DROP INDEX diverges in shape, not just in quoting: PostgreSQL names the index in the schema,
-        // SQL Server names the index and then its table. One form is a parse error on the other engine.
         IfDatabase("postgresql").Delegate(() =>
         {
             Execute.Sql($"DROP INDEX {SchemaName}.ux_users_platform_phone;");
             Execute.Sql($"DROP INDEX {SchemaName}.ux_users_tenant_phone;");
-        });
-        IfDatabase("sqlserver").Delegate(() =>
-        {
-            Execute.Sql($"DROP INDEX ux_users_platform_phone ON [{SchemaName}].users;");
-            Execute.Sql($"DROP INDEX ux_users_tenant_phone ON [{SchemaName}].users;");
         });
 
         Delete.Column("normalized_phone_number").FromTable("users").InSchema(SchemaName);

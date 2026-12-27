@@ -1,6 +1,6 @@
 using Xunit;
 
-// Quartz's LogContext is a process-global static, and the engine suites share one Testcontainer each. Run the
-// assembly serially so the Postgres/SQL Server scheduler classes don't overwrite each other's log provider or
-// contend on the shared containers (mirrors Themia.Framework.Data.EFCore.SqlServer.IntegrationTests).
+// Quartz's LogContext is a process-global static, and the test suite shares one Testcontainer. Run the
+// assembly serially so scheduler classes don't overwrite each other's log provider or contend on the
+// shared container.
 [assembly: CollectionBehavior(DisableTestParallelization = true)]

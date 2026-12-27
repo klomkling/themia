@@ -156,11 +156,3 @@ public sealed class PostgresSequenceConcurrencyTests(PostgresSequenceFixture fix
     protected override string ConnString => fixture.ConnectionString;
     protected override SequenceEngine Engine => SequenceEngine.Postgres;
 }
-
-[Trait("Category", "Integration")]
-[Collection(SqlServerSequenceCollection.Name)]
-public sealed class SqlServerSequenceConcurrencyTests(SqlServerSequenceFixture fixture) : SequenceConcurrencyTests
-{
-    protected override string ConnString => fixture.ConnectionString;
-    protected override SequenceEngine Engine => SequenceEngine.SqlServer;
-}

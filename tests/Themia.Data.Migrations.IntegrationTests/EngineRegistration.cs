@@ -1,6 +1,5 @@
 using System.Runtime.CompilerServices;
 using Themia.Data.Migrations.PostgreSql;
-using Themia.Data.Migrations.SqlServer;
 
 namespace Themia.Data.Migrations.IntegrationTests;
 
@@ -21,7 +20,6 @@ internal static class EngineRegistration
     internal static void Register()
     {
         MigrationEngineRegistry.Add(PostgresMigrationEngine.Adapter);
-        MigrationEngineRegistry.Add(SqlServerMigrationEngine.Adapter);
     }
 #pragma warning restore CA2255
 }

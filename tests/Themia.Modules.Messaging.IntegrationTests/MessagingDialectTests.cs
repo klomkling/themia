@@ -5,14 +5,12 @@ using Dapper;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-using Testcontainers.MsSql;
 using Testcontainers.PostgreSql;
 
 using Themia.Data.Migrations;
 using Themia.Messaging.Inbox;
 using Themia.Messaging.Outbox;
 using Themia.Messaging.PostgreSql;
-using Themia.Messaging.SqlServer;
 using Themia.Modules.Messaging.Migrations;
 
 using Xunit;
@@ -23,7 +21,7 @@ namespace Themia.Modules.Messaging.IntegrationTests;
 /// Proves the per-engine outbox claim, retention purge, and inbox admission dialects are correct: two
 /// drainers on separate connections never double-claim a row, future-scheduled rows are skipped, a
 /// stale-lease sending row is reclaimed, batched purge respects its batch size, and admission dedups
-/// atomically under concurrency. One concrete class per engine (Postgres / SQL Server) — mirrors
+/// atomically under concurrency. Runs on PostgreSQL — mirrors
 /// Themia.Modules.Notifications.IntegrationTests.OutboxClaimConcurrencyTests. Each dialect is resolved
 /// through its package's <c>AddThemiaMessaging*</c> DI registration rather than constructed directly, so
 /// this exercises the exact wiring an adopter uses.
@@ -303,10 +301,9 @@ public abstract class MessagingDialectTests
     }
 
     // F5: every other admission test above passes transaction: null (autocommit). The production path
-    // admits inside the CALLER's ambient transaction — on SQL Server that means the WITH (UPDLOCK,
-    // HOLDLOCK) existence-check lock is held until the outer commit/rollback, not released immediately.
-    // A rolled-back admission must not leave the message admitted, and the row must become admittable
-    // again afterwards — otherwise a genuine redelivery would be silently dropped as a duplicate forever.
+    // admits inside the CALLER's ambient transaction. A rolled-back admission must not leave the message
+    // admitted, and the row must become admittable again afterwards — otherwise a genuine redelivery
+    // would be silently dropped as a duplicate forever.
     [Fact]
     public async Task Admission_rolled_back_in_the_callers_transaction_can_be_admitted_again()
     {
@@ -449,9 +446,9 @@ public abstract class MessagingDialectTests
             $"SELECT COUNT(*) FROM {InboxTable} WHERE origin = @origin AND message_id = @messageId",
             new { origin, messageId }) > 0;
 
-    // The column is DateTimeOffset-typed SQL on Postgres/SQL Server (datetimeoffset/timestamptz).
-    // Npgsql hands back a plain DateTime for timestamptz; Microsoft.Data.SqlClient returns a DateTimeOffset
-    // directly. Read as object and normalize rather than assuming one driver's mapping.
+    // The column is DateTimeOffset-typed SQL on Postgres (timestamptz).
+    // Npgsql hands back a plain DateTime for timestamptz. Read as object and normalize rather than
+    // assuming one driver's mapping.
     private async Task<DateTimeOffset> ReadReceivedAtAsync(DbConnection conn, string origin, Guid messageId)
     {
         var value = await conn.ExecuteScalarAsync(
@@ -507,45 +504,6 @@ public sealed class PostgresMessagingDialectTests : MessagingDialectTests, IAsyn
         ThemiaMigrations.Run(MigrationEngine.Postgres, connString, typeof(MessagingSchemaMigration).Assembly);
 
         provider = BuildProvider(connString, s => s.AddThemiaMessagingPostgreSql());
-        dialect = provider.GetRequiredService<IOutboxDialect<ClaimedMessageRow>>();
-        purgeDialect = provider.GetRequiredService<IOutboxPurgeDialect<ClaimedMessageRow>>();
-        inboxPurgeDialect = provider.GetRequiredService<IInboxPurgeDialect>();
-        admissionDialect = provider.GetRequiredService<IInboxAdmissionDialect>();
-    }
-
-    public async Task DisposeAsync()
-    {
-        await provider.DisposeAsync();
-        await container.DisposeAsync();
-    }
-}
-
-/// <summary>SQL Server execution of <see cref="MessagingDialectTests"/>.</summary>
-[Trait("Category", "Integration")]
-public sealed class SqlServerMessagingDialectTests : MessagingDialectTests, IAsyncLifetime
-{
-    private readonly MsSqlContainer container =
-        new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-CU14-ubuntu-22.04").Build();
-    private ServiceProvider provider = null!;
-    private IOutboxDialect<ClaimedMessageRow> dialect = null!;
-    private IOutboxPurgeDialect<ClaimedMessageRow> purgeDialect = null!;
-    private IInboxPurgeDialect inboxPurgeDialect = null!;
-    private IInboxAdmissionDialect admissionDialect = null!;
-
-    protected override IOutboxDialect<ClaimedMessageRow> Dialect => dialect;
-    protected override IOutboxPurgeDialect<ClaimedMessageRow> PurgeDialect => purgeDialect;
-    protected override IInboxPurgeDialect InboxPurgeDialect => inboxPurgeDialect;
-    protected override IInboxAdmissionDialect AdmissionDialect => admissionDialect;
-    protected override string OutboxTable => "[messaging_outbox_messages]";
-    protected override string InboxTable => "[messaging_inbox_messages]";
-
-    public async Task InitializeAsync()
-    {
-        await container.StartAsync();
-        var connString = container.GetConnectionString();
-        ThemiaMigrations.Run(MigrationEngine.SqlServer, connString, typeof(MessagingSchemaMigration).Assembly);
-
-        provider = BuildProvider(connString, s => s.AddThemiaMessagingSqlServer());
         dialect = provider.GetRequiredService<IOutboxDialect<ClaimedMessageRow>>();
         purgeDialect = provider.GetRequiredService<IOutboxPurgeDialect<ClaimedMessageRow>>();
         inboxPurgeDialect = provider.GetRequiredService<IInboxPurgeDialect>();

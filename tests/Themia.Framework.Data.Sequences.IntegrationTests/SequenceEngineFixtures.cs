@@ -1,4 +1,3 @@
-using Testcontainers.MsSql;
 using Testcontainers.PostgreSql;
 
 using Themia.Data.Migrations;
@@ -9,10 +8,10 @@ using Xunit;
 namespace Themia.Framework.Data.Sequences.IntegrationTests;
 
 /// <summary>
-/// One real container per engine, shared across every test class for that engine via xUnit's
-/// collection-fixture mechanism (<see cref="PostgresSequenceCollection"/> and its SQL Server
-/// sibling), so the test classes in this project reuse a single running Postgres/SQL Server
-/// instance instead of each starting its own. <see cref="SequencesSchemaMigration"/> runs once, here, in
+/// One real PostgreSQL container, shared across every test class via xUnit's
+/// collection-fixture mechanism (<see cref="PostgresSequenceCollection"/>), so the test classes in this
+/// project reuse a single running Postgres instance instead of each starting its own.
+/// <see cref="SequencesSchemaMigration"/> runs once, here, in
 /// <see cref="InitializeAsync"/> — every test class assumes the schema already exists.
 /// <para>
 /// Test isolation no longer comes from a fresh container. Every test class namespaces its own sequence
@@ -66,7 +65,6 @@ public abstract class SequenceEngineFixture : IAsyncLifetime
     private static MigrationEngine ToMigrationEngine(SequenceEngine engine) => engine switch
     {
         SequenceEngine.Postgres => MigrationEngine.Postgres,
-        SequenceEngine.SqlServer => MigrationEngine.SqlServer,
         _ => throw new ArgumentOutOfRangeException(nameof(engine), engine, "Unknown sequence engine."),
     };
 }
@@ -91,27 +89,6 @@ public sealed class PostgresSequenceFixture : SequenceEngineFixture
     protected override async Task StopContainerAsync() => await container.DisposeAsync();
 }
 
-/// <summary>SQL Server fixture: one <c>mssql/server:2022-CU14-ubuntu-22.04</c> container shared by every
-/// SQL Server test class in this project.</summary>
-public sealed class SqlServerSequenceFixture : SequenceEngineFixture
-{
-    private readonly MsSqlContainer container =
-        new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-CU14-ubuntu-22.04").Build();
-
-    /// <inheritdoc />
-    public override SequenceEngine Engine => SequenceEngine.SqlServer;
-
-    /// <inheritdoc />
-    protected override async Task<string> StartContainerAsync()
-    {
-        await container.StartAsync();
-        return container.GetConnectionString();
-    }
-
-    /// <inheritdoc />
-    protected override async Task StopContainerAsync() => await container.DisposeAsync();
-}
-
 /// <summary>xUnit collection tying every PostgreSQL test class in this project to one shared
 /// <see cref="PostgresSequenceFixture"/> container instance.</summary>
 [CollectionDefinition(Name)]
@@ -119,13 +96,4 @@ public sealed class PostgresSequenceCollection : ICollectionFixture<PostgresSequ
 {
     /// <summary>The collection name test classes reference via <c>[Collection(Name)]</c>.</summary>
     public const string Name = "Postgres Sequences";
-}
-
-/// <summary>xUnit collection tying every SQL Server test class in this project to one shared
-/// <see cref="SqlServerSequenceFixture"/> container instance.</summary>
-[CollectionDefinition(Name)]
-public sealed class SqlServerSequenceCollection : ICollectionFixture<SqlServerSequenceFixture>
-{
-    /// <summary>The collection name test classes reference via <c>[Collection(Name)]</c>.</summary>
-    public const string Name = "SqlServer Sequences";
 }

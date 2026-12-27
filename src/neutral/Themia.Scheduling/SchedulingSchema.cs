@@ -12,7 +12,7 @@ namespace Themia.Scheduling;
 /// coord #0071, where the alternative was copying the Quartz DDL out of the upstream repository by hand
 /// and owning it forever.
 /// <para>
-/// <b>PostgreSQL and SQL Server only.</b> Both migrations carry a branch that throws
+/// <b>PostgreSQL only.</b> Both migrations carry a branch that throws
 /// <see cref="NotSupportedException"/> naming the active provider, so an unsupported engine fails at
 /// migration time with something actionable rather than at the first scheduler operation.
 /// </para>

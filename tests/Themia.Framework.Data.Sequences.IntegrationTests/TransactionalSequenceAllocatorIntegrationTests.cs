@@ -259,12 +259,3 @@ public sealed class PostgresTransactionalSequenceAllocatorTests(PostgresSequence
     protected override string ConnString => fixture.ConnectionString;
     protected override SequenceEngine Engine => SequenceEngine.Postgres;
 }
-
-[Trait("Category", "Integration")]
-[Collection(SqlServerSequenceCollection.Name)]
-public sealed class SqlServerTransactionalSequenceAllocatorTests(SqlServerSequenceFixture fixture)
-    : TransactionalSequenceAllocatorTestsBase
-{
-    protected override string ConnString => fixture.ConnectionString;
-    protected override SequenceEngine Engine => SequenceEngine.SqlServer;
-}

@@ -21,14 +21,6 @@ public class MigrationLockKeyTests
         Assert.Equal(expected, MigrationLock.NumericKey(scope));
     }
 
-    [Theory]
-    [InlineData(PropertiezyScope, "themia_migrate_bb999319e7ed0bbb")]
-    [InlineData(EzyAssetsScope, "themia_migrate_86526452624baaea")]
-    public void TextKey_ShouldMatchTheGoldenVector(string scope, string expected)
-    {
-        Assert.Equal(expected, MigrationLock.TextKey(scope));
-    }
-
     [Fact]
     public void Keys_ShouldDiffer_BetweenDatabases()
     {
@@ -36,7 +28,6 @@ public class MigrationLockKeyTests
         // are server-global, so two Themia applications sharing one server must not serialize against each
         // other's migrations.
         Assert.NotEqual(MigrationLock.NumericKey(PropertiezyScope), MigrationLock.NumericKey(EzyAssetsScope));
-        Assert.NotEqual(MigrationLock.TextKey(PropertiezyScope), MigrationLock.TextKey(EzyAssetsScope));
     }
 
     [Theory]

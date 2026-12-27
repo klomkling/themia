@@ -215,14 +215,4 @@ public abstract class AttemptBoundTests
         }
     }
 
-    /// <summary>SQL Server execution of <see cref="AttemptBoundTests"/>.</summary>
-    [Collection(SqlServerChallengesCollection.Name)]
-    [Trait("Category", "Integration")]
-    public sealed class SqlServerAttemptBoundTests : AttemptBoundTests
-    {
-        /// <summary>Creates the suite over the shared <see cref="SqlServerChallengeFixture"/> container.</summary>
-        public SqlServerAttemptBoundTests(SqlServerChallengeFixture fixture) : base(fixture)
-        {
-        }
-    }
 }

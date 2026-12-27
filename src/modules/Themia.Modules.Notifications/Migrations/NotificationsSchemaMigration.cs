@@ -5,34 +5,30 @@ namespace Themia.Modules.Notifications.Migrations;
 
 /// <summary>Creates the <c>notifications</c> schema and its four tables (<c>outbox_messages</c>,
 /// <c>in_app_notifications</c>, <c>notification_preferences</c>, <c>tenant_provider_configs</c>) on
-/// PostgreSQL and SQL Server. FluentMigrator is the single DDL authority for both the EF and
+/// PostgreSQL. FluentMigrator is the single DDL authority for both the EF and
 /// Dapper data layers (DECISION #6).</summary>
 [Migration(202606220001, "Themia.Notifications: create notifications schema and tables")]
 public sealed class NotificationsSchemaMigration : Migration
 {
     private const string SchemaName = "notifications";
 
-    /// <summary>Maps a datetime column to the engine-appropriate type. PostgreSQL and SQL Server use
-    /// <c>datetimeoffset</c> — the latter chosen over <c>ExceptionLogMigration</c>'s
-    /// <c>datetime2</c> on SQL Server to preserve timezone fidelity for the lease/scheduling columns.</summary>
+    /// <summary>Maps a datetime column to the engine-appropriate type. PostgreSQL uses
+    /// <c>datetimeoffset</c> (mapped to <c>timestamptz</c>) to preserve timezone fidelity for the
+    /// lease/scheduling columns.</summary>
     private delegate ICreateTableColumnOptionOrWithColumnSyntax DateTimeType(ICreateTableColumnAsTypeSyntax column);
 
     /// <inheritdoc />
     public override void Up()
     {
         IfDatabase("postgresql").Delegate(() => CreateTables(c => c.AsDateTimeOffset()));
-        IfDatabase("sqlserver").Delegate(() => CreateTables(c => c.AsDateTimeOffset()));
 
         // The composite claim-query index (status, next_attempt_at) is created via raw SQL because the
         // table identifier must be schema-qualified per engine.
         IfDatabase("postgresql").Delegate(() => CreateClaimIndex("\"notifications\".\"outbox_messages\""));
-        IfDatabase("sqlserver").Delegate(() => CreateClaimIndex("[notifications].[outbox_messages]"));
 
-        IfDatabase(p =>
-                !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
+        IfDatabase(p => !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.Notifications supports only PostgreSQL and SQL Server. The active " +
+                "Themia.Notifications supports only PostgreSQL. The active " +
                 "database provider is not supported; add a migration branch for it."));
     }
 
@@ -138,8 +134,7 @@ public sealed class NotificationsSchemaMigration : Migration
     private void CreateClaimIndex(string table)
     {
         // Guarded for the same reason as the tables: a replay reaches here too. Raw SQL because the
-        // per-engine quoting differs, so the check is explicit rather than IF NOT EXISTS — SQL Server
-        // has no such clause for CREATE INDEX.
+        // table identifier is schema-qualified and quoted.
         if (Schema.Schema(SchemaName).Table("outbox_messages").Index("ix_outbox_claim").Exists())
         {
             return;
