@@ -60,13 +60,13 @@
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.9" />
     <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="8.0.34" Condition="'$(TargetFramework)' == 'net8.0' or '$(TargetFramework)' == ''" />
     <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="10.0.9" Condition="'$(TargetFramework)' == 'net10.0'" />
-    <!-- Microsoft.Extensions.* aligned at 10.0.8 (10.0 multitargets net8.0, so the net8 legs stay valid). -->
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.9" />
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.9" />
-    <PackageVersion Include="Microsoft.Extensions.Configuration" Version="10.0.9" />
-    <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.9" />
-    <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.9" />
-    <PackageVersion Include="Microsoft.Extensions.Options" Version="10.0.9" />
+    <!-- Microsoft.Extensions.* aligned at 10.0.16 (required by MySqlConnector 3.1.0; multitargets net8.0). -->
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Options" Version="10.0.16" />
     <!-- Image codec for Themia.Imaging. SkiaSharp is MIT — verified on the PUBLISHED nuspec, not the
          repo's LICENSE file. SixLabors.ImageSharp is the obvious first choice and the wrong one: v4
          requires a paid licence for commercial use and fails the build (coord #0101, ezy-assets paid
@@ -75,14 +75,14 @@
     <PackageVersion Include="SkiaSharp" Version="4.151.1" />
     <PackageVersion Include="SkiaSharp.NativeAssets.Linux" Version="4.151.1" />
     <PackageVersion Include="SkiaSharp.NativeAssets.macos" Version="4.151.1" />
-    <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.9" />
-    <PackageVersion Include="Microsoft.Extensions.Caching.Memory" Version="10.0.9" />
-    <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.9" />
+    <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Caching.Memory" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.16" />
     <!-- Test-only: Themia.Data.Probes.IntegrationTests needs the generic HostBuilder, which
          Hosting.Abstractions does not include. -->
-    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.9" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
     <!-- Messaging.Http (Tier 2): IHttpClientFactory for the themia-hmac-v1 outbox dispatcher -->
-    <PackageVersion Include="Microsoft.Extensions.Http" Version="10.0.9" />
+    <PackageVersion Include="Microsoft.Extensions.Http" Version="10.0.16" />
     <!-- MultiTenancy (Tier 2): Dapper catalog store + ASP.NET Core middleware -->
     <PackageVersion Include="Dapper" Version="2.1.79" />
     <!-- Content (0.26.0): CommonMark parser for Themia.Content's write-side markdown rules. Parse only, never
@@ -155,7 +155,8 @@
     <!-- Integration tests: real PostgreSQL via Testcontainers -->
     <PackageVersion Include="Testcontainers.PostgreSql" Version="4.13.0" />
     <!-- Exceptional dialects (0.3.0): MySQL + SqlServer drivers + FluentMigrator runners -->
-    <PackageVersion Include="MySqlConnector" Version="2.6.2" />
+    <!-- Pinned >= 3.1.0 for CVE-2026-160212 (CVSS 4.0 9.1): improper TLS cert validation / MITM relay in 2.4.0-3.0.0. -->
+    <PackageVersion Include="MySqlConnector" Version="3.1.0" />
     <PackageVersion Include="Microsoft.Data.SqlClient" Version="6.1.5" />
     <PackageVersion Include="Testcontainers.MySql" Version="4.13.0" />
     <!-- MariaDB needs its own container type: MySqlBuilder's readiness probe shells out to mysqladmin, which
@@ -181,7 +182,8 @@
     <PackageVersion Include="Quartz.Extensions.Hosting" Version="3.19.1" />
     <!-- Pdf (Themia.Pdf neutral core): headless Chromium renderer -->
     <PackageVersion Include="PuppeteerSharp" Version="25.1.2" />
-    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.9" />
+    <!-- Aligned >= 10.0.16 as required by MySqlConnector 3.1.0. -->
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
     <!-- Export (Themia.Export.Excel): Excel backend; targets netstandard2.0/2.1, runs on net8+net10. -->
     <PackageVersion Include="ClosedXML" Version="0.105.0" />
   </ItemGroup>
