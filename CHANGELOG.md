@@ -27,6 +27,13 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+## [0.81.0] - 2026-12-27
+
+### Changed
+- **(breaking)** Dropped `net8.0` target framework across all 96 multitargeted packages; Themia now targets **`net10.0` only** (#614). Fork from tag `v0.80.1` for the last release supporting `net8.0` (includes `MySqlConnector 3.1.0` fix for `CVE-2026-160212`).
+- Removed redundant explicit `PackageReference` items flagged as `NU1510` on `net10.0` (`Themia.Audit`, `Themia.AspNetCore.DataProtection`, `Themia.Exceptional`).
+- Collapsed conditional `net8.0`/`net10.0` pins in `Directory.Packages.props` (`System.Security.Cryptography.Pkcs` → `10.0.13`, `Microsoft.AspNetCore.TestHost` → `10.0.9`), dropped `8.0.x` SDK entries from CI workflows, and removed `.github/dependabot-nuget/Manifest.Net8.csproj`.
+
 ## [0.80.1] - 2026-12-27
 
 ### Security
