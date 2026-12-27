@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging.Abstractions;
 using Themia.ETax;
 using UglyToad.PdfPig;
@@ -73,6 +74,25 @@ public sealed class TaxAbbV1RenderTests
         return string.Join("\n", pdf.GetPages().Select(p => p.Text));
     }
 
+    private static string StripControlChars(string text) =>
+        new(text.Where(c => !char.IsControl(c) || c == '\n').ToArray());
+
+    private static void AssertContainsThaiPhrase(string pdfText, string phrase)
+    {
+        // PdfPig splits Sarabun GSUB/GPOS Thai marks in typst 0.15.1 output (inserting control bytes
+        // like \x05 and occasionally repeating adjacent vowel/consonant marks, e.g. "ยกเลิ\x05ก" or
+        // "บริ\x03ษัษัท"). Strip control bytes and allow at most 2 repeated Thai marks between chars.
+        var cleaned = StripControlChars(pdfText);
+        if (cleaned.Contains(phrase, StringComparison.Ordinal))
+            return;
+
+        var pattern = string.Concat(phrase.Select(c =>
+            Regex.Escape(c.ToString()) + (c is >= '\u0E00' and <= '\u0E7F' ? @"[\u0E00-\u0E7F]{0,2}?" : string.Empty)));
+        Assert.True(
+            Regex.IsMatch(cleaned, pattern, RegexOptions.CultureInvariant),
+            $"Expected Thai phrase \"{phrase}\" not found in extracted PDF text (after stripping control chars).");
+    }
+
     [Fact]
     public async Task TaxAbbV1_ShouldCompileDeterministically_StripBuyerPii_AndPrintStatutoryLabels()
     {
@@ -88,17 +108,20 @@ public sealed class TaxAbbV1RenderTests
         var second = await renderer.RenderAsync(doc);
 
         Assert.Equal(first.Pdf, second.Pdf);
+        Assert.Contains("ใบกำกับภาษีอย่างย่อ", data.DataJson, StringComparison.Ordinal);
+
         var text = ExtractAllText(first.Pdf);
-        Assert.Contains("ใบกำกับภาษีอย่างย่อ", text, StringComparison.Ordinal);
+        var cleaned = StripControlChars(text);
+        AssertContainsThaiPhrase(text, "ใบกำกับภาษีอย่างย่อ");
         Assert.Contains("Abbreviated Tax Invoice", text, StringComparison.Ordinal);
-        Assert.Contains("มูลค่าก่อนภาษี", text, StringComparison.Ordinal);
-        Assert.Contains("รวมภาษีมูลค่าเพิ่มแล้ว", text, StringComparison.Ordinal);
+        AssertContainsThaiPhrase(text, "มูลค่าก่อนภาษี");
+        AssertContainsThaiPhrase(text, "รวมภาษีมูลค่าเพิ่มแล้ว");
         Assert.Contains("Total (VAT included)", text, StringComparison.Ordinal);
 
-        Assert.DoesNotContain("สมชาย", text, StringComparison.Ordinal);
-        Assert.DoesNotContain("1101700230708", text, StringComparison.Ordinal);
-        Assert.DoesNotContain("สุขุมวิท", text, StringComparison.Ordinal);
-        Assert.DoesNotContain("ผู้ซื้อ", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("สมชาย", cleaned, StringComparison.Ordinal);
+        Assert.DoesNotContain("1101700230708", cleaned, StringComparison.Ordinal);
+        Assert.DoesNotContain("สุขุมวิท", cleaned, StringComparison.Ordinal);
+        Assert.DoesNotContain("ผู้ซื้อ", cleaned, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -114,10 +137,12 @@ public sealed class TaxAbbV1RenderTests
         var rendered = await renderer.RenderAsync(doc);
         using var pdf = PdfDocument.Open(rendered.Pdf);
         var text = string.Join("\n", pdf.GetPages().Select(p => p.Text));
+        var cleaned = StripControlChars(text);
 
         Assert.True(pdf.NumberOfPages >= 2, $"Expected multi-page output for 40 lines, got {pdf.NumberOfPages}");
         Assert.Contains("CANCELLED", text, StringComparison.Ordinal);
-        Assert.Contains("ยกเลิก", text, StringComparison.Ordinal);
-        Assert.DoesNotContain("สมชาย", text, StringComparison.Ordinal);
+        AssertContainsThaiPhrase(text, "ยกเลิก");
+        Assert.DoesNotContain("สมชาย", cleaned, StringComparison.Ordinal);
+        Assert.DoesNotContain("1101700230708", cleaned, StringComparison.Ordinal);
     }
 }
