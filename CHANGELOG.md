@@ -27,6 +27,8 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+## [0.80.0] - 2026-12-27
+
 ### Added
 - `Themia.ETax.Chromium` (new opt-in legacy package, `net8.0;net10.0`): holds `TaxDocumentRenderer` (same `Themia.ETax` namespace), `AddThemiaETaxRendering`, `ChromiumWithholdingPdfRenderer`, `AddThemiaETaxWithholdingChromiumRendering`, and all embedded `.hbs` templates for legacy tax (`"1"`–`"7"`) and withholding (`"1"`, `"2"`) rendering.
 - `Themia.ETax` / `Themia.ETax.Withholding`: `ILegacyTaxDocumentPdfRenderer` and `ILegacyWithholdingPdfRenderer` seams so `Themia.ETax`, `Themia.ETax.Typst`, and `Themia.ETax.Withholding` have zero references to `Themia.Pdf`, `PuppeteerSharp`, or `Handlebars.Net`.
