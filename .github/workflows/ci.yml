@@ -40,7 +40,6 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |
-            8.0.x
             10.0.x
 
       - name: Cache NuGet packages
@@ -131,7 +130,6 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |
-            8.0.x
             10.0.x
 
       - name: Cache NuGet packages
@@ -246,7 +244,6 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |
-            8.0.x
             10.0.x
 
       - name: Cache NuGet packages
@@ -267,7 +264,7 @@ jobs:
 
       - name: Tax document tests against real typst
         # The test shards skip Category=Integration, so these (every payment method, the discount, a logo and a
-        # retried send re-rendering identical bytes, on net8.0 and net10.0) run only here.
+        # retried send re-rendering identical bytes, on net10.0) run only here.
         env:
           TYPST_PATH: ${{ github.workspace }}/typst-bin/typst
           THEMIA_REQUIRE_TYPST: "1"
@@ -298,7 +295,6 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |
-            8.0.x
             10.0.x
             ${{ steps.floor-sdk.outputs.version }}
 
@@ -328,7 +324,6 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |
-            8.0.x
             10.0.x
 
       - name: Cache NuGet packages

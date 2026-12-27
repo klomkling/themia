@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
     <PackageId>Themia.AspNetCore.DataProtection.PostgreSql</PackageId>
     <Description>PostgreSQL dialect + Npgsql driver for the Themia Data Protection key store.</Description>
   </PropertyGroup>

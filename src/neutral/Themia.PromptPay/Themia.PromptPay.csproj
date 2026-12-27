@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- Neutral cross-framework package: MUST include net8.0 (cross-framework reuse). -->
-    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
     <PackageId>Themia.PromptPay</PackageId>
     <Description>PromptPay QR payload construction — EMVCo TLV assembly and CRC-16 for Credit Transfer (Tag 29) and Bill Payment (Tag 30). Pure computation: no HTTP, no credentials, no clock, no I/O. QR image rendering is the application's choice and is not included.</Description>
     <PackageTags>themia;promptpay;emvco;qr;payments;thailand</PackageTags>

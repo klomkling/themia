@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- Neutral cross-framework package: MUST include net8.0 (cross-framework reuse). -->
-    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
     <PackageId>Themia.Storage.AspNetCore</PackageId>
     <Description>Serves Themia.Storage's Local presigned downloads over HTTP: one anonymous minimal-API route that verifies the HMAC token, streams the object, and sends it in a sandbox so an uploaded SVG or HTML file cannot run script on your API's origin.</Description>
     <PackageTags>themia;storage;presigned;aspnetcore;local</PackageTags>

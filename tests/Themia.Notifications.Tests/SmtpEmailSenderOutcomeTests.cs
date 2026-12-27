@@ -90,14 +90,7 @@ public sealed class SmtpEmailSenderOutcomeTests
     {
         using var server = new FakeSmtpServer(new() { ["final"] = FakeSmtpServer.Drop });
 
-#if NET8_0
-        // The .NET 8 SmtpClient reports this as success. The sender cannot see it; pinned so a change shows up.
-        var result = await Sut(server.Port).SendAsync(Message());
-
-        Assert.Equal(NotificationOutcome.Sent, result.Outcome);
-#else
         await Assert.ThrowsAsync<SmtpException>(() => Sut(server.Port).SendAsync(Message()));
-#endif
     }
 
     [Fact]

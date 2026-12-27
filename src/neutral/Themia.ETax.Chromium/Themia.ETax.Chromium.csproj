@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- Neutral cross-framework package: MUST include net8.0 (cross-framework reuse). -->
-    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
     <PackageId>Themia.ETax.Chromium</PackageId>
     <Description>Opt-in legacy HTML/Handlebars/Chromium rendering for Themia.ETax (versions "1" to "7") and Themia.ETax.Withholding (versions "1" and "2"). Apps that render solely with Typst do not reference this package.</Description>
     <PackageTags>themia;etax;chromium;pdf;legacy</PackageTags>

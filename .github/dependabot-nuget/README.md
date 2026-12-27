@@ -15,7 +15,6 @@ projects takes seconds, and Dependabot's per-dependency re-discovery is proporti
 - `Manifest.csproj` — everything, via `@(PackageVersion)`, minus the two packages below.
 - `Manifest.Tooling.csproj` — Roslyn 4.x, which cannot share a restore graph with the Roslyn 5
   consumers. Mirrors the netstandard2.0 tooling projects.
-- `Manifest.Net8.csproj` — the one package whose version is conditioned per TFM.
 
 **Nothing builds these.** They are not in `Themia.sln` and CI never restores them, except
 `verify-coverage.sh`, which fails CI if the union of their references no longer covers every

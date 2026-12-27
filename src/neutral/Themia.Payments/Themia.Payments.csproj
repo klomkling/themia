@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- Neutral cross-framework package: MUST include net8.0 (cross-framework reuse). -->
-    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
     <PackageId>Themia.Payments</PackageId>
     <Description>Provider-agnostic payment collection: create a charge, read its outcome, refund it, and verify a provider's webhook. No HTTP and no storage — adapters supply the transport.</Description>
   </PropertyGroup>

@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- Neutral cross-framework package: MUST include net8.0 (cross-framework reuse). -->
-    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
     <PackageId>Themia.Content</PackageId>
     <Description>Themia content pages — versioned, bilingual pages keyed by slug and language, with revision history, stale-version refusal, and raw HTML and unsafe link destinations refused at write. No database driver, ASP.NET Core or framework dependency.</Description>
     <PackageTags>themia;content;cms;markdown;pages</PackageTags>

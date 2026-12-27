@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
     <PackageId>Themia.Export.Excel</PackageId>
     <Description>ClosedXML .xlsx backend for Themia.Export: typed columns, themed tables, report headers, and computed summary rows. Styles by range/column and sizes columns without full-sheet auto-fit.</Description>
     <PackageTags>themia;export;excel;xlsx;closedxml;report</PackageTags>

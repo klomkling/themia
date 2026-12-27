@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>Themia.Pdf</RootNamespace>
     <PackageId>Themia.Pdf</PackageId>
     <Description>Themia neutral PDF rendering core — merge an HTML template with a model (Handlebars.Net) and print HTML to PDF via headless Chromium (PuppeteerSharp). Stateless; no tenant or database dependency.</Description>

@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- Neutral cross-framework package: MUST include net8.0 (cross-framework reuse). -->
-    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
     <PackageId>Themia.Storage.Configuration</PackageId>
     <Description>One configuration shape for Themia.Storage: AddThemiaStorageFromConfiguration reads the Storage section, keeps private files on Local for good (any other value stops the host), and puts only public files on Local or S3/R2.</Description>
     <PackageTags>themia;storage;configuration;s3;r2;local</PackageTags>
