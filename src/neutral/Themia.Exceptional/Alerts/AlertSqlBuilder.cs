@@ -4,12 +4,11 @@ namespace Themia.Exceptional.Alerts;
 internal enum AlertSqlFlavor
 {
     PostgreSql = 1,
-    MySql = 2,
     SqlServer = 3,
 }
 
 /// <summary>
-/// Renders the alert statements once for the three engines, so the trigger logic exists in one place and only the
+/// Renders the alert statements once for the supported engines, so the trigger logic exists in one place and only the
 /// quoting, the UTC clock, interval arithmetic and row limiting differ. See <see cref="IExceptionAlertSqlDialect"/>
 /// for the parameter contract of each statement.
 /// </summary>
@@ -49,10 +48,7 @@ internal sealed class AlertSqlBuilder
             VALUES (@ExceptionId, @AlertTrigger, {Claimed}, @BatchId, @ApplicationName, @ErrorHash, 1, {Now})
             ON CONFLICT ({Q("ExceptionId")}, {Q("AlertTrigger")}) DO NOTHING;
             """,
-        _ => $"""
-            INSERT INTO {State} ({ClaimColumns})
-            VALUES (@ExceptionId, @AlertTrigger, {Claimed}, @BatchId, @ApplicationName, @ErrorHash, 1, {Now});
-            """,
+        _ => throw new ArgumentOutOfRangeException(nameof(flavor), flavor, "Unsupported alert SQL flavor."),
     };
 
     public string ClaimedRows => $"""
@@ -113,15 +109,15 @@ internal sealed class AlertSqlBuilder
     private string Now => flavor switch
     {
         AlertSqlFlavor.PostgreSql => "now()",
-        AlertSqlFlavor.MySql => "UTC_TIMESTAMP(6)",
-        _ => "SYSUTCDATETIME()",
+        AlertSqlFlavor.SqlServer => "SYSUTCDATETIME()",
+        _ => throw new ArgumentOutOfRangeException(nameof(flavor), flavor, "Unsupported alert SQL flavor."),
     };
 
     private string Q(string name) => flavor switch
     {
         AlertSqlFlavor.PostgreSql => $"\"{name}\"",
-        AlertSqlFlavor.MySql => $"`{name}`",
-        _ => $"[{name}]",
+        AlertSqlFlavor.SqlServer => $"[{name}]",
+        _ => throw new ArgumentOutOfRangeException(nameof(flavor), flavor, "Unsupported alert SQL flavor."),
     };
 
     private string Top(string count) => flavor == AlertSqlFlavor.SqlServer ? $"TOP ({count})" : string.Empty;
@@ -133,8 +129,8 @@ internal sealed class AlertSqlBuilder
     private string Minus(string timestamp, string seconds) => flavor switch
     {
         AlertSqlFlavor.PostgreSql => $"({timestamp} - ({seconds} * interval '1 second'))",
-        AlertSqlFlavor.MySql => $"DATE_SUB({timestamp}, INTERVAL {seconds} SECOND)",
-        _ => $"DATEADD(SECOND, -({seconds}), {timestamp})",
+        AlertSqlFlavor.SqlServer => $"DATEADD(SECOND, -({seconds}), {timestamp})",
+        _ => throw new ArgumentOutOfRangeException(nameof(flavor), flavor, "Unsupported alert SQL flavor."),
     };
 
     private string CandidateBranch(ExceptionAlertTrigger trigger, string extraFilter) => $"""

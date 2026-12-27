@@ -1,14 +1,11 @@
 using System.Data.Common;
 using Dapper;
 using Microsoft.Data.SqlClient;
-using MySqlConnector;
 using Npgsql;
 using Testcontainers.MsSql;
-using Testcontainers.MySql;
 using Testcontainers.PostgreSql;
 using Themia.Data.Migrations;
 using Themia.Modules.Notifications.Migrations;
-using Themia.Modules.Notifications.MySql;
 using Themia.Modules.Notifications.Outbox;
 using Themia.Modules.Notifications.PostgreSql;
 using Themia.Modules.Notifications.SqlServer;
@@ -20,7 +17,7 @@ namespace Themia.Modules.Notifications.IntegrationTests;
 /// <summary>
 /// Proves the per-engine atomic claim is correct under concurrency: two drainers on separate
 /// connections never double-claim a row, future-scheduled rows are skipped, and a stale-lease
-/// sending row is reclaimed. One concrete class per engine (Postgres / SQL Server / MySQL).
+/// sending row is reclaimed. One concrete class per engine (Postgres / SQL Server).
 /// </summary>
 public abstract class OutboxClaimConcurrencyTests
 {
@@ -266,27 +263,6 @@ public sealed class SqlServerOutboxClaimConcurrencyTests : OutboxClaimConcurrenc
         var connString = container.GetConnectionString();
         ThemiaMigrations.Run(MigrationEngine.SqlServer, connString, typeof(NotificationsSchemaMigration).Assembly);
         dialect = new SqlServerNotificationsDialect(connString);
-    }
-
-    public async Task DisposeAsync() => await container.DisposeAsync();
-}
-
-/// <summary>MySQL execution of <see cref="OutboxClaimConcurrencyTests"/>.</summary>
-[Trait("Category", "Integration")]
-public sealed class MySqlOutboxClaimConcurrencyTests : OutboxClaimConcurrencyTests, IAsyncLifetime
-{
-    private readonly MySqlContainer container = new MySqlBuilder("mysql:8.4").Build();
-    private INotificationsSqlDialect dialect = null!;
-
-    protected override INotificationsSqlDialect Dialect => dialect;
-    protected override string OutboxTable => "outbox_messages";
-
-    public async Task InitializeAsync()
-    {
-        await container.StartAsync();
-        var connString = container.GetConnectionString();
-        ThemiaMigrations.Run(MigrationEngine.MySql, connString, typeof(NotificationsSchemaMigration).Assembly);
-        dialect = new MySqlNotificationsDialect(connString);
     }
 
     public async Task DisposeAsync() => await container.DisposeAsync();

@@ -38,7 +38,7 @@ internal static class DapperConfiguration
     /// <param name="engineName">Display name of the engine claiming the process (e.g. "SQL Server").</param>
     /// <param name="dateTimeOffsetDbType">
     /// The <see cref="DbType"/> to bind <see cref="DateTimeOffset"/> audit parameters as (SQL Server
-    /// <c>datetime2</c> -> <see cref="DbType.DateTime2"/>, MySQL <c>DATETIME</c> -> <see cref="DbType.DateTime"/>),
+    /// <c>datetime2</c> -> <see cref="DbType.DateTime2"/>),
     /// or <see langword="null"/> for engines whose driver surfaces <see cref="DateTimeOffset"/> natively
     /// (PostgreSQL/Npgsql) and so need no handler.
     /// </param>
@@ -87,7 +87,7 @@ internal static class DapperConfiguration
     }
 
     /// <summary>
-    /// Shared handler for engines (MySQL, SQL Server) whose drivers return tz-naive <see cref="DateTime"/> for
+    /// Shared handler for engines (SQL Server) whose drivers return tz-naive <see cref="DateTime"/> for
     /// the audit timestamp columns: treat the stored value as UTC on read, and write the UTC instant back as the
     /// engine's configured <see cref="DbType"/>. PostgreSQL/Npgsql surface <see cref="DateTimeOffset"/> natively
     /// and register no handler. Process-global (Dapper requirement) — see <see cref="ConfigureEngine"/>.

@@ -60,9 +60,6 @@ public abstract class ContentCategoryImportTests(ContentEngineFixture fixture)
 [Trait("Category", "Integration")]
 public sealed class PostgresContentCategoryImportTests(PostgresContentFixture fixture) : ContentCategoryImportTests(fixture);
 
-[Collection(MySqlContentCollection.Name)]
-[Trait("Category", "Integration")]
-public sealed class MySqlContentCategoryImportTests(MySqlContentFixture fixture) : ContentCategoryImportTests(fixture);
 
 [Collection(SqlServerContentCollection.Name)]
 [Trait("Category", "Integration")]

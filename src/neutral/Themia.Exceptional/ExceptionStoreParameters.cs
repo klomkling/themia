@@ -12,7 +12,7 @@ namespace Themia.Exceptional;
 /// The <c>temporalDbType</c> parameter on each method is the provider's correct type for the
 /// <c>datetime</c> columns: <see cref="DbType.DateTime2"/> on SQL Server (the default
 /// <see cref="DbType.DateTime"/> inference rounds to ~3.33 ms and silently truncates a
-/// <c>datetime2</c> column); <see langword="null"/> on PostgreSQL/MySQL where the default binding
+/// <c>datetime2</c> column); <see langword="null"/> on PostgreSQL where the default binding
 /// already matches the column type.
 /// </remarks>
 public static class ExceptionStoreParameters

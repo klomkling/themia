@@ -98,17 +98,6 @@ public abstract class ChallengeHandleTests
         }
     }
 
-    /// <summary>MySQL execution of <see cref="ChallengeHandleTests"/>.</summary>
-    [Collection(MySqlChallengesCollection.Name)]
-    [Trait("Category", "Integration")]
-    public sealed class MySqlChallengeHandleTests : ChallengeHandleTests
-    {
-        /// <summary>Creates the suite over the shared <see cref="MySqlChallengeFixture"/> container.</summary>
-        public MySqlChallengeHandleTests(MySqlChallengeFixture fixture) : base(fixture)
-        {
-        }
-    }
-
     /// <summary>SQL Server execution of <see cref="ChallengeHandleTests"/>.</summary>
     [Collection(SqlServerChallengesCollection.Name)]
     [Trait("Category", "Integration")]

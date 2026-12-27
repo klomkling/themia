@@ -152,9 +152,6 @@ public abstract class ConversationSystemCloseTests(ConversationEngineFixture fix
 [Trait("Category", "Integration")]
 public sealed class PostgresConversationSystemCloseTests(PostgresConversationFixture fixture) : ConversationSystemCloseTests(fixture);
 
-[Collection(MySqlConversationCollection.Name)]
-[Trait("Category", "Integration")]
-public sealed class MySqlConversationSystemCloseTests(MySqlConversationFixture fixture) : ConversationSystemCloseTests(fixture);
 
 [Collection(SqlServerConversationCollection.Name)]
 [Trait("Category", "Integration")]

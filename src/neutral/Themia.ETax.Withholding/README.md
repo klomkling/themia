@@ -9,7 +9,7 @@ renderer for the official layout.
 
 - **`WithholdingCertificateSnapshot`**: everything the certificate prints, frozen at issue (money in satang, rates in basis
   points). `WithholdingSnapshotSerializer` writes deterministic, ASCII-only versioned JSON and hashes the exact text. Store it in a
-  byte-preserving column, **never `jsonb` or MySQL `JSON`**.
+  byte-preserving column, **never `jsonb`**.
 - **`WithholdingSnapshotValidator`**: checks NEW input against an `IncomeTypeCatalogue`. Stored snapshots are never re-validated.
   Errors carry codes and field paths only (names and tax ids are never echoed).
 - **`WithholdingMath.Withhold(baseSatang, rateBasisPoints)`**: ceiling to the satang, looking at every digit after the second decimal

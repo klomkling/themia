@@ -215,17 +215,6 @@ public abstract class AttemptBoundTests
         }
     }
 
-    /// <summary>MySQL execution of <see cref="AttemptBoundTests"/>.</summary>
-    [Collection(MySqlChallengesCollection.Name)]
-    [Trait("Category", "Integration")]
-    public sealed class MySqlAttemptBoundTests : AttemptBoundTests
-    {
-        /// <summary>Creates the suite over the shared <see cref="MySqlChallengeFixture"/> container.</summary>
-        public MySqlAttemptBoundTests(MySqlChallengeFixture fixture) : base(fixture)
-        {
-        }
-    }
-
     /// <summary>SQL Server execution of <see cref="AttemptBoundTests"/>.</summary>
     [Collection(SqlServerChallengesCollection.Name)]
     [Trait("Category", "Integration")]

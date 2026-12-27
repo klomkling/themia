@@ -8,7 +8,7 @@ namespace Themia.Framework.Core.Abstractions.Entities;
 /// <remarks>
 /// <para>
 /// Unlike <see cref="IConcurrencyAware"/> (an engine-specific <c>byte[]</c> token: <c>rowversion</c> on SQL
-/// Server, <c>xmin</c> on PostgreSQL, unsupported on MySQL, and ignored by Dapper), this counter behaves the
+/// Server, <c>xmin</c> on PostgreSQL, and ignored by Dapper), this counter behaves the
 /// same everywhere. The column is <c>concurrency_version</c>.
 /// </para>
 /// <para>

@@ -19,20 +19,19 @@ public sealed class AddRequestContextColumn : Migration
             return;
         }
 
-        // LOCKSTEP with ExceptionLogMigration's provider whitelist (PostgreSQL/MySQL/SqlServer).
-        IfDatabase("postgresql", "mysql", "sqlserver")
+        // LOCKSTEP with ExceptionLogMigration's provider whitelist (PostgreSQL/SqlServer).
+        IfDatabase("postgresql", "sqlserver")
             .Alter.Table("Exceptions")
             .AddColumn("RequestContext").AsString(int.MaxValue).Nullable();
 
         IfDatabase(p =>
                 !p.StartsWith("Postgres", System.StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("MySql", System.StringComparison.OrdinalIgnoreCase) &&
                 !p.StartsWith("SqlServer", System.StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new System.NotSupportedException(
-                "Themia.Exceptional supports only PostgreSQL, MySQL, and SQL Server."));
+                "Themia.Exceptional supports only PostgreSQL and SQL Server."));
     }
 
     /// <inheritdoc />
     public override void Down() =>
-        IfDatabase("postgresql", "mysql", "sqlserver").Delete.Column("RequestContext").FromTable("Exceptions");
+        IfDatabase("postgresql", "sqlserver").Delete.Column("RequestContext").FromTable("Exceptions");
 }

@@ -20,7 +20,7 @@ public static class PostgresDapperServiceCollectionExtensions
         Action<DapperDataOptions>? configure = null)
     {
         // Npgsql surfaces DateTimeOffset natively, so PostgreSQL needs no DateTimeOffset handler — but it still
-        // claims the single per-process engine slot so a Postgres + MySQL/SqlServer mix is rejected loudly.
+        // claims the single per-process engine slot so a Postgres + SqlServer mix is rejected loudly.
         DapperConfiguration.ConfigureEngine("PostgreSQL", dateTimeOffsetDbType: null);
         services.AddThemiaDapperCore(configure);
         services.AddScoped<IDapperConnectionFactory>(sp => new NpgsqlConnectionFactory(configuration, sp));

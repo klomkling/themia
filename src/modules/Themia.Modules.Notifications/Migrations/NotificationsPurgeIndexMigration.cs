@@ -15,9 +15,8 @@ public sealed class NotificationsPurgeIndexMigration : Migration
     public override void Up()
     {
         // Replay-safe (coord #0078). No engine here supports CREATE INDEX IF NOT EXISTS across the board —
-        // PostgreSQL does, MySQL and SQL Server do not — so existence is checked before the statement is
-        // enqueued. The check is per engine for the same reason the SQL is: FluentMigrator drops InSchema
-        // on MySQL, where schema and database are one concept, so the index lives on an unqualified table.
+        // PostgreSQL does, SQL Server does not — so existence is checked before the statement is
+        // enqueued. The check is per engine to match the quoted schema-qualified table identifiers.
         IfDatabase("postgresql").Delegate(() =>
         {
             if (!Schema.Schema(SchemaName).Table("outbox_messages").Index(IndexName).Exists())
@@ -33,14 +32,6 @@ public sealed class NotificationsPurgeIndexMigration : Migration
                 Execute.Sql($"CREATE INDEX {IndexName} ON [{SchemaName}].[outbox_messages] (status, sent_at);");
             }
         });
-
-        IfDatabase("mysql").Delegate(() =>
-        {
-            if (!Schema.Table("outbox_messages").Index(IndexName).Exists())
-            {
-                Execute.Sql($"CREATE INDEX {IndexName} ON outbox_messages (status, sent_at);");
-            }
-        });
     }
 
     /// <inheritdoc />
@@ -48,6 +39,5 @@ public sealed class NotificationsPurgeIndexMigration : Migration
     {
         IfDatabase("postgresql").Execute.Sql("DROP INDEX \"notifications\".ix_outbox_purge;");
         IfDatabase("sqlserver").Execute.Sql("DROP INDEX ix_outbox_purge ON [notifications].[outbox_messages];");
-        IfDatabase("mysql").Execute.Sql("DROP INDEX ix_outbox_purge ON outbox_messages;");
     }
 }

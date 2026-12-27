@@ -25,16 +25,11 @@ public sealed class NotificationsDeliveryOptionsMigration : Migration
         IfDatabase("postgresql").Delegate(() => AddColumnIfMissing(qualified: true));
         IfDatabase("sqlserver").Delegate(() => AddColumnIfMissing(qualified: true));
 
-        // MySQL folds schema into the database the connection string already selects, so FluentMigrator
-        // drops InSchema there and the column must be looked up on the unqualified table.
-        IfDatabase("mysql").Delegate(() => AddColumnIfMissing(qualified: false));
-
         IfDatabase(p =>
                 !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("MySql", StringComparison.OrdinalIgnoreCase) &&
                 !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.Notifications supports only PostgreSQL, MySQL, and SQL Server. The active " +
+                "Themia.Notifications supports only PostgreSQL and SQL Server. The active " +
                 "database provider is not supported; add a migration branch for it."));
     }
 
@@ -43,7 +38,6 @@ public sealed class NotificationsDeliveryOptionsMigration : Migration
     {
         IfDatabase("postgresql").Delegate(() => Delete.Column(ColumnName).FromTable(TableName).InSchema(SchemaName));
         IfDatabase("sqlserver").Delegate(() => Delete.Column(ColumnName).FromTable(TableName).InSchema(SchemaName));
-        IfDatabase("mysql").Delegate(() => Delete.Column(ColumnName).FromTable(TableName));
     }
 
     private void AddColumnIfMissing(bool qualified)

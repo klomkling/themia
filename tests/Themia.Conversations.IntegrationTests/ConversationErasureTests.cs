@@ -327,9 +327,6 @@ public abstract partial class ConversationErasureTests(ConversationEngineFixture
 [Trait("Category", "Integration")]
 public sealed class PostgresConversationErasureTests(PostgresConversationFixture fixture) : ConversationErasureTests(fixture);
 
-[Collection(MySqlConversationCollection.Name)]
-[Trait("Category", "Integration")]
-public sealed class MySqlConversationErasureTests(MySqlConversationFixture fixture) : ConversationErasureTests(fixture);
 
 [Collection(SqlServerConversationCollection.Name)]
 [Trait("Category", "Integration")]

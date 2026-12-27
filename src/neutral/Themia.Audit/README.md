@@ -20,7 +20,7 @@ different shape and is **not** in this package. It is planned for `0.24.0`.
 
 ```bash
 dotnet add package Themia.Audit
-dotnet add package Themia.Audit.PostgreSql   # or .SqlServer / .MySql
+dotnet add package Themia.Audit.PostgreSql   # or .SqlServer
 ```
 
 ```csharp
@@ -42,7 +42,7 @@ write.
 `AddThemiaAudit{Engine}()` supplies the engine, and whichever of the two runs second applies the
 migration. Order between them does not matter, but *both* are required: if you use this core with your
 own `IAuditDialect`/`IAuditStore` and never call one of `AddThemiaAuditPostgreSql()` /
-`AddThemiaAuditMySql()` / `AddThemiaAuditSqlServer()`, the requested migration cannot run, and startup
+`AddThemiaAuditSqlServer()`, the requested migration cannot run, and startup
 fails with an options-validation error naming the call to add. Pass `runMigration: false` if you create
 the audit table yourself.
 
@@ -101,12 +101,9 @@ rather than a config line.
 
 ## Storage
 
-One table, `themia_audit_events`, **unqualified and identical on every engine**. Never
-`InSchema(...)`: FluentMigrator drops it on MySQL, where "schema" and "database" are the same concept,
-so a qualified name means something different per engine — which is how two Themia modules once ended
-up with colliding table names there.
+One table, `themia_audit_events`, **unqualified and identical on every engine**. Never `InSchema(...)`.
 
-`data` is stored as `text` / `longtext` / `nvarchar(max)` on all engines. Adopters on PostgreSQL who query structured JSON can cast `data::jsonb` in their custom queries.
+`data` is stored as `text` / `nvarchar(max)` on all engines. Adopters on PostgreSQL who query structured JSON can cast `data::jsonb` in their custom queries.
 
 `id` is a `bigint identity` clustered key; `event_uid` is the public `Guid`. A random Guid clustered
 key page-splits an append-only table on every insert.

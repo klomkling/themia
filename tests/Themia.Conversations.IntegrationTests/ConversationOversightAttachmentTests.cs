@@ -258,9 +258,6 @@ public abstract class ConversationOversightAttachmentTests(ConversationEngineFix
 [Trait("Category", "Integration")]
 public sealed class PostgresConversationOversightAttachmentTests(PostgresConversationFixture fixture) : ConversationOversightAttachmentTests(fixture);
 
-[Collection(MySqlConversationCollection.Name)]
-[Trait("Category", "Integration")]
-public sealed class MySqlConversationOversightAttachmentTests(MySqlConversationFixture fixture) : ConversationOversightAttachmentTests(fixture);
 
 [Collection(SqlServerConversationCollection.Name)]
 [Trait("Category", "Integration")]

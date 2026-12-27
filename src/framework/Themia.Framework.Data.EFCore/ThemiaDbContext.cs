@@ -671,12 +671,9 @@ public abstract class ThemiaDbContext : DbContext
     /// mapped as a plain column; dropping it under Postgres is a deferred migration-level cleanup.
     ///
     /// <para><b>LANDMINE for future providers:</b> the <c>else</c> branch (<c>byte[] IsRowVersion()</c>)
-    /// is correct <em>only</em> for SQL Server's server-maintained <c>rowversion</c>. <b>MySQL/MariaDB
-    /// fall into this branch too and silently break</b> — MySQL has no <c>rowversion</c> concept, so the
-    /// <c>byte[]</c> token is never server-updated and concurrency never fires (the exact Npgsql trap
-    /// above). The correct per-provider concurrency mapping must ship in the MySQL
-    /// <c>IDatabaseProvider</c> package when it lands (e.g. a regular <c>IsConcurrencyToken()</c> column
-    /// the app updates), and add an explicit branch here at that time.</para>
+    /// is correct <em>only</em> for SQL Server's server-maintained <c>rowversion</c>. Any future provider
+    /// without a server-maintained <c>rowversion</c> concept must add an explicit branch here (e.g. a regular
+    /// <c>IsConcurrencyToken()</c> column the app updates) rather than falling through to this branch.</para>
     /// </remarks>
     private static void ApplyConcurrencyTokens(ModelBuilder modelBuilder, bool isNpgsql)
     {
@@ -717,8 +714,6 @@ public abstract class ThemiaDbContext : DbContext
             {
                 // SQL Server: byte[] IsRowVersion() → server-maintained `rowversion` (correct).
                 // InMemory test provider also relies on this path.
-                // WARNING: MySQL/MariaDB also land here and are SILENTLY WRONG — see the <remarks>
-                // on this method. Add an explicit provider branch when the MySQL provider ships.
                 var rowVersionProp = entityType.FindProperty(nameof(IConcurrencyAware.RowVersion));
                 if (rowVersionProp is not null)
                 {

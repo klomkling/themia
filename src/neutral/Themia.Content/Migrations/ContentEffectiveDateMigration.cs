@@ -11,7 +11,7 @@ public sealed class ContentEffectiveDateMigration : Migration
     /// <inheritdoc />
     public override void Up()
     {
-        // Each table is guarded on its own: MySQL DDL is not transactional, so a run can die between the two.
+        // Each table is guarded on its own so a partial run can finish cleanly on replay.
         foreach (var table in new[] { ContentSchemaMigration.PagesTable, ContentSchemaMigration.RevisionsTable })
         {
             if (!Schema.Table(table).Column(Column).Exists())

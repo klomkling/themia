@@ -3,10 +3,9 @@ using FluentMigrator.Builders.Create.Table;
 
 namespace Themia.Content.Migrations;
 
-/// <summary>Creates <c>content_pages</c> and <c>content_page_revisions</c> on PostgreSQL, MySQL and SQL Server.</summary>
+/// <summary>Creates <c>content_pages</c> and <c>content_page_revisions</c> on PostgreSQL and SQL Server.</summary>
 /// <remarks>
-/// <para><b>Literal table names on every engine, never <c>InSchema(...)</c></b> — FluentMigrator drops the schema on
-/// MySQL, so a qualified name means something different per engine (see <c>ChallengeSchemaMigration</c>).</para>
+/// <para><b>Literal table names on every engine, never <c>InSchema(...)</c></b> — see <c>ChallengeSchemaMigration</c>.</para>
 /// <para><b>No tenant column.</b> Content is platform-level for both consumers (coord #0130).</para>
 /// <para><b>Two unique indexes are guards, not optimisations.</b> <c>ux_content_pages_slug_language</c> is the only
 /// thing that refuses a second create of the same page; <c>ux_content_page_revisions_page_version</c> refuses a second
@@ -31,17 +30,14 @@ public sealed class ContentSchemaMigration : Migration
             return;
         }
 
-        // MySQL's FluentMigrator generator has no DateTimeOffset, so MySQL stores DATETIME(6) in UTC.
         IfDatabase("postgresql").Delegate(() => CreateTables(c => c.AsDateTimeOffset()));
-        IfDatabase("mysql").Delegate(() => CreateTables(c => c.AsCustom("DATETIME(6)")));
         IfDatabase("sqlserver").Delegate(() => CreateTables(c => c.AsDateTimeOffset()));
 
         IfDatabase(p =>
                 !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("MySql", StringComparison.OrdinalIgnoreCase) &&
                 !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.Content supports only PostgreSQL, MySQL, and SQL Server. The active database provider is not " +
+                "Themia.Content supports only PostgreSQL and SQL Server. The active database provider is not " +
                 "supported; add a migration branch for it."));
     }
 

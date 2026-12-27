@@ -21,8 +21,7 @@ public class MessagingIdentityTests
     }
 
     // The origin column is varchar(100) in both the outbox and inbox schemas. Without this check an
-    // over-long origin fails at the first publish (Postgres/SQL Server) or is silently truncated into a
-    // permanently non-matching origin (MySQL, non-strict).
+    // over-long origin fails at the first publish (Postgres/SQL Server).
     [Fact]
     public void Constructor_ShouldThrow_WhenOriginExceedsTheColumnWidth()
     {

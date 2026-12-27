@@ -69,7 +69,7 @@ public sealed class DapperTenantStore : ITenantStore
 
     /// <summary>
     /// Builds the catalog lookup query the store executes. Carries no engine-specific row-limit
-    /// clause (no LIMIT, no TOP) so it stays portable across SQL Server, MySQL, and PostgreSQL.
+    /// clause (no LIMIT, no TOP) so it stays portable across SQL Server and PostgreSQL.
     /// Single source of truth shared by <see cref="FindByIdentifierAsync"/> and the portability guard test.
     /// </summary>
     internal static string BuildCatalogQuery(string tableName) =>

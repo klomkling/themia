@@ -169,17 +169,6 @@ public abstract class SiblingVoidTests
         }
     }
 
-    /// <summary>MySQL execution of <see cref="SiblingVoidTests"/>.</summary>
-    [Collection(MySqlChallengesCollection.Name)]
-    [Trait("Category", "Integration")]
-    public sealed class MySqlSiblingVoidTests : SiblingVoidTests
-    {
-        /// <summary>Creates the suite over the shared <see cref="MySqlChallengeFixture"/> container.</summary>
-        public MySqlSiblingVoidTests(MySqlChallengeFixture fixture) : base(fixture)
-        {
-        }
-    }
-
     /// <summary>SQL Server execution of <see cref="SiblingVoidTests"/>.</summary>
     [Collection(SqlServerChallengesCollection.Name)]
     [Trait("Category", "Integration")]

@@ -19,12 +19,10 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Testcontainers.PostgreSql" />
-    <PackageReference Include="Testcontainers.MySql" />
     <PackageReference Include="Testcontainers.MsSql" />
     <PackageReference Include="Dapper" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <PackageReference Include="Npgsql" />
-    <PackageReference Include="MySqlConnector" />
     <PackageReference Include="Microsoft.Data.SqlClient" />
   </ItemGroup>
   <ItemGroup>
@@ -36,10 +34,8 @@
     <PackageReference Include="SkiaSharp.NativeAssets.Linux" Condition="$([MSBuild]::IsOSPlatform('Linux'))" />
     <PackageReference Include="SkiaSharp.NativeAssets.macos" Condition="$([MSBuild]::IsOSPlatform('OSX'))" />
     <ProjectReference Include="../../src/neutral/Themia.Conversations.PostgreSql/Themia.Conversations.PostgreSql.csproj" />
-    <ProjectReference Include="../../src/neutral/Themia.Conversations.MySql/Themia.Conversations.MySql.csproj" />
     <ProjectReference Include="../../src/neutral/Themia.Conversations.SqlServer/Themia.Conversations.SqlServer.csproj" />
     <ProjectReference Include="../../src/neutral/Themia.Data.Migrations.PostgreSql/Themia.Data.Migrations.PostgreSql.csproj" />
-    <ProjectReference Include="../../src/neutral/Themia.Data.Migrations.MySql/Themia.Data.Migrations.MySql.csproj" />
     <ProjectReference Include="../../src/neutral/Themia.Data.Migrations.SqlServer/Themia.Data.Migrations.SqlServer.csproj" />
   </ItemGroup>
 </Project>

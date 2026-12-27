@@ -12,7 +12,7 @@ public sealed class ContentCategoryMigration : Migration
     /// <inheritdoc />
     public override void Up()
     {
-        // Each object is guarded on its own: MySQL DDL is not transactional, so a run can die between any two.
+        // Each object is guarded on its own so a partial run can finish cleanly on replay.
         if (!Has("category"))
         {
             Create.Column("category").OnTable(ContentSchemaMigration.PagesTable).AsString(50).Nullable();

@@ -4,7 +4,7 @@
     Build-time backstop for the migration-engine split
     (docs/superpowers/specs/2026-09-09-data-migrations-engine-split.md §7). Themia.Data.Migrations
     ships no ADO driver and no FluentMigrator runner provider on its own — an adopter must also
-    reference exactly one of Themia.Data.Migrations.{PostgreSql,MySql,SqlServer}. Missing that
+    reference one of Themia.Data.Migrations.{PostgreSql,SqlServer}. Missing that
     reference was previously only a RUNTIME error (ThemiaMigrations.Run throws naming the missing
     package); coord #0085 is the precedent for discovering that as a production boot loop after the
     last good deploy artifact was already gone. This target makes the same defect a BUILD error.
@@ -36,7 +36,7 @@
                      AND '$(ThemiaSkipMigrationEngineCheck)' != 'true'
                      AND '$(ThemiaMigrationEngineSelected)' != 'true'">
     <Error Code="THEMIA2001"
-           Text="Themia.Data.Migrations requires an engine package. Add a PackageReference to one of Themia.Data.Migrations.PostgreSql, .MySql or .SqlServer." />
+           Text="Themia.Data.Migrations requires an engine package. Add a PackageReference to one of Themia.Data.Migrations.PostgreSql or .SqlServer." />
   </Target>
 
 </Project>

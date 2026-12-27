@@ -8,12 +8,8 @@ namespace Themia.Audit.Migrations;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>Unqualified, never <c>InSchema(...)</c>.</b> FluentMigrator drops <c>InSchema(...)</c> on MySQL —
-/// there, "schema" and "database" are the same concept — so a schema-qualified name means something
-/// different per engine. That divergence is exactly how <c>Themia.Modules.Messaging</c>'s
-/// <c>outbox_messages</c> once collided with <c>Themia.Modules.Notifications</c>'s identically-named
-/// table on MySQL. One literal table name on every engine removes the class of defect instead of
-/// patching one instance of it.
+/// <b>Unqualified, never <c>InSchema(...)</c>.</b> One literal table name on every engine keeps
+/// schema handling identical across providers.
 /// </para>
 /// <para>
 /// <b><c>id</c> is a <c>bigint</c> identity, not the <see cref="AuditEntry.EventUid"/> guid.</b>
@@ -38,10 +34,9 @@ public sealed class AuditSchemaMigration : Migration
         // would record the migration as applied, and this exception would never fire again.
         IfDatabase(p =>
                 !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("MySql", StringComparison.OrdinalIgnoreCase) &&
                 !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.Audit supports only PostgreSQL, MySQL, and SQL Server. The active database " +
+                "Themia.Audit supports only PostgreSQL and SQL Server. The active database " +
                 "provider is not supported; add a migration branch for it."));
 
         // Adopt-if-exists (coord #0078/#0085/#0096): the per-assembly version ledger starts empty on
@@ -57,7 +52,6 @@ public sealed class AuditSchemaMigration : Migration
         // NotSupportedException; adding it to the guard without a branch here lets it through to a
         // column-type failure. Edit BOTH when adding a provider.
         IfDatabase("postgresql").Delegate(() => CreateSchema(c => c.AsDateTimeOffset()));
-        IfDatabase("mysql").Delegate(() => CreateSchema(c => c.AsCustom("DATETIME(6)")));
         IfDatabase("sqlserver").Delegate(() => CreateSchema(c => c.AsDateTimeOffset()));
     }
 
@@ -65,10 +59,9 @@ public sealed class AuditSchemaMigration : Migration
     {
         // Adopter-named fields (event_type, actor_id, actor_name, entity_type, entity_id, reason,
         // correlation_id) are sized to AuditEntry's public MaxXLength constants, which is what actually
-        // rejects an over-length value on every engine instead of letting MySQL silently truncate it in
-        // non-strict mode. ip_address/user_agent are framework-captured and only ever truncated, never
-        // rejected, but still bound to the same constants so the column width and the truncation length
-        // can never drift apart.
+        // rejects an over-length value on every engine. ip_address/user_agent are framework-captured and
+        // only ever truncated, never rejected, but still bound to the same constants so the column width
+        // and the truncation length can never drift apart.
         var table = Create.Table(TableName)
             .WithColumn("id").AsInt64().PrimaryKey().Identity()
             .WithColumn("event_uid").AsGuid().NotNullable()
@@ -85,10 +78,10 @@ public sealed class AuditSchemaMigration : Migration
         table.WithColumn("user_agent").AsString(AuditEntry.MaxUserAgentLength).Nullable();
         table.WithColumn("correlation_id").AsString(AuditEntry.MaxCorrelationIdLength).Nullable();
         table.WithColumn("reason").AsString(AuditEntry.MaxReasonLength).Nullable();
-        // AsString(int.MaxValue) on every engine, deliberately not jsonb/JSON: Postgres and MySQL
-        // validate JSON on insert and SQL Server does not, and because a later task makes audit writes
-        // join the caller's transaction, a malformed payload would roll back the adopter's business
-        // write on two engines out of three. See ExceptionLogMigration.cs:55 for the sibling this follows.
+        // AsString(int.MaxValue) on every engine, deliberately not jsonb/JSON: Postgres validates JSON
+        // on insert and SQL Server does not, and because a later task makes audit writes join the caller's
+        // transaction, a malformed payload would roll back the adopter's business write on one engine out
+        // of two. See ExceptionLogMigration.cs:55 for the sibling this follows.
         table.WithColumn("data").AsString(int.MaxValue).Nullable();
 
         // event_uid is the dashboard's detail-route lookup key and the public identifier callers hold;

@@ -28,9 +28,7 @@ public sealed class MessagingIdentity
 {
     /// <summary>
     /// The longest accepted origin. Matches the <c>origin</c> column width in the outbox and inbox
-    /// schemas, so an over-long value is refused at startup rather than failing at the first publish
-    /// (PostgreSQL and SQL Server) or being silently truncated into a permanently non-matching origin
-    /// (MySQL in non-strict mode).
+    /// schemas, so an over-long value is refused at startup rather than failing at the first publish.
     /// </summary>
     public const int MaxOriginLength = 100;
 

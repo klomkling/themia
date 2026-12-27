@@ -21,7 +21,7 @@ public sealed class EfPostgresPdfStoreTests(PdfPostgresFixture fixture)
         // AddThemiaPdfModuleEfCore builds its own DbContextFactory<PdfDbContext> and reads IDatabaseProvider
         // to pick UseNpgsql — so register the provider first. EfPdfTemplateStore news up an EfUnitOfWork that
         // needs ISqlExceptionInterpreter (normally registered by AddThemiaDataRepositories); the module does
-        // not re-register it, so provide the framework default (SQLSTATE-based, PostgreSQL/MySQL) here.
+        // not re-register it, so provide the framework default (SQLSTATE-based, PostgreSQL) here.
         services.AddSingleton<IDatabaseProvider>(new PostgresDatabaseProvider());
         services.AddSingleton<ISqlExceptionInterpreter, SqlStateUniqueConstraintInterpreter>();
         services.AddThemiaPdfModuleEfCore();

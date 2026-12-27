@@ -19,9 +19,8 @@ public sealed class ExportSchemaMigration : Migration
     public override void Up()
     {
         // LOCKSTEP: this engine whitelist and the unsupported-provider guard below must agree. PostgreSQL
-        // and SQL Server are the only engines with an EF provider today (no EF MySQL — Pomelo has no EF
-        // Core 10 build), and the runtime provider switch in ExportModuleServiceCollectionExtensions only
-        // accepts those two. When EF MySQL lands, add a branch here AND to the guard AND to the runtime switch.
+        // and SQL Server are the only supported engines, and the runtime provider switch in
+        // ExportModuleServiceCollectionExtensions only accepts those two.
         IfDatabase("postgresql", "sqlserver").Delegate(() => CreateTables(c => c.AsDateTimeOffset()));
 
         IfDatabase(p =>

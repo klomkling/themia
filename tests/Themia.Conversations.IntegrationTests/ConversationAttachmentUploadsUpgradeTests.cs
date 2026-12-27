@@ -104,9 +104,6 @@ public abstract class ConversationAttachmentUploadsUpgradeTests(ConversationEngi
 [Trait("Category", "Integration")]
 public sealed class PostgresConversationAttachmentUploadsUpgradeTests(PostgresConversationFixture fixture) : ConversationAttachmentUploadsUpgradeTests(fixture);
 
-[Collection(MySqlConversationCollection.Name)]
-[Trait("Category", "Integration")]
-public sealed class MySqlConversationAttachmentUploadsUpgradeTests(MySqlConversationFixture fixture) : ConversationAttachmentUploadsUpgradeTests(fixture);
 
 [Collection(SqlServerConversationCollection.Name)]
 [Trait("Category", "Integration")]

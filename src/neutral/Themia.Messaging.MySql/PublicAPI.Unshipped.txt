@@ -1,3 +1,0 @@
-#nullable enable
-Themia.Messaging.MySql.ServiceCollectionExtensions
-static Themia.Messaging.MySql.ServiceCollectionExtensions.AddThemiaMessagingMySql(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! connectionStringName = "Default") -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

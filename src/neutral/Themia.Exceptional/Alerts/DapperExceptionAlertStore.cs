@@ -93,10 +93,8 @@ internal sealed class DapperExceptionAlertStore : IExceptionAlertStore
     private static int Seconds(TimeSpan span) => (int)Math.Min(span.TotalSeconds, int.MaxValue);
 
     /// <summary>
-    /// Runs one write at READ COMMITTED. MySQL defaults to REPEATABLE READ, where the maintenance scans (cleanup,
-    /// fail-exhausted) take next-key/gap locks that deadlock against another instance moving rows into the same
-    /// index (mark sent); READ COMMITTED takes record locks only. Every statement here is idempotent, so a deadlock
-    /// victim is retried a bounded number of times as a backstop.
+    /// Runs one write at READ COMMITTED. Every statement here is idempotent, so a deadlock victim is retried a
+    /// bounded number of times as a backstop.
     /// </summary>
     private async Task<int> ExecuteAsync(string sql, object args, CancellationToken cancellationToken)
     {

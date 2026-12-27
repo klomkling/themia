@@ -84,7 +84,7 @@ public sealed class InboxAdmissionTests : IAsyncLifetime
     // sequence instead of a random GUID — the second tenant's message is silently dropped as a false
     // duplicate. Widening the key to include tenant_id was considered and rejected: tenant_id is nullable,
     // no engine allows NULL in a primary key, and the surrogate-key-plus-unique-index workaround enforces
-    // nothing on PostgreSQL/MySQL. This test exists so that if anyone ever widens the dedup key, it fails
+    // nothing on PostgreSQL. This test exists so that if anyone ever widens the dedup key, it fails
     // and forces a deliberate decision rather than silently changing behaviour.
     [Fact]
     public async Task Same_message_id_from_the_same_origin_is_duplicate_even_across_tenants()

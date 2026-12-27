@@ -9,7 +9,7 @@ namespace Themia.Modules.Notifications.SqlServer;
 /// <summary>SQL Server implementation of <see cref="INotificationsSqlDialect"/>
 /// (Microsoft.Data.SqlClient). The claim is a single atomic statement: an ordered CTE feeds
 /// <c>UPDATE ... WITH (READPAST, UPDLOCK, ROWLOCK) ... OUTPUT inserted.*</c>, so concurrent drainers skip
-/// each other's locked rows, claim the oldest-due rows first (FIFO, like the PostgreSQL/MySQL dialects),
+/// each other's locked rows, claim the oldest-due rows first (FIFO, like the PostgreSQL dialect),
 /// and no explicit transaction is needed.</summary>
 internal sealed class SqlServerNotificationsDialect : INotificationsSqlDialect
 {
@@ -21,7 +21,7 @@ internal sealed class SqlServerNotificationsDialect : INotificationsSqlDialect
             -- Every column the OUTPUT clause names must be projected HERE too: OUTPUT reads from the
             -- CTE, not from the base table, so a column added only to OUTPUT fails with "Invalid column
             -- name" at claim time. SQL Server is the only engine with this two-place requirement —
-            -- Postgres uses UPDATE ... RETURNING and MySQL re-selects by id.
+            -- Postgres uses UPDATE ... RETURNING.
             SELECT TOP (@batch) id, tenant_id, channel, recipient, subject, body, attempts,
                    delivery_options, status, lease_owner, lease_expires_at
             FROM notifications.outbox_messages WITH (READPAST, UPDLOCK, ROWLOCK)

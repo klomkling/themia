@@ -1,5 +1,4 @@
 using Testcontainers.MsSql;
-using Testcontainers.MySql;
 using Testcontainers.PostgreSql;
 
 using Themia.Data.Migrations;
@@ -11,8 +10,8 @@ namespace Themia.Framework.Data.Sequences.IntegrationTests;
 
 /// <summary>
 /// One real container per engine, shared across every test class for that engine via xUnit's
-/// collection-fixture mechanism (<see cref="PostgresSequenceCollection"/> and its MySQL/SQL Server
-/// siblings), so the test classes in this project reuse a single running Postgres/MySQL/SQL Server
+/// collection-fixture mechanism (<see cref="PostgresSequenceCollection"/> and its SQL Server
+/// sibling), so the test classes in this project reuse a single running Postgres/SQL Server
 /// instance instead of each starting its own. <see cref="SequencesSchemaMigration"/> runs once, here, in
 /// <see cref="InitializeAsync"/> — every test class assumes the schema already exists.
 /// <para>
@@ -67,7 +66,6 @@ public abstract class SequenceEngineFixture : IAsyncLifetime
     private static MigrationEngine ToMigrationEngine(SequenceEngine engine) => engine switch
     {
         SequenceEngine.Postgres => MigrationEngine.Postgres,
-        SequenceEngine.MySql => MigrationEngine.MySql,
         SequenceEngine.SqlServer => MigrationEngine.SqlServer,
         _ => throw new ArgumentOutOfRangeException(nameof(engine), engine, "Unknown sequence engine."),
     };
@@ -81,26 +79,6 @@ public sealed class PostgresSequenceFixture : SequenceEngineFixture
 
     /// <inheritdoc />
     public override SequenceEngine Engine => SequenceEngine.Postgres;
-
-    /// <inheritdoc />
-    protected override async Task<string> StartContainerAsync()
-    {
-        await container.StartAsync();
-        return container.GetConnectionString();
-    }
-
-    /// <inheritdoc />
-    protected override async Task StopContainerAsync() => await container.DisposeAsync();
-}
-
-/// <summary>MySQL fixture: one <c>mysql:8.4</c> container shared by every MySQL test class in this
-/// project.</summary>
-public sealed class MySqlSequenceFixture : SequenceEngineFixture
-{
-    private readonly MySqlContainer container = new MySqlBuilder("mysql:8.4").Build();
-
-    /// <inheritdoc />
-    public override SequenceEngine Engine => SequenceEngine.MySql;
 
     /// <inheritdoc />
     protected override async Task<string> StartContainerAsync()
@@ -141,15 +119,6 @@ public sealed class PostgresSequenceCollection : ICollectionFixture<PostgresSequ
 {
     /// <summary>The collection name test classes reference via <c>[Collection(Name)]</c>.</summary>
     public const string Name = "Postgres Sequences";
-}
-
-/// <summary>xUnit collection tying every MySQL test class in this project to one shared
-/// <see cref="MySqlSequenceFixture"/> container instance.</summary>
-[CollectionDefinition(Name)]
-public sealed class MySqlSequenceCollection : ICollectionFixture<MySqlSequenceFixture>
-{
-    /// <summary>The collection name test classes reference via <c>[Collection(Name)]</c>.</summary>
-    public const string Name = "MySql Sequences";
 }
 
 /// <summary>xUnit collection tying every SQL Server test class in this project to one shared

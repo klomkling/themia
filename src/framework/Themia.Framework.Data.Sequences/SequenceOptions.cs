@@ -24,7 +24,7 @@ public sealed class SequenceOptions
     /// </summary>
     /// <remarks>
     /// This is what makes <see cref="ISequenceDialect"/> worth being public: an adopter on an unsupported
-    /// engine supplies one here instead of forking the package. Null for the three built-in engines.
+    /// engine supplies one here instead of forking the package. Null for the two built-in engines.
     /// </remarks>
     public ISequenceDialect? Dialect { get; set; }
 
@@ -45,7 +45,7 @@ public sealed class SequenceOptions
         {
             throw new InvalidOperationException(
                 $"SequenceOptions.Engine is not a supported engine ({(int)Engine}). Themia sequences "
-                + "support PostgreSQL, MySQL 8.0.13+ and SQL Server. Set SequenceOptions.Dialect to run "
+                + "support PostgreSQL and SQL Server. Set SequenceOptions.Dialect to run "
                 + "against another engine.");
         }
     }

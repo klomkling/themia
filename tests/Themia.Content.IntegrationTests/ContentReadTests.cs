@@ -116,9 +116,6 @@ public abstract class ContentReadTests(ContentEngineFixture fixture)
 [Trait("Category", "Integration")]
 public sealed class PostgresContentReadTests(PostgresContentFixture fixture) : ContentReadTests(fixture);
 
-[Collection(MySqlContentCollection.Name)]
-[Trait("Category", "Integration")]
-public sealed class MySqlContentReadTests(MySqlContentFixture fixture) : ContentReadTests(fixture);
 
 [Collection(SqlServerContentCollection.Name)]
 [Trait("Category", "Integration")]

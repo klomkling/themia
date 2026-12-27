@@ -24,7 +24,7 @@ public sealed class QuartzAdoJobStoreMigration : Migration
     public override void Up()
     {
         // LOCKSTEP: this engine whitelist and the unsupported-provider guard below MUST cover the same set.
-        // PostgreSQL + SQL Server only (no EF MySQL provider yet). Edit BOTH when adding an engine.
+        // PostgreSQL + SQL Server only. Edit BOTH when adding an engine.
         // Root-table name casing MUST match the DDL exactly (PG lowercase, SQL Server uppercase) so the
         // existence guard resolves under a case-sensitive collation — an exact-case match is collation-
         // independent, whereas a lowercase guard against the uppercase SQL Server table misses under CS.

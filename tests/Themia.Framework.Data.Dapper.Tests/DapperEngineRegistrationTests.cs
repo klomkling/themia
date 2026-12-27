@@ -45,11 +45,11 @@ public sealed class DapperEngineRegistrationTests
         DapperConfiguration.ResetEngineRegistrationForTests();
         try
         {
-            DapperConfiguration.ConfigureEngine("MySQL", dateTimeOffsetDbType: null);
+            DapperConfiguration.ConfigureEngine("PostgreSQL", dateTimeOffsetDbType: null);
 
             var ex = Assert.Throws<InvalidOperationException>(
                 () => DapperConfiguration.ConfigureEngine("SQL Server", dateTimeOffsetDbType: null));
-            Assert.Contains("MySQL", ex.Message);
+            Assert.Contains("PostgreSQL", ex.Message);
             Assert.Contains("SQL Server", ex.Message);
         }
         finally
@@ -61,7 +61,7 @@ public sealed class DapperEngineRegistrationTests
 
 /// <summary>
 /// Unit tests for the shared <see cref="DapperConfiguration.UtcDateTimeOffsetTypeHandler"/> read path used by the
-/// MySQL and SQL Server engines: a tz-naive <see cref="DateTime"/> is read back as UTC, an existing
+/// SQL Server engine: a tz-naive <see cref="DateTime"/> is read back as UTC, an existing
 /// <see cref="DateTimeOffset"/> passes through, and an unexpected stored type fails loudly. (The write path and
 /// microsecond precision are covered end-to-end by the engine integration suites.) These are pure — no global
 /// state — so they need no collection guard.

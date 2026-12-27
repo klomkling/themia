@@ -3,8 +3,8 @@ using FluentMigrator.Builders.Create.Table;
 
 namespace Themia.Challenges.Migrations;
 
-/// <summary>Creates the <c>challenges</c> and <c>challenge_rate_windows</c> tables on PostgreSQL,
-/// MySQL, and SQL Server. FluentMigrator is the single DDL authority for both the EF and
+/// <summary>Creates the <c>challenges</c> and <c>challenge_rate_windows</c> tables on PostgreSQL
+/// and SQL Server. FluentMigrator is the single DDL authority for both the EF and
 /// Dapper data layers (DECISION #6).</summary>
 /// <remarks>
 /// <para>
@@ -18,24 +18,18 @@ namespace Themia.Challenges.Migrations;
 /// separate tables purged on separate, independently-tunable horizons.
 /// </para>
 /// <para>
-/// <b>Unprefixed literal table names on every engine, never <c>InSchema(...)</c>.</b> FluentMigrator
-/// drops <c>InSchema(...)</c> on MySQL — there, "schema" and "database" are the same concept, and the
-/// migration runs against whatever database the connection string already selects — so a
-/// schema-qualified name means something different per engine. That divergence is exactly how
-/// <c>Themia.Modules.Messaging</c>'s <c>MessagingSchemaMigration</c> ended up with its
-/// <c>outbox_messages</c> once colliding with <c>Themia.Modules.Notifications</c>'s
-/// identically-named table on MySQL. One literal table name on every engine removes the class of
-/// defect instead of patching one instance of it.
+/// <b>Unprefixed literal table names on every engine, never <c>InSchema(...)</c>.</b> One literal
+/// table name on every engine keeps schema handling identical across providers.
 /// </para>
 /// <para>
 /// <b><c>key</c> is 450 characters, not longer.</b> SQL Server caps an indexed <c>nvarchar</c> column
 /// at 450 bytes (the 900-byte index key-size limit halved for Unicode); a wider column would silently
 /// fail to build the <c>(tenant_id, key, purpose)</c> index there instead of erroring loudly. 450 is
 /// the ceiling every engine can index, so all three use it rather than diverging per provider.
-/// <c>key</c> is also a reserved word on MySQL and SQL Server (not on PostgreSQL), so every raw SQL
+/// <c>key</c> is also a reserved word on SQL Server (not on PostgreSQL), so every raw SQL
 /// statement below that touches it — and every statement <see cref="IChallengeDialect"/>'s engine
-/// packages write against this schema — quotes it per engine (<c>"key"</c> / <c>`key`</c> /
-/// <c>[key]</c>); an unquoted <c>key</c> in raw SQL is a parse error on two of the three engines.
+/// packages write against this schema — quotes it per engine (<c>"key"</c> /
+/// <c>[key]</c>); an unquoted <c>key</c> in raw SQL is a parse error on SQL Server.
 /// </para>
 /// <para>
 /// <b><c>challenges</c> indexes are deliberately plain, not unique.</b>
@@ -60,10 +54,9 @@ public sealed class ChallengeSchemaMigration : Migration
     private const string ChallengesTable = "challenges";
     private const string RateWindowsTable = "challenge_rate_windows";
 
-    /// <summary>Maps a datetime column to the engine-appropriate type. MySQL's FluentMigrator
-    /// generator does not support <c>DateTimeOffset</c>, so MySQL uses <c>DATETIME(6)</c> while
-    /// PostgreSQL and SQL Server use <c>datetimeoffset</c> / <c>timestamptz</c>, preserving timezone
-    /// fidelity for the expiry and window-boundary columns.</summary>
+    /// <summary>Maps a datetime column to the engine-appropriate type. PostgreSQL and SQL Server use
+    /// <c>timestamptz</c> / <c>datetimeoffset</c>, preserving timezone fidelity for the expiry and
+    /// window-boundary columns.</summary>
     private delegate ICreateTableColumnOptionOrWithColumnSyntax DateTimeType(ICreateTableColumnAsTypeSyntax column);
 
     /// <inheritdoc />
@@ -93,13 +86,6 @@ public sealed class ChallengeSchemaMigration : Migration
             CreateIndexes();
             CreateRateWindowUniqueIndexes("\"key\"");
         });
-        IfDatabase("mysql").Delegate(() =>
-        {
-            CreateTables(c => c.AsCustom("DATETIME(6)"));
-            PinComparedColumnCollation(quote: c => $"`{c}`", alterVerb: "MODIFY COLUMN", text: n => $"VARCHAR({n})", collation: "utf8mb4_bin");
-            CreateIndexes();
-            CreateMySqlRateWindowUniqueIndexes();
-        });
         IfDatabase("sqlserver").Delegate(() =>
         {
             CreateTables(c => c.AsDateTimeOffset());
@@ -110,10 +96,9 @@ public sealed class ChallengeSchemaMigration : Migration
 
         IfDatabase(p =>
                 !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("MySql", StringComparison.OrdinalIgnoreCase) &&
                 !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.Challenges supports only PostgreSQL, MySQL, and SQL Server. The active " +
+                "Themia.Challenges supports only PostgreSQL and SQL Server. The active " +
                 "database provider is not supported; add a migration branch for it."));
     }
 
@@ -144,7 +129,7 @@ public sealed class ChallengeSchemaMigration : Migration
         // remarks). purpose is nullable — a null row is the per-key ceiling across every purpose,
         // the layer that protects the invoice; a non-null row is the per-scope UX limit for one
         // purpose. Uniqueness is created separately below, per engine — see
-        // CreateRateWindowUniqueIndexes / CreateMySqlRateWindowUniqueIndexes.
+        // CreateRateWindowUniqueIndexes.
         var rateWindows = Create.Table(RateWindowsTable)
             .WithColumn("id").AsGuid().NotNullable().PrimaryKey()
             .WithColumn("tenant_id").AsString(100).Nullable()
@@ -192,8 +177,8 @@ public sealed class ChallengeSchemaMigration : Migration
     /// Pins a byte-exact collation on every string column that a dialect compares with <c>=</c>:
     /// <c>tenant_id</c>, <c>key</c>, <c>purpose</c> (both tables) and <c>token_hash</c>.
     /// <para>
-    /// MySQL 8 defaults to <c>utf8mb4_0900_ai_ci</c> and SQL Server to a <c>CI_AS</c> collation, both of
-    /// which fold case (and, on MySQL, accents). <see cref="ChallengeScope.Key"/> is documented as an
+    /// SQL Server defaults to a <c>CI_AS</c> collation, which folds case.
+    /// <see cref="ChallengeScope.Key"/> is documented as an
     /// opaque value that is never parsed — for an adopter whose key is a case-sensitive user id, a code
     /// issued for <c>"A1b2"</c> would be returned by <see cref="IChallengeDialect.SelectLiveByScopeSql"/>
     /// for <c>"a1b2"</c> and verify against the wrong account, and the two would share one rate-limit
@@ -255,7 +240,7 @@ public sealed class ChallengeSchemaMigration : Migration
     /// combination without adding columns to the table. This mirrors
     /// <c>Themia.Modules.Pdf.Migrations.PdfTemplateSchemaMigration</c>'s per-tenant/global filtered
     /// unique indexes on <c>pdf_templates</c> — same technique, extended from one nullable column to
-    /// two. A COALESCE-to-sentinel expression index (viable on PostgreSQL and MySQL) was rejected
+    /// two. A COALESCE-to-sentinel expression index was rejected
     /// because SQL Server's <c>CREATE INDEX</c> has no expression-index syntax — only computed-column
     /// indexes, which would mean adding a column not in this schema.
     /// </para>
@@ -268,38 +253,6 @@ public sealed class ChallengeSchemaMigration : Migration
         Execute.Sql($"CREATE UNIQUE INDEX ux_challenge_rate_windows_tenant_keyonly ON {RateWindowsTable} (tenant_id, {keyColumn}, window_start) WHERE tenant_id IS NOT NULL AND purpose IS NULL;");
         Execute.Sql($"CREATE UNIQUE INDEX ux_challenge_rate_windows_platform_purpose ON {RateWindowsTable} ({keyColumn}, purpose, window_start) WHERE tenant_id IS NULL AND purpose IS NOT NULL;");
         Execute.Sql($"CREATE UNIQUE INDEX ux_challenge_rate_windows_platform_keyonly ON {RateWindowsTable} ({keyColumn}, window_start) WHERE tenant_id IS NULL AND purpose IS NULL;");
-    }
-
-    /// <summary>
-    /// MySQL has no partial/filtered indexes, so the same four NULL-combination scopes from
-    /// <see cref="CreateRateWindowUniqueIndexes"/> are emulated with functional key parts that fold to
-    /// NULL for every row outside that scope. MySQL treats each NULL as distinct in a unique index, so
-    /// folded-out rows never collide with each other or with a real match — the same technique
-    /// <c>Themia.Modules.Pdf.Migrations.PdfTemplateSchemaMigration</c> uses for <c>pdf_templates</c> on
-    /// MySQL, extended to two nullable columns. Deliberately used instead of MySQL's
-    /// <c>INSERT ... ON DUPLICATE KEY UPDATE</c> relying on a plain index: that construct fires only on
-    /// a real unique-key violation, so against a plain index it would silently insert a second row
-    /// per bucket instead of updating the first.
-    /// <para>
-    /// <b>Requires MySQL 8.0.13+, and does not run on MariaDB at any version</b> — functional key parts
-    /// are the syntax being used here, and MariaDB has no equivalent (its generated-column route needs a
-    /// different schema, not a different index). This is the concrete reason MariaDB is not a supported
-    /// engine; see "Multi-database requirement" in <c>docs/themia-architecture-overview.md</c>.
-    /// </para>
-    /// </summary>
-    private void CreateMySqlRateWindowUniqueIndexes()
-    {
-        Execute.Sql($"CREATE UNIQUE INDEX ux_challenge_rate_windows_tenant_purpose ON {RateWindowsTable} " +
-            "((IF(tenant_id IS NULL OR purpose IS NULL, NULL, tenant_id)), (IF(tenant_id IS NULL OR purpose IS NULL, NULL, `key`)), " +
-            "(IF(tenant_id IS NULL OR purpose IS NULL, NULL, purpose)), (IF(tenant_id IS NULL OR purpose IS NULL, NULL, window_start)));");
-        Execute.Sql($"CREATE UNIQUE INDEX ux_challenge_rate_windows_tenant_keyonly ON {RateWindowsTable} " +
-            "((IF(tenant_id IS NULL OR purpose IS NOT NULL, NULL, tenant_id)), (IF(tenant_id IS NULL OR purpose IS NOT NULL, NULL, `key`)), " +
-            "(IF(tenant_id IS NULL OR purpose IS NOT NULL, NULL, window_start)));");
-        Execute.Sql($"CREATE UNIQUE INDEX ux_challenge_rate_windows_platform_purpose ON {RateWindowsTable} " +
-            "((IF(tenant_id IS NOT NULL OR purpose IS NULL, NULL, `key`)), (IF(tenant_id IS NOT NULL OR purpose IS NULL, NULL, purpose)), " +
-            "(IF(tenant_id IS NOT NULL OR purpose IS NULL, NULL, window_start)));");
-        Execute.Sql($"CREATE UNIQUE INDEX ux_challenge_rate_windows_platform_keyonly ON {RateWindowsTable} " +
-            "((IF(tenant_id IS NOT NULL OR purpose IS NOT NULL, NULL, `key`)), (IF(tenant_id IS NOT NULL OR purpose IS NOT NULL, NULL, window_start)));");
     }
 
     /// <inheritdoc />

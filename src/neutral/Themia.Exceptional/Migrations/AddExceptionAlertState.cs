@@ -19,19 +19,16 @@ public sealed class AddExceptionAlertState : Migration
     {
         IfDatabase(p =>
                 !p.StartsWith("Postgres", System.StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("MySql", System.StringComparison.OrdinalIgnoreCase) &&
                 !p.StartsWith("SqlServer", System.StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new System.NotSupportedException(
-                "Themia.Exceptional supports only PostgreSQL, MySQL, and SQL Server."));
+                "Themia.Exceptional supports only PostgreSQL and SQL Server."));
 
         // Replay-safe, like the other Exceptional migrations: adopt what is already there. Every index has its own
-        // guard because MySQL DDL is not transactional: a run that died after CREATE TABLE must still get its
-        // unique key on the re-run (it is the cross-instance idempotency guard).
+        // guard so a partial run still gets its unique key on the re-run (it is the cross-instance idempotency guard).
         if (!Schema.Table(StateTable).Exists())
         {
-            // LOCKSTEP with ExceptionLogMigration's provider whitelist (PostgreSQL/MySQL/SqlServer).
+            // LOCKSTEP with ExceptionLogMigration's provider whitelist (PostgreSQL/SqlServer).
             IfDatabase("postgresql").Delegate(() => CreateState(c => c.AsDateTimeOffset()));
-            IfDatabase("mysql").Delegate(() => CreateState(c => c.AsCustom("DATETIME(6)")));
             IfDatabase("sqlserver").Delegate(() => CreateState(c => c.AsDateTime2()));
         }
 
@@ -45,7 +42,7 @@ public sealed class AddExceptionAlertState : Migration
 
         if (!Schema.Table("Exceptions").Index(LastLogIndex).Exists())
         {
-            IfDatabase("postgresql", "mysql", "sqlserver")
+            IfDatabase("postgresql", "sqlserver")
                 .Create.Index(LastLogIndex).OnTable("Exceptions")
                 .OnColumn("ApplicationName").Ascending()
                 .OnColumn("LastLogDate").Ascending();
@@ -86,7 +83,7 @@ public sealed class AddExceptionAlertState : Migration
     /// <inheritdoc />
     public override void Down()
     {
-        IfDatabase("postgresql", "mysql", "sqlserver").Delete.Index(LastLogIndex).OnTable("Exceptions");
+        IfDatabase("postgresql", "sqlserver").Delete.Index(LastLogIndex).OnTable("Exceptions");
         Delete.Table(StateTable);
     }
 }

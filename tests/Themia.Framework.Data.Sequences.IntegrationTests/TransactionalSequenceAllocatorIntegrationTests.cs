@@ -261,15 +261,6 @@ public sealed class PostgresTransactionalSequenceAllocatorTests(PostgresSequence
 }
 
 [Trait("Category", "Integration")]
-[Collection(MySqlSequenceCollection.Name)]
-public sealed class MySqlTransactionalSequenceAllocatorTests(MySqlSequenceFixture fixture)
-    : TransactionalSequenceAllocatorTestsBase
-{
-    protected override string ConnString => fixture.ConnectionString;
-    protected override SequenceEngine Engine => SequenceEngine.MySql;
-}
-
-[Trait("Category", "Integration")]
 [Collection(SqlServerSequenceCollection.Name)]
 public sealed class SqlServerTransactionalSequenceAllocatorTests(SqlServerSequenceFixture fixture)
     : TransactionalSequenceAllocatorTestsBase

@@ -47,14 +47,14 @@ public static class PdfModuleServiceCollectionExtensions
                     break;
                 default:
                     throw new NotSupportedException(
-                        $"Themia.Modules.Pdf on EF Core supports PostgreSQL and SQL Server; provider '{provider.ProviderName}' is not supported. Use the Dapper peer for MySQL.");
+                        $"Themia.Modules.Pdf on EF Core supports PostgreSQL and SQL Server; provider '{provider.ProviderName}' is not supported.");
             }
         });
         services.TryAddScoped<IPdfTemplateStore, EfPdfTemplateStore>();
         return services;
     }
 
-    /// <summary>Registers the PDF module on the Dapper data peer (SQL Server / PostgreSQL / MySQL):
+    /// <summary>Registers the PDF module on the Dapper data peer (SQL Server / PostgreSQL):
     /// <see cref="DapperPdfTemplateStore"/> and the scoped renderer. The app must also register the
     /// framework Dapper layer (<c>AddThemiaDapperCore</c>) — which supplies <c>ITenantQueryFactory</c>,
     /// <c>ISqlCompiler</c>, <c>IDapperConnectionContext</c>, <c>IRepository&lt;PdfTemplate, Guid&gt;</c>,

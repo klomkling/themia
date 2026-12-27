@@ -14,8 +14,8 @@ namespace Themia.Modules.Messaging.Tests.Inbox;
 // would make a genuine redelivery look like correct deduplication (the exact loss window the inbox
 // exists to close). The guard is engine-agnostic: it fires on connectionContext.CurrentTransaction alone,
 // before the store ever opens a connection or reaches the injected per-engine dialect, so one dialect-blind
-// test (proven never to reach the dialect, via a dialect stub that throws if invoked) covers Postgres,
-// MySQL, and SQL Server identically — there is no per-engine branch for this guard to differ on.
+// test (proven never to reach the dialect, via a dialect stub that throws if invoked) covers Postgres
+// and SQL Server identically — there is no per-engine branch for this guard to differ on.
 public class DapperInboxStoreTests
 {
     private sealed class NoTransactionConnectionContext : IDapperConnectionContext

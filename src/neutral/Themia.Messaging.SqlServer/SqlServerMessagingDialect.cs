@@ -11,7 +11,7 @@ namespace Themia.Messaging.SqlServer;
 /// <summary>SQL Server implementation of <see cref="IOutboxDialect{TRow}"/> for the messaging outbox
 /// (Microsoft.Data.SqlClient). The claim is a single atomic statement: an ordered CTE feeds
 /// <c>UPDATE ... WITH (READPAST, UPDLOCK, ROWLOCK) ... OUTPUT inserted.*</c>, so concurrent drainers skip
-/// each other's locked rows, claim the oldest-due rows first (FIFO, like the PostgreSQL/MySQL dialects),
+/// each other's locked rows, claim the oldest-due rows first (FIFO, like the PostgreSQL dialect),
 /// and no explicit transaction is needed.</summary>
 internal sealed class SqlServerMessagingDialect : IOutboxDialect<ClaimedMessageRow>
 {

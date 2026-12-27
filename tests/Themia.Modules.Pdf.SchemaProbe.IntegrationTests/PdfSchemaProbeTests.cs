@@ -68,7 +68,7 @@ public sealed class PdfSchemaProbeTests(PostgresPdfSchemaProbeFixture fixture)
     [Fact]
     public async Task Host_ShouldStart_WhenNoDatabaseProviderIsRegistered()
     {
-        // The real Dapper path (AddThemiaDapperCore / AddThemiaDapperPostgres/MySql/SqlServer) never
+        // The real Dapper path (AddThemiaDapperCore / AddThemiaDapperPostgres/SqlServer) never
         // registers IDatabaseProvider -- only AddThemiaDbContext (EF Core) does. appliesTo must treat
         // an absent provider as "not PostgreSQL as far as we can tell" and skip, not throw. An
         // unreachable connection string proves the probe never actually ran: a probe that wrongly ran

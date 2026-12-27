@@ -32,18 +32,11 @@ public class MigrationLockKeyTests
     [Fact]
     public void Keys_ShouldDiffer_BetweenDatabases()
     {
-        // The reason the database name is in the key at all: PostgreSQL advisory locks and MySQL's GET_LOCK
+        // The reason the database name is in the key at all: PostgreSQL advisory locks
         // are server-global, so two Themia applications sharing one server must not serialize against each
         // other's migrations.
         Assert.NotEqual(MigrationLock.NumericKey(PropertiezyScope), MigrationLock.NumericKey(EzyAssetsScope));
         Assert.NotEqual(MigrationLock.TextKey(PropertiezyScope), MigrationLock.TextKey(EzyAssetsScope));
-    }
-
-    [Fact]
-    public void TextKey_ShouldFitMySqlLockNameLimit()
-    {
-        // MySQL rejects GET_LOCK names longer than 64 characters.
-        Assert.True(MigrationLock.TextKey("themia:data:migrations:" + new string('d', 200)).Length <= 64);
     }
 
     [Theory]

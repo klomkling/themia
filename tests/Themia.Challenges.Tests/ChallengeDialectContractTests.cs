@@ -1,6 +1,5 @@
 using System.Text.RegularExpressions;
 using Themia.Challenges;
-using Themia.Challenges.MySql;
 using Themia.Challenges.PostgreSql;
 using Themia.Challenges.SqlServer;
 using Xunit;
@@ -18,11 +17,8 @@ namespace Themia.Challenges.Tests;
 /// it reaches a real database.
 /// </summary>
 /// <remarks>
-/// <see cref="AllDialects"/> carries <see cref="PostgresChallengeDialect"/> as of Task 4, which
-/// replaced the illustrative reference stub this theory ran against under Task 3 — a real
-/// implementation makes a stub-only case redundant. <see cref="MySqlChallengeDialect"/> was appended
-/// under Task 5 the same way. <see cref="SqlServerChallengeDialect"/> was appended under Task 6,
-/// completing all three engines.
+/// <see cref="AllDialects"/> carries <see cref="PostgresChallengeDialect"/> and
+/// <see cref="SqlServerChallengeDialect"/>.
 /// </remarks>
 public class ChallengeDialectContractTests
 {
@@ -54,7 +50,6 @@ public class ChallengeDialectContractTests
         // Never opened by this theory (it only inspects SQL text properties), so an unreachable host
         // is fine here.
         yield return new object[] { new PostgresChallengeDialect("Host=localhost;Database=themia_challenges_test") };
-        yield return new object[] { new MySqlChallengeDialect("Server=localhost;Database=themia_challenges_test") };
         yield return new object[] { new SqlServerChallengeDialect("Server=localhost;Database=themia_challenges_test") };
     }
 

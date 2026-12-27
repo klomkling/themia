@@ -14,7 +14,7 @@ public static class ChallengeServiceCollectionExtensions
     /// <see cref="IChallengeService"/>, logging (<c>AddLogging()</c>), and the
     /// <c>Internal.ChallengePurgeService</c> retention background service. Does <b>not</b> register an
     /// <see cref="IChallengeDialect"/> — call exactly one engine package's registration method
-    /// (<c>AddThemiaChallengesPostgres</c>, <c>AddThemiaChallengesMySql</c>, or
+    /// (<c>AddThemiaChallengesPostgres</c> or
     /// <c>AddThemiaChallengesSqlServer</c>) as well, in either order.
     /// </summary>
     /// <remarks>
@@ -52,8 +52,8 @@ public static class ChallengeServiceCollectionExtensions
         services.TryAddScoped<IChallengeService>(sp =>
         {
             var dialect = sp.GetService<IChallengeDialect>() ?? throw new InvalidOperationException(
-                "Themia.Challenges has no IChallengeDialect registered. Call exactly one of " +
-                "AddThemiaChallengesPostgres(...), AddThemiaChallengesMySql(...), or " +
+                "Themia.Challenges has no IChallengeDialect registered. Call one of " +
+                "AddThemiaChallengesPostgres(...) or " +
                 "AddThemiaChallengesSqlServer(...) alongside AddThemiaChallenges(...) to register an engine.");
 
             var logger = sp.GetService<ILogger<ChallengeService>>() ?? NullLogger<ChallengeService>.Instance;

@@ -28,7 +28,6 @@ public sealed class RegistrationTests
         var exception = Assert.Throws<InvalidOperationException>(() => provider.GetRequiredService<IChallengeService>());
 
         Assert.Contains("AddThemiaChallengesPostgres", exception.Message, StringComparison.Ordinal);
-        Assert.Contains("AddThemiaChallengesMySql", exception.Message, StringComparison.Ordinal);
         Assert.Contains("AddThemiaChallengesSqlServer", exception.Message, StringComparison.Ordinal);
     }
 

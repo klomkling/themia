@@ -20,14 +20,13 @@ namespace Themia.AspNetCore.DataProtection.Migrations;
 /// </para>
 /// <para>
 /// <b>The default is UTC on every engine</b>, matching what each dialect already writes —
-/// <c>now() AT TIME ZONE 'utc'</c>, <c>UTC_TIMESTAMP(6)</c>, <c>SYSUTCDATETIME()</c>. A local-clock default
+/// <c>now() AT TIME ZONE 'utc'</c>, <c>SYSUTCDATETIME()</c>. A local-clock default
 /// such as PostgreSQL's bare <c>NOW()</c> would put local timestamps in a column whose existing rows are
 /// UTC, which is worse than having no default at all: the rows are indistinguishable afterwards.
 /// </para>
 /// <para>
-/// Replay-safe, like everything else here (coord #0096): PostgreSQL's <c>SET DEFAULT</c> and MySQL's
-/// <c>MODIFY COLUMN</c> are idempotent by nature, and SQL Server's default is a named constraint, so it is
-/// guarded explicitly.
+/// Replay-safe, like everything else here (coord #0096): PostgreSQL's <c>SET DEFAULT</c> is idempotent
+/// by nature, and SQL Server's default is a named constraint, so it is guarded explicitly.
 /// </para>
 /// </remarks>
 [Migration(202608220001, "Themia.AspNetCore.DataProtection: default data_protection_keys.created_at to UTC now")]
@@ -44,14 +43,6 @@ public sealed class DataProtectionKeysCreatedAtDefaultMigration : Migration
         IfDatabase("postgresql").Delegate(() => Execute.Sql(
             "ALTER TABLE data_protection_keys ALTER COLUMN created_at SET DEFAULT (now() AT TIME ZONE 'utc');"));
 
-        // MySQL restates the column type on MODIFY, so it must match what DataProtectionKeysMigration
-        // created (AsDateTime() -> DATETIME). The parenthesised expression default needs 8.0.13+, which is
-        // already Themia's floor. UTC_TIMESTAMP() rather than (6): the column has no fractional precision,
-        // so asking for it would only be rounded away.
-        IfDatabase("mysql").Delegate(() => Execute.Sql(
-            "ALTER TABLE data_protection_keys MODIFY COLUMN created_at DATETIME NOT NULL "
-            + "DEFAULT (UTC_TIMESTAMP());"));
-
         // SQL Server has no "set default" — a default is a constraint, so a replay would fail on the name
         // rather than no-op. Hence the explicit check.
         IfDatabase("sqlserver").Delegate(() => Execute.Sql(
@@ -63,10 +54,9 @@ public sealed class DataProtectionKeysCreatedAtDefaultMigration : Migration
 
         IfDatabase(p =>
                 !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("MySql", StringComparison.OrdinalIgnoreCase) &&
                 !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.AspNetCore.DataProtection supports only PostgreSQL, MySQL, and SQL Server. " +
+                "Themia.AspNetCore.DataProtection supports only PostgreSQL and SQL Server. " +
                 "The active database provider is not supported; add a migration branch for it."));
     }
 
@@ -75,9 +65,6 @@ public sealed class DataProtectionKeysCreatedAtDefaultMigration : Migration
     {
         IfDatabase("postgresql").Delegate(() => Execute.Sql(
             "ALTER TABLE data_protection_keys ALTER COLUMN created_at DROP DEFAULT;"));
-
-        IfDatabase("mysql").Delegate(() => Execute.Sql(
-            "ALTER TABLE data_protection_keys MODIFY COLUMN created_at DATETIME NOT NULL;"));
 
         IfDatabase("sqlserver").Delegate(() => Execute.Sql(
             $"IF OBJECT_ID('{SqlServerConstraintName}', 'D') IS NOT NULL "

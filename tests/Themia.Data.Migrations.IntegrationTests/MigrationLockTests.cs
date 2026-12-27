@@ -1,10 +1,7 @@
 using System.Diagnostics;
 using Microsoft.Data.SqlClient;
-using MySqlConnector;
 using Npgsql;
-using Testcontainers.MariaDb;
 using Testcontainers.MsSql;
-using Testcontainers.MySql;
 using Testcontainers.PostgreSql;
 using Xunit;
 
@@ -12,7 +9,7 @@ namespace Themia.Data.Migrations.IntegrationTests;
 
 /// <summary>
 /// Proves the boot lock on every engine Themia ships a migration processor for. The contract is the same
-/// in all three: while one caller holds the lock nobody else runs, and callers targeting *different*
+/// in all engines: while one caller holds the lock nobody else runs, and callers targeting *different*
 /// databases never contend.
 /// </summary>
 public abstract class MigrationLockTestsBase
@@ -29,10 +26,9 @@ public abstract class MigrationLockTestsBase
     /// against this engine's own uncontended round trip rather than a fixed constant.
     /// </summary>
     /// <remarks>
-    /// A fixed window silently loses all power when the uncontended path is slower than the window: on MariaDB
-    /// an unpooled connect costs seconds (a per-connection reverse-DNS lookup), so a 3-second window let this
-    /// test pass with the lock acquisition removed entirely. Calibrating instead means the assertion stays
-    /// meaningful on any engine and any CI hardware, and the timing run also warms the DNS cache.
+    /// A fixed window silently loses all power when the uncontended path is slower than the window.
+    /// Calibrating instead means the assertion stays meaningful on any engine and any CI hardware,
+    /// and the timing run also warms the DNS cache.
     /// </remarks>
     private TimeSpan MeasureBlockedWindow() =>
         TimeSpan.FromMilliseconds(Math.Max(3_000, MeasureUncontendedRun().TotalMilliseconds * 5));
@@ -109,7 +105,7 @@ public abstract class MigrationLockTestsBase
     [Fact]
     public async Task RunExclusive_ShouldNotContend_AcrossDifferentDatabases()
     {
-        // PostgreSQL advisory locks and MySQL's GET_LOCK are keyed server-wide, not per database, so an
+        // PostgreSQL advisory locks are keyed server-wide, not per database, so an
         // unscoped key would make two unrelated Themia applications sharing one server queue behind each
         // other's migrations for no reason.
         const string OtherDatabase = "themia_lock_probe";
@@ -287,82 +283,6 @@ public class MigrationLockPostgresTests : MigrationLockTestsBase, IAsyncLifetime
         await using var command = connection.CreateCommand();
         // CREATE DATABASE takes no parameters; the name is a test-local constant, not external input.
         command.CommandText = $"CREATE DATABASE {database}";
-        await command.ExecuteNonQueryAsync();
-    }
-
-    public async Task InitializeAsync() => await container.StartAsync();
-
-    public async Task DisposeAsync() => await container.DisposeAsync();
-}
-
-[Trait("Category", "Integration")]
-public class MigrationLockMySqlTests : MigrationLockTestsBase, IAsyncLifetime
-{
-    // Runs as root: the default container user cannot CREATE DATABASE, which the cross-database test needs.
-    private readonly MySqlContainer container = new MySqlBuilder("mysql:8.4").WithUsername("root").Build();
-
-    protected override MigrationEngine Engine => MigrationEngine.MySql;
-
-    protected override string ConnectionString => container.GetConnectionString();
-
-    protected override string ConnectionStringFor(string database) =>
-        new MySqlConnectionStringBuilder(ConnectionString) { Database = database }.ConnectionString;
-
-    /// <summary>
-    /// <c>GET_LOCK(name, timeout)</c> carries its own wait bound and reports a lapsed wait as the value 0,
-    /// not as an error, so there is no engine exception to attach. Null is therefore the correct — and
-    /// asserted — outcome: a non-null cause here would mean the wait ended by some other route (the driver
-    /// severing the command), which is the failure this test exists to catch.
-    /// </summary>
-    protected override void AssertServerEnforcedTheWait(Exception? cause) => Assert.Null(cause);
-
-    protected override async Task CreateDatabaseAsync(string database)
-    {
-        await using var connection = new MySqlConnection(ConnectionString);
-        await connection.OpenAsync();
-        await using var command = connection.CreateCommand();
-        command.CommandText = $"CREATE DATABASE IF NOT EXISTS {database}";
-        await command.ExecuteNonQueryAsync();
-    }
-
-    public async Task InitializeAsync() => await container.StartAsync();
-
-    public async Task DisposeAsync() => await container.DisposeAsync();
-}
-
-/// <summary>
-/// MigrationEngine.MySql covers MariaDB too, and the two diverge exactly where this lock lives: a NEGATIVE
-/// GET_LOCK timeout means "wait forever" on MySQL 8 but is not portable. This leg proves the positive timeout
-/// the lock actually sends works on both.
-/// </summary>
-[Trait("Category", "Integration")]
-public class MigrationLockMariaDbTests : MigrationLockTestsBase, IAsyncLifetime
-{
-    // MariaDbBuilder, not MySqlBuilder: the latter's readiness probe runs mysqladmin, which MariaDB 11 does
-    // not ship (it is mariadb-admin), so the container never reports ready and the test hangs.
-    private readonly MariaDbContainer container = new MariaDbBuilder("mariadb:11").WithUsername("root").Build();
-
-    protected override MigrationEngine Engine => MigrationEngine.MySql;
-
-    protected override string ConnectionString => container.GetConnectionString();
-
-    protected override string ConnectionStringFor(string database) =>
-        new MySqlConnectionStringBuilder(ConnectionString) { Database = database }.ConnectionString;
-
-    /// <summary>
-    /// <c>GET_LOCK(name, timeout)</c> carries its own wait bound and reports a lapsed wait as the value 0,
-    /// not as an error, so there is no engine exception to attach. Null is therefore the correct — and
-    /// asserted — outcome: a non-null cause here would mean the wait ended by some other route (the driver
-    /// severing the command), which is the failure this test exists to catch.
-    /// </summary>
-    protected override void AssertServerEnforcedTheWait(Exception? cause) => Assert.Null(cause);
-
-    protected override async Task CreateDatabaseAsync(string database)
-    {
-        await using var connection = new MySqlConnection(ConnectionString);
-        await connection.OpenAsync();
-        await using var command = connection.CreateCommand();
-        command.CommandText = $"CREATE DATABASE IF NOT EXISTS {database}";
         await command.ExecuteNonQueryAsync();
     }
 

@@ -119,9 +119,6 @@ public abstract class ContentEffectiveDateTests(ContentEngineFixture fixture)
 [Trait("Category", "Integration")]
 public sealed class PostgresContentEffectiveDateTests(PostgresContentFixture fixture) : ContentEffectiveDateTests(fixture);
 
-[Collection(MySqlContentCollection.Name)]
-[Trait("Category", "Integration")]
-public sealed class MySqlContentEffectiveDateTests(MySqlContentFixture fixture) : ContentEffectiveDateTests(fixture);
 
 [Collection(SqlServerContentCollection.Name)]
 [Trait("Category", "Integration")]

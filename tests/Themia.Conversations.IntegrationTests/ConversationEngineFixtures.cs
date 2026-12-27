@@ -2,17 +2,13 @@ using System.Data.Common;
 using Dapper;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
-using MySqlConnector;
 using Npgsql;
 using Testcontainers.MsSql;
-using Testcontainers.MySql;
 using Testcontainers.PostgreSql;
 using Themia.Conversations.DependencyInjection;
-using Themia.Conversations.MySql;
 using Themia.Conversations.PostgreSql;
 using Themia.Conversations.SqlServer;
 using Themia.Data.Migrations;
-using Themia.Data.Migrations.MySql;
 using Themia.Data.Migrations.PostgreSql;
 using Themia.Data.Migrations.SqlServer;
 using Xunit;
@@ -236,88 +232,6 @@ public sealed class PostgresConversationCollection : ICollectionFixture<Postgres
 {
     /// <summary>The collection name test classes reference.</summary>
     public const string Name = "Postgres Conversations";
-}
-
-/// <summary>MySQL: one <c>mysql:8.4</c> container for every MySQL test class.</summary>
-public sealed class MySqlConversationFixture : ConversationEngineFixture
-{
-    private readonly MySqlContainer container = new MySqlBuilder("mysql:8.4").Build();
-
-    /// <inheritdoc />
-    public override IMigrationEngineAdapter MigrationAdapter => MySqlMigrationEngine.Adapter;
-
-    /// <inheritdoc />
-    protected override async Task<string> StartContainerAsync()
-    {
-        await container.StartAsync();
-        return container.GetConnectionString();
-    }
-
-    /// <inheritdoc />
-    protected override async Task StopContainerAsync() => await container.DisposeAsync();
-
-    /// <inheritdoc />
-    protected override void RegisterEngine(IServiceCollection services, string connectionString) =>
-        services.AddThemiaConversationsMySql(connectionString);
-
-    /// <inheritdoc />
-    protected override string TryLockConversationSql => "SELECT 1 FROM conversations WHERE id = @Id FOR UPDATE NOWAIT;";
-
-    /// <inheritdoc />
-    protected override bool IsLockNotAvailable(DbException exception) => exception is MySqlException { Number: 3572 }; // ER_LOCK_NOWAIT
-
-    /// <inheritdoc />
-    public override async Task<string> CreateFreshDatabaseAsync()
-    {
-        var name = "fresh_" + Guid.NewGuid().ToString("N");
-        var root = new MySqlConnectionStringBuilder(ConnectionString) { UserID = "root", Pooling = false };
-        await ExecuteOnAsync(new MySqlConnection(root.ConnectionString), $"CREATE DATABASE {name};");
-        return new MySqlConnectionStringBuilder(ConnectionString) { Database = name, UserID = "root", Pooling = false }.ConnectionString;
-    }
-
-    /// <inheritdoc />
-    public override string Quote(string identifier) => "`" + identifier + "`";
-
-    /// <inheritdoc />
-    public override IReadOnlyList<string> PartialStateSql() =>
-    [
-        "DROP INDEX ix_conversation_attachment_uploads_conversation ON conversation_attachment_uploads;",
-        "ALTER TABLE conversation_attachment_uploads MODIFY COLUMN `tenant_id` VARCHAR(64) COLLATE utf8mb4_general_ci NOT NULL;",
-        "ALTER TABLE conversation_attachment_uploads MODIFY COLUMN `storage_key` VARCHAR(300) COLLATE utf8mb4_general_ci NOT NULL;",
-    ];
-
-
-    /// <inheritdoc />
-    public override DbConnection Connect(string connectionString) => new MySqlConnection(connectionString);
-
-    /// <inheritdoc />
-    public override string IndexExistsSql => "SELECT EXISTS (SELECT 1 FROM information_schema.statistics WHERE table_schema = DATABASE() AND index_name = @Name);";
-
-    /// <inheritdoc />
-    public override string? CollationSql =>
-        "SELECT COLLATION_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = @t AND COLUMN_NAME = @c;";
-
-    /// <inheritdoc />
-    public override Task<bool> TableExistsAsync(string name) =>
-        ScalarAsync<bool>("SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = @Name);", new { Name = name });
-
-    /// <inheritdoc />
-    public override Task<bool> IndexExistsAsync(string name) =>
-        ScalarAsync<bool>("SELECT EXISTS (SELECT 1 FROM information_schema.statistics WHERE table_schema = DATABASE() AND index_name = @Name);", new { Name = name });
-
-    /// <inheritdoc />
-    public override Task<bool> ForeignKeyExistsAsync(string name) =>
-        ScalarAsync<bool>(
-            "SELECT EXISTS (SELECT 1 FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND constraint_type = 'FOREIGN KEY' AND constraint_name = @Name);",
-            new { Name = name });
-}
-
-/// <summary>Ties every MySQL test class to one <see cref="MySqlConversationFixture"/>.</summary>
-[CollectionDefinition(Name)]
-public sealed class MySqlConversationCollection : ICollectionFixture<MySqlConversationFixture>
-{
-    /// <summary>The collection name test classes reference.</summary>
-    public const string Name = "MySql Conversations";
 }
 
 /// <summary>SQL Server: one container for every SQL Server test class.</summary>

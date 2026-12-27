@@ -1,5 +1,4 @@
 using Testcontainers.MsSql;
-using Testcontainers.MySql;
 using Testcontainers.PostgreSql;
 
 using Themia.AspNetCore.DataProtection.Migrations;
@@ -11,8 +10,8 @@ namespace Themia.AspNetCore.DataProtection.IntegrationTests;
 
 /// <summary>
 /// One real container per engine, shared across every test class for that engine via xUnit's
-/// collection-fixture mechanism (<see cref="PostgresDataProtectionCollection"/> and its MySQL/SQL Server
-/// siblings) — the Postgres collection is joined by both <see cref="DataProtectionKeyStorePostgresTests"/>
+/// collection-fixture mechanism (<see cref="PostgresDataProtectionCollection"/> and its SQL Server
+/// sibling) — the Postgres collection is joined by both <see cref="DataProtectionKeyStorePostgresTests"/>
 /// and <see cref="DataProtectionSchemaProbeTests"/> — instead of each test class/method starting its own.
 /// The schema migration runs once, here, in <see cref="InitializeAsync"/>.
 /// <para>
@@ -67,26 +66,6 @@ public sealed class PostgresDataProtectionFixture : DataProtectionEngineFixture
     protected override async Task StopContainerAsync() => await container.DisposeAsync();
 }
 
-/// <summary>MySQL fixture: one <c>mysql:8.4</c> container shared by every MySQL test class in this
-/// assembly.</summary>
-public sealed class MySqlDataProtectionFixture : DataProtectionEngineFixture
-{
-    private readonly MySqlContainer container = new MySqlBuilder("mysql:8.4").Build();
-
-    /// <inheritdoc />
-    protected override MigrationEngine Engine => MigrationEngine.MySql;
-
-    /// <inheritdoc />
-    protected override async Task<string> StartContainerAsync()
-    {
-        await container.StartAsync();
-        return container.GetConnectionString();
-    }
-
-    /// <inheritdoc />
-    protected override async Task StopContainerAsync() => await container.DisposeAsync();
-}
-
 /// <summary>SQL Server fixture: one <c>mssql/server:2022-CU14-ubuntu-22.04</c> container shared by every
 /// SQL Server test class in this assembly.</summary>
 public sealed class SqlServerDataProtectionFixture : DataProtectionEngineFixture
@@ -116,15 +95,6 @@ public sealed class PostgresDataProtectionCollection : ICollectionFixture<Postgr
 {
     /// <summary>The collection name test classes reference via <c>[Collection(Name)]</c>.</summary>
     public const string Name = "Postgres DataProtection";
-}
-
-/// <summary>xUnit collection tying every MySQL test class in this assembly to one shared
-/// <see cref="MySqlDataProtectionFixture"/> container instance.</summary>
-[CollectionDefinition(Name)]
-public sealed class MySqlDataProtectionCollection : ICollectionFixture<MySqlDataProtectionFixture>
-{
-    /// <summary>The collection name test classes reference via <c>[Collection(Name)]</c>.</summary>
-    public const string Name = "MySql DataProtection";
 }
 
 /// <summary>xUnit collection tying every SQL Server test class in this assembly to one shared

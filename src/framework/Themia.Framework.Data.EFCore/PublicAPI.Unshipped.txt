@@ -24,7 +24,6 @@ Themia.Framework.Data.EFCore.UnitOfWork.EfUnitOfWork.ExecuteInTransactionAsync(S
 Themia.Framework.Data.EFCore.UnitOfWork.EfUnitOfWork.SaveChangesAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
 Themia.Framework.Data.EFCore.Extensions.RepositoryServiceCollectionExtensions
 static Themia.Framework.Data.EFCore.Extensions.RepositoryServiceCollectionExtensions.AddThemiaDataRepositories<TContext>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
-const Themia.Framework.Data.EFCore.Abstractions.DatabaseProviderNames.MySql = "mysql" -> string!
 Themia.Framework.Data.EFCore.Abstractions.IDatabaseProvider
 Themia.Framework.Data.EFCore.Abstractions.IDatabaseProvider.Configure(Microsoft.EntityFrameworkCore.DbContextOptionsBuilder! optionsBuilder, Microsoft.Extensions.Configuration.IConfiguration! configuration, System.IServiceProvider! serviceProvider) -> void
 Themia.Framework.Data.EFCore.Abstractions.IDatabaseProvider.ConfigureServices(Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> void

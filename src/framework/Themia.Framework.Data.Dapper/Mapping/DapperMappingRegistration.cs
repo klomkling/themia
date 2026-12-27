@@ -110,7 +110,7 @@ public static class DapperMappingRegistration
     // it to the registration order.
     private static string OrderingMessage(string callerName) =>
         $"{callerName} found no Dapper EntityMappingRegistry to contribute its entity mappings to. "
-        + "Register the Dapper data peer FIRST — AddThemiaDapperPostgres/AddThemiaDapperMySql/"
+        + "Register the Dapper data peer FIRST — AddThemiaDapperPostgres/"
         + $"AddThemiaDapperSqlServer(configuration), or AddThemiaDapperCore() — then call {callerName}. "
         + "This also applies when the call comes from a Themia module's ConfigureServices: the module must "
         + "be configured after the peer registration, not before it.";

@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Sockets;
-using Themia.Data.Migrations.MySql;
 using Themia.Data.Migrations.SqlServer;
 using Xunit;
 
@@ -85,21 +84,6 @@ public sealed class ConnectTimeoutRetryTests
 
         var ex = Assert.Throws<MigrationLockException>(
             () => MigrationLock.RunExclusive(new SqlServerMigrationEngineAdapter(), connectionString, Options(), () => { }));
-
-        Assert.Contains("could not open the connection", ex.Message);
-        // The accept loop runs on its own thread, so give it a moment to count the last connection before asserting.
-        SpinWait.SpinUntil(() => server.Accepted >= Retries + 1, TimeSpan.FromSeconds(5));
-        Assert.Equal(Retries + 1, server.Accepted);
-    }
-
-    [Fact]
-    public void RunExclusive_RetriesTheOpen_WhenMySqlConnectTimesOut()
-    {
-        using var server = new SilentListener();
-        var connectionString = $"Server=127.0.0.1;Port={server.Port};User Id=u;Password=p;Connection Timeout=1";
-
-        var ex = Assert.Throws<MigrationLockException>(
-            () => MigrationLock.RunExclusive(new MySqlMigrationEngineAdapter(), connectionString, Options(), () => { }));
 
         Assert.Contains("could not open the connection", ex.Message);
         // The accept loop runs on its own thread, so give it a moment to count the last connection before asserting.

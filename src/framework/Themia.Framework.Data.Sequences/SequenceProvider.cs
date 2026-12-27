@@ -19,9 +19,8 @@ internal sealed class SequenceProvider : ISequenceProvider
 
     /// <summary>
     /// The <c>sequence_key</c> column width. Must agree with <c>SequencesSchemaMigration</c>'s
-    /// <c>.AsString(SequenceProvider.MaxSequenceKeyLength)</c> — MySQL silently truncates an over-length
-    /// key to fit the column instead of erroring, so this guard is what actually rejects it, on every
-    /// engine, before it ever reaches the database.
+    /// <c>.AsString(SequenceProvider.MaxSequenceKeyLength)</c>, so over-length keys are rejected
+    /// uniformly before they ever reach the database.
     /// </summary>
     internal const int MaxSequenceKeyLength = 100;
 
@@ -113,9 +112,7 @@ internal sealed class SequenceProvider : ISequenceProvider
     }
 
     /// <summary>
-    /// Rejects a null/empty key, or one exceeding <see cref="MaxSequenceKeyLength"/>, on every engine —
-    /// rather than letting MySQL alone silently truncate it into a different (and possibly colliding)
-    /// bucket.
+    /// Rejects a null/empty key, or one exceeding <see cref="MaxSequenceKeyLength"/>, on every engine.
     /// </summary>
     private static void ValidateSequenceKey(string sequenceKey)
     {

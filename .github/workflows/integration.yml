@@ -2,7 +2,7 @@ name: Integration Tests
 
 # Runs the [Trait("Category", "Integration")] suite that the regular CI
 # workflow filters out (Testcontainers against real DB engines — SQL Server,
-# MySQL/MariaDB, PostgreSQL — for the Themia.Exceptional dialect engine, etc.).
+# PostgreSQL — for the Themia.Exceptional dialect engine, etc.).
 # Separate from PR CI because:
 #   1. Testcontainers pulls DB images (mcr.microsoft.com/...) that get 403'd
 #      by Microsoft's WAF on shared GitHub-hosted runner IPs from time to time.

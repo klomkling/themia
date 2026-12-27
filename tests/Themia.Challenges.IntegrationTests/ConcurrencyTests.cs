@@ -188,17 +188,6 @@ public abstract class ConcurrencyTests
         }
     }
 
-    /// <summary>MySQL execution of <see cref="ConcurrencyTests"/>.</summary>
-    [Collection(MySqlChallengesCollection.Name)]
-    [Trait("Category", "Integration")]
-    public sealed class MySqlConcurrencyTests : ConcurrencyTests
-    {
-        /// <summary>Creates the suite over the shared <see cref="MySqlChallengeFixture"/> container.</summary>
-        public MySqlConcurrencyTests(MySqlChallengeFixture fixture) : base(fixture)
-        {
-        }
-    }
-
     /// <summary>
     /// SQL Server execution of <see cref="ConcurrencyTests"/>, plus the one test pinning
     /// <c>SqlServerChallengeDialect.IncrementWindowSql</c>'s bespoke <c>SET XACT_ABORT OFF</c>/restore

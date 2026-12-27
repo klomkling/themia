@@ -25,7 +25,7 @@ public sealed class EfUnitOfWork(ThemiaDbContext context, IDataFilterScope filte
 
     /// <summary>
     /// Back-compatible overload that defaults to the SQLSTATE-based unique-violation interpreter
-    /// (PostgreSQL/MySQL). DI prefers the three-parameter constructor and injects the engine's registered
+    /// (PostgreSQL). DI prefers the three-parameter constructor and injects the engine's registered
     /// <see cref="ISqlExceptionInterpreter"/> (e.g. the SQL Server number-based one).
     /// </summary>
     public EfUnitOfWork(ThemiaDbContext context, IDataFilterScope filterScope)

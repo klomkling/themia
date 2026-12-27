@@ -69,12 +69,8 @@ public abstract class SequenceConcurrencyTests
         => await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
             () => Provider().NextRangeAsync(Key("Range"), 0));
 
-    // sequence_key is varchar(100)/nvarchar(100). MySQL's old INSERT IGNORE downgraded every error class —
-    // including a truncation error — to a warning, so an over-length key was silently truncated to fit
-    // instead of rejected: EnsureSequenceAsync seeds the wrong (truncated) bucket, and either the full key
-    // then reports "has not been seeded" or, worse, collides with an existing truncated key and absorbs
-    // its seed. All three engines must reject it outright — via SequenceProvider's own length guard,
-    // before the SQL ever runs — rather than truncate on MySQL alone.
+    // sequence_key is varchar(100)/nvarchar(100). Both engines must reject an over-length key outright
+    // via SequenceProvider's own length guard, before the SQL ever runs.
     [Fact]
     public async Task EnsureSequence_RejectsAnOverLengthKeyRatherThanSilentlyTruncatingIt()
     {
@@ -84,9 +80,8 @@ public abstract class SequenceConcurrencyTests
             () => Provider().EnsureSequenceAsync(overLengthKey, startValue: 1));
     }
 
-    // Re-seeding must NOT reset a live counter on ANY engine. Task 4 proved this on Postgres only; the
-    // MySQL (ON DUPLICATE KEY UPDATE) and SQL Server (INSERT ... WHERE NOT EXISTS) forms were checked as
-    // SQL STRINGS and never executed. The hazard is a redeploy reissuing every number already handed out.
+    // Re-seeding must NOT reset a live counter on ANY engine. The hazard is a redeploy reissuing every
+    // number already handed out.
     [Fact]
     public async Task ReSeeding_DoesNotResetALiveCounter()
     {
@@ -160,14 +155,6 @@ public sealed class PostgresSequenceConcurrencyTests(PostgresSequenceFixture fix
 {
     protected override string ConnString => fixture.ConnectionString;
     protected override SequenceEngine Engine => SequenceEngine.Postgres;
-}
-
-[Trait("Category", "Integration")]
-[Collection(MySqlSequenceCollection.Name)]
-public sealed class MySqlSequenceConcurrencyTests(MySqlSequenceFixture fixture) : SequenceConcurrencyTests
-{
-    protected override string ConnString => fixture.ConnectionString;
-    protected override SequenceEngine Engine => SequenceEngine.MySql;
 }
 
 [Trait("Category", "Integration")]

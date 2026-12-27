@@ -46,8 +46,7 @@ namespace Themia.Modules.Scheduling;
 /// <b>Provider-agnostic (PostgreSQL + SQL Server).</b> The module selects the EF provider and the
 /// FluentMigrator engine from the app's registered <see cref="IDatabaseProvider"/>; it requires one
 /// (call <c>AddThemiaPostgres</c>/<c>AddThemiaSqlServer</c>). The store always uses the <c>Default</c>
-/// connection — execution history is process-wide, never tenant-routed. MySQL arrives with the EF
-/// MySQL provider.
+/// connection — execution history is process-wide, never tenant-routed.
 /// </para>
 /// </remarks>
 public sealed class SchedulingModule : ThemiaModuleBase

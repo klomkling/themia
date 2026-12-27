@@ -38,9 +38,9 @@ public abstract class MigrationReplayTestsBase
     protected abstract DbConnection CreateConnection();
 
     /// <summary>
-    /// Every assembly that ships migrations and supports both PostgreSQL and SQL Server. MySQL-only and
-    /// MySQL-capable coverage stays in each module's own suite; what is engine-independent here is the
-    /// ledger, and what is engine-sensitive is the guards — both are exercised by the pair below.
+    /// Every assembly that ships migrations and supports both PostgreSQL and SQL Server. What is
+    /// engine-independent here is the ledger, and what is engine-sensitive is the guards — both are
+    /// exercised by the pair below.
     /// </summary>
     public static readonly string[] AssemblyNames =
     [

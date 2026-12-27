@@ -432,9 +432,6 @@ public abstract class ConversationNotificationTests(ConversationEngineFixture fi
 [Trait("Category", "Integration")]
 public sealed class PostgresConversationNotificationTests(PostgresConversationFixture fixture) : ConversationNotificationTests(fixture);
 
-[Collection(MySqlConversationCollection.Name)]
-[Trait("Category", "Integration")]
-public sealed class MySqlConversationNotificationTests(MySqlConversationFixture fixture) : ConversationNotificationTests(fixture);
 
 [Collection(SqlServerConversationCollection.Name)]
 [Trait("Category", "Integration")]
