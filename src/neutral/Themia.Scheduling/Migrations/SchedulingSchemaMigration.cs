@@ -16,10 +16,9 @@ public sealed class SchedulingSchemaMigration : Migration
     public override void Up()
     {
         // LOCKSTEP: this engine whitelist and the unsupported-provider guard below are two parallel
-        // whitelists that MUST agree. PostgreSQL and SQL Server are the only engines with an EF provider
-        // today (no EF MySQL — Pomelo has no EF Core 10 build). FluentMigrator's AsDateTimeOffset maps to
-        // timestamptz (Postgres) / datetimeoffset (SQL Server), matching EF's DateTimeOffset mapping, so a
-        // single CreateTable serves both. When EF MySQL lands, add a branch here AND to the guard.
+        // whitelists that MUST agree. PostgreSQL and SQL Server are the supported engines.
+        // FluentMigrator's AsDateTimeOffset maps to timestamptz (Postgres) / datetimeoffset (SQL Server),
+        // matching EF's DateTimeOffset mapping, so a single CreateTable serves both.
         IfDatabase("postgresql", "sqlserver").Delegate(CreateSchemaAndTables);
 
         IfDatabase(p =>

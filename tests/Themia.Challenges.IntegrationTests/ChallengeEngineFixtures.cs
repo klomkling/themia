@@ -4,12 +4,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 
 using Testcontainers.MsSql;
-using Testcontainers.MySql;
 using Testcontainers.PostgreSql;
 
 using Themia.Challenges.DependencyInjection;
 using Themia.Challenges.Internal;
-using Themia.Challenges.MySql;
 using Themia.Challenges.PostgreSql;
 using Themia.Challenges.SqlServer;
 
@@ -19,9 +17,9 @@ namespace Themia.Challenges.IntegrationTests;
 
 /// <summary>
 /// One real container per engine, shared across every test class for that engine via xUnit's
-/// collection-fixture mechanism (<see cref="PostgresChallengesCollection"/> and its MySQL/SQL Server
-/// siblings) so the three test files in this project (store/hashing/tenant-isolation, concurrency,
-/// retention) reuse a single running Postgres/MySQL/SQL Server instance instead of each starting its
+/// collection-fixture mechanism (<see cref="PostgresChallengesCollection"/> and its SQL Server
+/// sibling) so the three test files in this project (store/hashing/tenant-isolation, concurrency,
+/// retention) reuse a single running Postgres/SQL Server instance instead of each starting its
 /// own. Registration goes through the exact same <c>AddThemiaChallenges</c> +
 /// <c>AddThemiaChallenges&lt;Engine&gt;</c> DI path an adopter uses — the latter runs
 /// <see cref="Migrations.ChallengeSchemaMigration"/> as a side effect of construction, so the schema
@@ -263,49 +261,6 @@ public sealed class PostgresChallengeFixture : ChallengeEngineFixture
     }
 }
 
-/// <summary>MySQL fixture: one <c>mysql:8.4</c> container shared by every MySQL test class in this project.</summary>
-public sealed class MySqlChallengeFixture : ChallengeEngineFixture
-{
-    private readonly MySqlContainer container = new MySqlBuilder("mysql:8.4").Build();
-
-    /// <inheritdoc />
-    public override string KeyColumn => "`key`";
-
-    /// <inheritdoc />
-    protected override async Task<string> StartContainerAsync()
-    {
-        await container.StartAsync();
-        return container.GetConnectionString();
-    }
-
-    /// <inheritdoc />
-    protected override async Task StopContainerAsync() => await container.DisposeAsync();
-
-    /// <inheritdoc />
-    protected override void RegisterDialect(IServiceCollection services, string connectionString) =>
-        services.AddThemiaChallengesMySql(connectionString);
-
-    /// <inheritdoc />
-    public override async Task<HashSet<string>> GetTableNamesAsync()
-    {
-        await using var connection = Dialect.CreateConnection();
-        await connection.OpenAsync();
-        var names = await connection.QueryAsync<string>(
-            "SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name IN ('challenges', 'challenge_rate_windows');");
-        return names.ToHashSet();
-    }
-
-    /// <inheritdoc />
-    public override async Task<HashSet<string>> GetIndexNamesAsync()
-    {
-        await using var connection = Dialect.CreateConnection();
-        await connection.OpenAsync();
-        var names = await connection.QueryAsync<string>(
-            "SELECT DISTINCT index_name FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name IN ('challenges', 'challenge_rate_windows');");
-        return names.ToHashSet();
-    }
-}
-
 /// <summary>SQL Server fixture: one <c>mssql/server:2022-CU14-ubuntu-22.04</c> container shared by every
 /// SQL Server test class in this project.</summary>
 public sealed class SqlServerChallengeFixture : ChallengeEngineFixture
@@ -361,15 +316,6 @@ public sealed class PostgresChallengesCollection : ICollectionFixture<PostgresCh
 {
     /// <summary>The collection name test classes reference via <c>[Collection(Name)]</c>.</summary>
     public const string Name = "Postgres Challenges";
-}
-
-/// <summary>xUnit collection tying every MySQL test class in this project to one shared
-/// <see cref="MySqlChallengeFixture"/> container instance.</summary>
-[CollectionDefinition(Name)]
-public sealed class MySqlChallengesCollection : ICollectionFixture<MySqlChallengeFixture>
-{
-    /// <summary>The collection name test classes reference via <c>[Collection(Name)]</c>.</summary>
-    public const string Name = "MySql Challenges";
 }
 
 /// <summary>xUnit collection tying every SQL Server test class in this project to one shared

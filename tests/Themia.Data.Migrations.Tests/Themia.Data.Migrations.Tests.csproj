@@ -26,10 +26,6 @@
          StorageMigrationOrderTests calls rb.AddPostgres() directly — both need the Postgres engine
          package now that the core no longer carries FluentMigrator.Runner.Postgres. -->
     <ProjectReference Include="../../src/neutral/Themia.Data.Migrations.PostgreSql/Themia.Data.Migrations.PostgreSql.csproj" />
-    <!-- The registry-group order tests exercise MigrationEngine.MySql, which nothing else in this
-         project registers — that lets them prove "registered late still resolves" without touching the
-         Postgres adapter the guard tests above keep registered throughout the run. -->
-    <ProjectReference Include="../../src/neutral/Themia.Data.Migrations.MySql/Themia.Data.Migrations.MySql.csproj" />
     <!-- ConnectTimeoutRetryTests drives the real SqlClient against a listener that never answers. -->
     <ProjectReference Include="../../src/neutral/Themia.Data.Migrations.SqlServer/Themia.Data.Migrations.SqlServer.csproj" />
   </ItemGroup>

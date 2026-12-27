@@ -1,5 +1,4 @@
 using System.Runtime.CompilerServices;
-using Themia.Data.Migrations.MySql;
 using Themia.Data.Migrations.PostgreSql;
 using Themia.Data.Migrations.SqlServer;
 
@@ -22,7 +21,6 @@ internal static class EngineRegistration
     internal static void Register()
     {
         MigrationEngineRegistry.Add(PostgresMigrationEngine.Adapter);
-        MigrationEngineRegistry.Add(MySqlMigrationEngine.Adapter);
         MigrationEngineRegistry.Add(SqlServerMigrationEngine.Adapter);
     }
 #pragma warning restore CA2255

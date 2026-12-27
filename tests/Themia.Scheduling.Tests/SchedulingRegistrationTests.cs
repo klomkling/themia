@@ -95,7 +95,7 @@ public class SchedulingRegistrationTests
     }
 
     [Theory]
-    [InlineData(MigrationEngine.MySql)]
+    [InlineData((MigrationEngine)999)]
     public void An_unsupported_engine_is_refused_at_registration(MigrationEngine engine)
     {
         // The schema migrations carry the same restriction, so this would fail at migration time too —

@@ -5,7 +5,7 @@ namespace Themia.ETax.Withholding;
 /// <summary>
 /// The one persisted format of a <see cref="WithholdingCertificateSnapshot"/>: versioned JSON text plus a SHA-256 of its exact UTF-8
 /// bytes. Same storage rules as <see cref="TaxDocumentSnapshotSerializer"/>: keep the text in a byte-preserving column, never
-/// <c>jsonb</c> or MySQL <c>JSON</c>.
+/// <c>jsonb</c>.
 /// </summary>
 public static class WithholdingSnapshotSerializer
 {

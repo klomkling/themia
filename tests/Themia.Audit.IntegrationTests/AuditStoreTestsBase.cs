@@ -24,10 +24,8 @@ public abstract class AuditStoreTestsBase(IAuditStore store, IAuditDialect diale
         // Distinct values per field: five consecutive nullable strings make a transposition invisible,
         // which is the defect that shipped in 0.21.4's outbox dialects.
         //
-        // OccurredAt is microsecond-aligned (not DateTimeOffset.UtcNow), because its column type diverges
-        // per engine (DATETIME(6) on MySQL vs. datetimeoffset/timestamptz elsewhere) and is the most
-        // likely field to round-trip wrongly — asserting equality to tick precision would fail on the
-        // engine(s) that only store microseconds even when the mapping is correct.
+        // OccurredAt is microsecond-aligned (not DateTimeOffset.UtcNow), so the assertion stays
+        // portable across engines with different timestamp precision.
         var occurredAt = new DateTimeOffset(2026, 6, 10, 9, 8, 7, TimeSpan.Zero).AddTicks(6_543_210);
         var entry = new AuditEntry
         {

@@ -20,7 +20,7 @@
     </PackageReference>
     <!-- No ADO driver here on purpose. This assembly names no provider type: the store is Dapper over
          whatever DbConnection an IExceptionalSqlDialect hands it, and the engine packages
-         (Themia.Exceptional.{PostgreSql,MySql,SqlServer}) each carry their own driver. A stray
+         (Themia.Exceptional.{PostgreSql,SqlServer}) each carry their own driver. A stray
          Microsoft.Data.SqlClient reference here put Microsoft.IdentityModel.* and Azure.Identity into
          every adopter's image, PostgreSQL-only ones included (coord #0126). -->
   </ItemGroup>

@@ -58,7 +58,7 @@
     <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.19.1" />
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.9" />
     <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="10.0.9" />
-    <!-- Microsoft.Extensions.* aligned at 10.0.16 (required by MySqlConnector 3.1.0). -->
+    <!-- Microsoft.Extensions.* aligned at 10.0.16. -->
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
     <PackageVersion Include="Microsoft.Extensions.Configuration" Version="10.0.16" />
@@ -91,7 +91,7 @@
     <!-- Exceptional (0.3.0): raw Npgsql driver + FluentMigrator schema + System.Text.Json store -->
     <PackageVersion Include="Npgsql" Version="10.0.3" />
     <PackageVersion Include="FluentMigrator" Version="8.0.1" />
-    <!-- Reference only the provider runners Themia supports (PostgreSQL/MySQL/SQL Server) instead of the
+    <!-- Reference only the provider runners Themia supports (PostgreSQL/SQL Server) instead of the
          FluentMigrator.Runner meta-package: it drags in unused providers (Db2/Oracle/Hana/…), and the
          x64-only IBM.Data.Db2.dll forces ReSharper/Rider to launch tests as x64 (broken on Apple Silicon).
          Runner.Core is the provider-agnostic half of that meta-package (AddFluentMigratorCore,
@@ -99,7 +99,6 @@
          references it directly instead. -->
     <PackageVersion Include="FluentMigrator.Runner.Core" Version="8.0.1" />
     <PackageVersion Include="FluentMigrator.Runner.Postgres" Version="8.0.1" />
-    <PackageVersion Include="FluentMigrator.Runner.MySql" Version="8.0.1" />
     <PackageVersion Include="FluentMigrator.Runner.SqlServer" Version="8.0.1" />
     <!-- MultiTenancy tests: Microsoft.Data.Sqlite is a REAL database for the DapperTenantStore tests
          (not a mock), so it stays. Themia is xUnit-only — do NOT pin Shouldly or NSubstitute. -->
@@ -152,14 +151,8 @@
     <PackageVersion Include="QRCoder" Version="1.6.0" />
     <!-- Integration tests: real PostgreSQL via Testcontainers -->
     <PackageVersion Include="Testcontainers.PostgreSql" Version="4.13.0" />
-    <!-- Exceptional dialects (0.3.0): MySQL + SqlServer drivers + FluentMigrator runners -->
-    <!-- Pinned >= 3.1.0 for CVE-2026-160212 (CVSS 4.0 9.1): improper TLS cert validation / MITM relay in 2.4.0-3.0.0. -->
-    <PackageVersion Include="MySqlConnector" Version="3.1.0" />
+    <!-- Exceptional dialects (0.3.0): SqlServer driver + Testcontainers -->
     <PackageVersion Include="Microsoft.Data.SqlClient" Version="6.1.5" />
-    <PackageVersion Include="Testcontainers.MySql" Version="4.13.0" />
-    <!-- MariaDB needs its own container type: MySqlBuilder's readiness probe shells out to mysqladmin, which
-         MariaDB 11 no longer ships (it is mariadb-admin), so the container never reports ready. -->
-    <PackageVersion Include="Testcontainers.MariaDb" Version="4.13.0" />
     <PackageVersion Include="Testcontainers.MsSql" Version="4.13.0" />
     <!-- Storage (Themia.Modules.Storage.S3): AWS S3 SDK (also drives Cloudflare R2 via a configured ServiceUrl) -->
     <PackageVersion Include="AWSSDK.S3" Version="4.0.100" />
@@ -180,7 +173,7 @@
     <PackageVersion Include="Quartz.Extensions.Hosting" Version="3.19.1" />
     <!-- Pdf (Themia.Pdf neutral core): headless Chromium renderer -->
     <PackageVersion Include="PuppeteerSharp" Version="25.1.2" />
-    <!-- Aligned >= 10.0.16 as required by MySqlConnector 3.1.0. -->
+    <!-- Aligned >= 10.0.16. -->
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
     <!-- Export (Themia.Export.Excel): Excel backend; targets netstandard2.0/2.1, runs on net8+net10. -->
     <PackageVersion Include="ClosedXML" Version="0.105.0" />

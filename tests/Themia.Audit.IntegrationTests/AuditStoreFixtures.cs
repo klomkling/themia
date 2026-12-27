@@ -1,5 +1,4 @@
 using Testcontainers.MsSql;
-using Testcontainers.MySql;
 using Testcontainers.PostgreSql;
 
 using Themia.Audit.Migrations;
@@ -11,8 +10,8 @@ namespace Themia.Audit.IntegrationTests;
 
 /// <summary>
 /// One real container per engine, shared across every test class for that engine via xUnit's
-/// collection-fixture mechanism (<see cref="PostgresAuditStoreCollection"/> and its MySQL/SQL Server
-/// siblings), modelled on
+/// collection-fixture mechanism (<see cref="PostgresAuditStoreCollection"/> and its SQL Server
+/// sibling), modelled on
 /// <c>Themia.Framework.Data.Sequences.IntegrationTests.SequenceEngineFixtures</c>.
 /// <see cref="AuditSchemaMigration"/> runs once, here, in <see cref="InitializeAsync"/> — every test
 /// class in this project assumes the schema already exists.
@@ -100,29 +99,6 @@ public sealed class PostgresAuditStoreFixture : AuditStoreFixture
     protected override async Task StopContainerAsync() => await container.DisposeAsync();
 }
 
-/// <summary>MySQL fixture: one <c>mysql:8.4</c> container shared by every MySQL test class in this
-/// project.</summary>
-public sealed class MySqlAuditStoreFixture : AuditStoreFixture
-{
-    private readonly MySqlContainer container = new MySqlBuilder("mysql:8.4").Build();
-
-    /// <inheritdoc />
-    public override MigrationEngine Engine => MigrationEngine.MySql;
-
-    /// <inheritdoc />
-    public override IAuditDialect Dialect { get; } = new MySql.MySqlAuditDialect();
-
-    /// <inheritdoc />
-    protected override async Task<string> StartContainerAsync()
-    {
-        await container.StartAsync();
-        return container.GetConnectionString();
-    }
-
-    /// <inheritdoc />
-    protected override async Task StopContainerAsync() => await container.DisposeAsync();
-}
-
 /// <summary>SQL Server fixture: one <c>mssql/server:2022-CU14-ubuntu-22.04</c> container shared by every
 /// SQL Server test class in this project.</summary>
 public sealed class SqlServerAuditStoreFixture : AuditStoreFixture
@@ -154,15 +130,6 @@ public sealed class PostgresAuditStoreCollection : ICollectionFixture<PostgresAu
 {
     /// <summary>The collection name test classes reference via <c>[Collection(Name)]</c>.</summary>
     public const string Name = "Postgres Audit";
-}
-
-/// <summary>xUnit collection tying every MySQL test class in this project — store and migration alike —
-/// to one shared <see cref="MySqlAuditStoreFixture"/> container instance.</summary>
-[CollectionDefinition(Name)]
-public sealed class MySqlAuditStoreCollection : ICollectionFixture<MySqlAuditStoreFixture>
-{
-    /// <summary>The collection name test classes reference via <c>[Collection(Name)]</c>.</summary>
-    public const string Name = "MySql Audit";
 }
 
 /// <summary>xUnit collection tying every SQL Server test class in this project — store and migration

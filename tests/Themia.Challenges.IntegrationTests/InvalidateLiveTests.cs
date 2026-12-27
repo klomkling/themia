@@ -164,17 +164,6 @@ public abstract class InvalidateLiveTests
         }
     }
 
-    /// <summary>MySQL execution of <see cref="InvalidateLiveTests"/>.</summary>
-    [Collection(MySqlChallengesCollection.Name)]
-    [Trait("Category", "Integration")]
-    public sealed class MySqlInvalidateLiveTests : InvalidateLiveTests
-    {
-        /// <summary>Creates the suite over the shared <see cref="MySqlChallengeFixture"/> container.</summary>
-        public MySqlInvalidateLiveTests(MySqlChallengeFixture fixture) : base(fixture)
-        {
-        }
-    }
-
     /// <summary>SQL Server execution of <see cref="InvalidateLiveTests"/>.</summary>
     [Collection(SqlServerChallengesCollection.Name)]
     [Trait("Category", "Integration")]

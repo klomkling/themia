@@ -9,7 +9,7 @@ internal static partial class VersionedSql
 {
     /// <summary>The increment expression for <paramref name="column"/>. The column comes from the entity
     /// mapping, never from input; it is still restricted to a plain lower-case identifier because the
-    /// expression is emitted unquoted (valid and identical on SQL Server, PostgreSQL and MySQL).</summary>
+    /// expression is emitted unquoted (valid and identical on SQL Server and PostgreSQL).</summary>
     internal static UnsafeLiteral Increment(string column)
     {
         if (!PlainIdentifier().IsMatch(column))

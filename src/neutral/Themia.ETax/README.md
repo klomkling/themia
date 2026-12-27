@@ -5,8 +5,8 @@ No database, no HTTP: it holds the parts every issuing app must agree on, with n
 
 - **`TaxDocumentSnapshot`**: everything a document prints, frozen at issue (money in satang, rates in basis points).
   `TaxDocumentSnapshotSerializer` writes it as deterministic, ASCII-only versioned JSON and hashes the exact text
-  (SHA-256). Store the text in a byte-preserving column (PostgreSQL `text`, SQL Server `nvarchar(max)`, MySQL
-  `longtext`), **never `jsonb` or MySQL `JSON`**: they reorder keys and the hash would no longer match.
+  (SHA-256). Store the text in a byte-preserving column (PostgreSQL `text`, SQL Server `nvarchar(max)`),
+  **never `jsonb`**: it reorders keys and the hash would no longer match.
 - **`TaxDocumentSnapshotValidator`**: checks NEW input (totals, VAT arithmetic, withholding, credit/debit note and
   replacement references). Stored snapshots are never re-validated.
 - **`TaxDocumentKey`**: idempotency key `(Kind, SourceEventId, Revision)`. `SourceEventId` is the *triggering event*:

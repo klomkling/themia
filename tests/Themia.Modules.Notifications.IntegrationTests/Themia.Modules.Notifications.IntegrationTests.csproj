@@ -18,17 +18,14 @@
     </PackageReference>
     <PackageReference Include="Testcontainers.PostgreSql" />
     <PackageReference Include="Testcontainers.MsSql" />
-    <PackageReference Include="Testcontainers.MySql" />
     <PackageReference Include="Npgsql" />
     <PackageReference Include="Microsoft.Data.SqlClient" />
-    <PackageReference Include="MySqlConnector" />
     <PackageReference Include="Microsoft.Extensions.Configuration" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/modules/Themia.Modules.Notifications/Themia.Modules.Notifications.csproj" />
     <ProjectReference Include="../../src/modules/Themia.Modules.Notifications.PostgreSql/Themia.Modules.Notifications.PostgreSql.csproj" />
-    <ProjectReference Include="../../src/modules/Themia.Modules.Notifications.MySql/Themia.Modules.Notifications.MySql.csproj" />
     <ProjectReference Include="../../src/modules/Themia.Modules.Notifications.SqlServer/Themia.Modules.Notifications.SqlServer.csproj" />
     <ProjectReference Include="../../src/framework/Themia.Framework.Data.EFCore.PostgreSql/Themia.Framework.Data.EFCore.PostgreSql.csproj" />
     <ProjectReference Include="../../src/framework/Themia.Framework.Data.Dapper.PostgreSql/Themia.Framework.Data.Dapper.PostgreSql.csproj" />
@@ -37,6 +34,5 @@
   <ItemGroup>
     <ProjectReference Include="../../src/neutral/Themia.Data.Migrations.PostgreSql/Themia.Data.Migrations.PostgreSql.csproj" />
     <ProjectReference Include="../../src/neutral/Themia.Data.Migrations.SqlServer/Themia.Data.Migrations.SqlServer.csproj" />
-    <ProjectReference Include="../../src/neutral/Themia.Data.Migrations.MySql/Themia.Data.Migrations.MySql.csproj" />
   </ItemGroup>
 </Project>

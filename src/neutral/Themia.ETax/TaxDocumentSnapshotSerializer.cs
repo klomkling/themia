@@ -9,8 +9,8 @@ namespace Themia.ETax;
 /// exact UTF-8 bytes.
 /// </summary>
 /// <remarks>
-/// Store the text in a column that preserves bytes (PostgreSQL <c>text</c>, SQL Server <c>nvarchar(max)</c>,
-/// MySQL <c>longtext</c>), never <c>jsonb</c> or MySQL <c>JSON</c>, which reorder keys and drop whitespace and so
+/// Store the text in a column that preserves bytes (PostgreSQL <c>text</c>, SQL Server <c>nvarchar(max)</c>),
+/// never <c>jsonb</c>, which reorders keys and drops whitespace and so
 /// break the hash. The output is pure ASCII (non-ASCII is <c>\u</c>-escaped) so a column encoding cannot change it.
 /// </remarks>
 public static class TaxDocumentSnapshotSerializer

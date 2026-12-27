@@ -17,7 +17,4 @@ public enum AuditEngine
 
     /// <summary>Microsoft SQL Server.</summary>
     SqlServer,
-
-    /// <summary>MySQL 8.0.13 or later. MariaDB is not supported.</summary>
-    MySql,
 }

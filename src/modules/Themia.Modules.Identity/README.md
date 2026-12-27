@@ -534,8 +534,7 @@ services.AddThemiaIdentityCore(o => o.RefreshReuseGrace = TimeSpan.FromSeconds(3
   cleared by a family revoke (reuse detected, logout of one session) and by the next rotation of any of the user's tokens once the grace has passed, and is never read
   after the grace. A revoke-all or a rotated successor leaves it in place but unusable (a revoked or consumed successor is refused); a deployment that switches the
   grace off later keeps old values, which cannot be opened without the rotated token's raw value.
-- **Schema:** one nullable column `identity.refresh_tokens.successor_ciphertext` (migration `202610310001`, PostgreSQL and SQL Server like the rest of Identity;
-  MySQL is not supported by this module). It stays empty for a deployment that never enables the grace.
+- **Schema:** one nullable column `identity.refresh_tokens.successor_ciphertext` (migration `202610310001`, PostgreSQL and SQL Server like the rest of Identity). It stays empty for a deployment that never enables the grace.
 - The window is measured with the clock of the node that wrote the rotation; with several nodes keep their clocks in sync (or keep the grace short).
 
 ## Refresh, logout and one-time-code login with no tenant scope

@@ -599,7 +599,7 @@ public sealed class SchedulingModuleConfigurationTests
         services.AddSingleton<IConfiguration>(new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:Default"] = "Host=unused" })
             .Build());
-        services.AddSingleton<IDatabaseProvider>(new FakeDatabaseProvider("mysql"));
+        services.AddSingleton<IDatabaseProvider>(new FakeDatabaseProvider("unsupported"));
         using var sp = services.BuildServiceProvider();
 
         var module = new SchedulingModule();
@@ -607,7 +607,7 @@ public sealed class SchedulingModuleConfigurationTests
         // This exercises the module-level fail-fast in ToMigrationEngine, which throws before the runner is
         // ever invoked. The migration's own IfDatabase unsupported-engine guard is defense-in-depth, kept in
         // lockstep with ToMigrationEngine by the LOCKSTEP comment in SchedulingSchemaMigration; reaching it
-        // would require a live unsupported-engine database, which is out of scope until EF MySQL exists.
+        // would require a live unsupported-engine database.
         await Assert.ThrowsAsync<NotSupportedException>(async () => await module.InitializeAsync(sp));
     }
 

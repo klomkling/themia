@@ -14,9 +14,4 @@ public static class DatabaseProviderNames
     /// Identifier used for SQL Server database providers.
     /// </summary>
     public const string SqlServer = "sqlserver";
-
-    /// <summary>
-    /// Identifier used for MySQL database providers.
-    /// </summary>
-    public const string MySql = "mysql";
 }

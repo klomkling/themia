@@ -6,7 +6,7 @@ namespace Themia.Data.Migrations;
 /// <summary>
 /// One database engine's migration behaviour: which FluentMigrator processor to use, how to open the boot
 /// lock's dedicated connection, and that engine's advisory-lock SQL. Implemented by
-/// <c>Themia.Data.Migrations.PostgreSql</c>, <c>Themia.Data.Migrations.MySql</c> and
+/// <c>Themia.Data.Migrations.PostgreSql</c> and
 /// <c>Themia.Data.Migrations.SqlServer</c>; each package registers its adapter with
 /// <see cref="MigrationEngineRegistry"/> through an <c>AddThemiaDataMigrations{Engine}()</c> extension
 /// method.
@@ -66,7 +66,7 @@ public interface IMigrationEngineAdapter
     /// When the wait timed out, the engine exception that reported it — PostgreSQL cancels the waiting
     /// statement and raises <c>57014</c>, so the <c>PostgresException</c> carrying that SQLSTATE lands here.
     /// <see langword="null"/> when the engine reports a timeout as an ordinary return value instead
-    /// (MySQL's <c>GET_LOCK</c> returning 0, SQL Server's <c>sp_getapplock</c> returning -1). Attached as the
+    /// (SQL Server's <c>sp_getapplock</c> returning -1). Attached as the
     /// inner exception of the resulting <c>MigrationLockException</c>, which is what lets an operator tell a
     /// server-enforced lock timeout apart from the driver severing the command.
     /// </param>

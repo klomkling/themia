@@ -33,7 +33,6 @@ public abstract class AuditSchemaMigrationTestsBase(MigrationEngine engine, IAud
         var currentSchema = engine switch
         {
             MigrationEngine.Postgres => "current_schema()",
-            MigrationEngine.MySql => "DATABASE()",
             MigrationEngine.SqlServer => "SCHEMA_NAME()",
             _ => throw new NotSupportedException($"No current-schema expression for {engine}."),
         };

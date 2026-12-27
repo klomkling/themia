@@ -1,9 +1,7 @@
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
-using MySqlConnector;
 using Npgsql;
-using Themia.AspNetCore.DataProtection.MySql;
 using Themia.AspNetCore.DataProtection.PostgreSql;
 using Themia.AspNetCore.DataProtection.SqlServer;
 using Xunit;
@@ -54,8 +52,8 @@ public abstract class DataProtectionKeyStoreTestsBase : IAsyncLifetime
         // module may have declared a default, and the adopt guard takes either shape without comment — so
         // whether this INSERT works depended on which of two histories a database happened to have.
         //
-        // Asserted per engine rather than once, because the three implementations share no SQL: PostgreSQL
-        // sets a column default, MySQL restates the column, SQL Server adds a named constraint.
+        // Asserted per engine rather than once, because the implementations share no SQL: PostgreSQL
+        // sets a column default, SQL Server adds a named constraint.
         await using var provider = BuildInstance();
         _ = Protector(provider).Protect("force-the-migration");
 
@@ -157,46 +155,6 @@ public class DataProtectionKeyStorePostgresTests(PostgresDataProtectionFixture f
 
     protected override string InsertWithoutCreatedAtSql =>
         "INSERT INTO data_protection_keys (friendly_name, xml) VALUES ('no-created-at', '<key/>')";
-}
-
-[Collection(MySqlDataProtectionCollection.Name)]
-[Trait("Category", "Integration")]
-public class DataProtectionKeyStoreMySqlTests(MySqlDataProtectionFixture fixture) : DataProtectionKeyStoreTestsBase
-{
-    protected override string ConnectionString => fixture.ConnectionString;
-
-    protected override IDataProtectionBuilder PersistKeys(IDataProtectionBuilder builder) =>
-        builder.PersistKeysToThemiaMySql(ConnectionString);
-
-    protected override async Task<long> CountKeysAsync()
-    {
-        await using var connection = new MySqlConnection(ConnectionString);
-        await connection.OpenAsync();
-        await using var command = connection.CreateCommand();
-        command.CommandText = "SELECT COUNT(*) FROM data_protection_keys";
-        return Convert.ToInt64(await command.ExecuteScalarAsync());
-    }
-
-    protected override async Task<string?> FirstKeyXmlAsync()
-    {
-        await using var connection = new MySqlConnection(ConnectionString);
-        await connection.OpenAsync();
-        await using var command = connection.CreateCommand();
-        command.CommandText = "SELECT `xml` FROM data_protection_keys ORDER BY id LIMIT 1";
-        return await command.ExecuteScalarAsync() as string;
-    }
-
-    protected override async Task ExecuteAsync(string sql)
-    {
-        await using var connection = new MySqlConnection(ConnectionString);
-        await connection.OpenAsync();
-        await using var command = connection.CreateCommand();
-        command.CommandText = sql;
-        await command.ExecuteNonQueryAsync();
-    }
-
-    protected override string InsertWithoutCreatedAtSql =>
-        "INSERT INTO data_protection_keys (friendly_name, `xml`) VALUES ('no-created-at', '<key/>')";
 }
 
 [Collection(SqlServerDataProtectionCollection.Name)]

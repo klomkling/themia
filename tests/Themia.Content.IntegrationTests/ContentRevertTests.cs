@@ -90,9 +90,6 @@ public abstract class ContentRevertTests(ContentEngineFixture fixture)
 [Trait("Category", "Integration")]
 public sealed class PostgresContentRevertTests(PostgresContentFixture fixture) : ContentRevertTests(fixture);
 
-[Collection(MySqlContentCollection.Name)]
-[Trait("Category", "Integration")]
-public sealed class MySqlContentRevertTests(MySqlContentFixture fixture) : ContentRevertTests(fixture);
 
 [Collection(SqlServerContentCollection.Name)]
 [Trait("Category", "Integration")]

@@ -5,7 +5,7 @@ namespace Themia.Exceptional;
 
 /// <summary>
 /// Per-database strategy: supplies a connection and every DB-specific SQL statement the engine runs.
-/// Implemented once per provider package (PostgreSql/MySql/SqlServer).
+/// Implemented once per provider package (PostgreSql/SqlServer).
 /// </summary>
 public interface IExceptionalSqlDialect
 {

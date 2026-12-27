@@ -5,40 +5,34 @@ namespace Themia.Modules.Notifications.Migrations;
 
 /// <summary>Creates the <c>notifications</c> schema and its four tables (<c>outbox_messages</c>,
 /// <c>in_app_notifications</c>, <c>notification_preferences</c>, <c>tenant_provider_configs</c>) on
-/// PostgreSQL, MySQL, and SQL Server. FluentMigrator is the single DDL authority for both the EF and
+/// PostgreSQL and SQL Server. FluentMigrator is the single DDL authority for both the EF and
 /// Dapper data layers (DECISION #6).</summary>
 [Migration(202606220001, "Themia.Notifications: create notifications schema and tables")]
 public sealed class NotificationsSchemaMigration : Migration
 {
     private const string SchemaName = "notifications";
 
-    /// <summary>Maps a datetime column to the engine-appropriate type. MySQL's FluentMigrator generator
-    /// does not support <c>DateTimeOffset</c>, so MySQL uses <c>DATETIME(6)</c> while PostgreSQL and SQL
-    /// Server use <c>datetimeoffset</c> — the latter chosen over <c>ExceptionLogMigration</c>'s
+    /// <summary>Maps a datetime column to the engine-appropriate type. PostgreSQL and SQL Server use
+    /// <c>datetimeoffset</c> — the latter chosen over <c>ExceptionLogMigration</c>'s
     /// <c>datetime2</c> on SQL Server to preserve timezone fidelity for the lease/scheduling columns.</summary>
     private delegate ICreateTableColumnOptionOrWithColumnSyntax DateTimeType(ICreateTableColumnAsTypeSyntax column);
 
     /// <inheritdoc />
     public override void Up()
     {
-        // On MySQL FluentMigrator maps InSchema("notifications") to the database name, which the
-        // connection string already selects, so the schema call is effectively a no-op there.
         IfDatabase("postgresql").Delegate(() => CreateTables(c => c.AsDateTimeOffset()));
-        IfDatabase("mysql").Delegate(() => CreateTables(c => c.AsCustom("DATETIME(6)")));
         IfDatabase("sqlserver").Delegate(() => CreateTables(c => c.AsDateTimeOffset()));
 
         // The composite claim-query index (status, next_attempt_at) is created via raw SQL because the
         // table identifier must be schema-qualified per engine.
         IfDatabase("postgresql").Delegate(() => CreateClaimIndex("\"notifications\".\"outbox_messages\""));
         IfDatabase("sqlserver").Delegate(() => CreateClaimIndex("[notifications].[outbox_messages]"));
-        IfDatabase("mysql").Delegate(() => CreateClaimIndex("outbox_messages"));
 
         IfDatabase(p =>
                 !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("MySql", StringComparison.OrdinalIgnoreCase) &&
                 !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.Notifications supports only PostgreSQL, MySQL, and SQL Server. The active " +
+                "Themia.Notifications supports only PostgreSQL and SQL Server. The active " +
                 "database provider is not supported; add a migration branch for it."));
     }
 

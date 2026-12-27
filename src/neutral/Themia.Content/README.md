@@ -12,10 +12,9 @@ services.AddThemiaContent(options =>
     options.Languages.Add("en");
     options.FallbackLanguage = "th";
 });
-services.AddThemiaContentPostgres(connectionString); // or AddThemiaContentMySql / AddThemiaContentSqlServer
+services.AddThemiaContentPostgres(connectionString); // or AddThemiaContentSqlServer
 ```
 
-MySQL requires 8.0.13 or later; MariaDB is not supported.
 
 The engine method runs the schema migration immediately. Both tables are platform-level: there is no tenant column.
 

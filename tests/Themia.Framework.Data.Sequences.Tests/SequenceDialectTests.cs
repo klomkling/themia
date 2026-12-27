@@ -1,7 +1,5 @@
 using Microsoft.Data.SqlClient;
 
-using MySqlConnector;
-
 using Npgsql;
 
 using Themia.Framework.Data.Sequences;
@@ -14,7 +12,6 @@ public sealed class SequenceDialectTests
 {
     [Theory]
     [InlineData(SequenceEngine.Postgres, "Npgsql")]
-    [InlineData(SequenceEngine.MySql, "MySqlConnector")]
     [InlineData(SequenceEngine.SqlServer, "Microsoft.Data.SqlClient")]
     public void Factory_ReturnsTheEngineSpecificDialect(SequenceEngine engine, string expectedConnectionNamespace)
     {
@@ -32,7 +29,6 @@ public sealed class SequenceDialectTests
     // NextValue and both return it -- the duplicate this package exists to prevent.
     [Theory]
     [InlineData(SequenceEngine.Postgres, "FOR UPDATE")]
-    [InlineData(SequenceEngine.MySql, "FOR UPDATE")]
     [InlineData(SequenceEngine.SqlServer, "UPDLOCK")]
     public void SelectForUpdate_TakesARowLock(SequenceEngine engine, string lockClause)
         => Assert.Contains(lockClause, SequenceDialectFactory.For(engine).SelectForUpdateSql, StringComparison.OrdinalIgnoreCase);
@@ -41,14 +37,12 @@ public sealed class SequenceDialectTests
     // see no row, both insert, the second gets a primary-key violation.
     [Theory]
     [InlineData(SequenceEngine.Postgres, "ON CONFLICT")]
-    [InlineData(SequenceEngine.MySql, "ON DUPLICATE KEY UPDATE")]
     [InlineData(SequenceEngine.SqlServer, "WHERE NOT EXISTS")]
     public void InsertIfMissing_IsAtomic(SequenceEngine engine, string marker)
         => Assert.Contains(marker, SequenceDialectFactory.For(engine).InsertIfMissingSql, StringComparison.OrdinalIgnoreCase);
 
     [Theory]
     [InlineData(SequenceEngine.Postgres)]
-    [InlineData(SequenceEngine.MySql)]
     [InlineData(SequenceEngine.SqlServer)]
     public void EveryStatement_KeysOnBothTenantAndSequenceKey(SequenceEngine engine)
     {
@@ -77,16 +71,6 @@ public sealed class SequenceDialectTests
     }
 
     [Fact]
-    public void MySqlDialect_SuppressesEnlistment()
-    {
-        var dialect = SequenceDialectFactory.For(SequenceEngine.MySql);
-        using var connection = dialect.CreateConnection(ConnectionStringFor(SequenceEngine.MySql));
-
-        var builder = new MySqlConnectionStringBuilder(connection.ConnectionString);
-        Assert.False(builder.AutoEnlist);
-    }
-
-    [Fact]
     public void SqlServerDialect_SuppressesEnlistment()
     {
         var dialect = SequenceDialectFactory.For(SequenceEngine.SqlServer);
@@ -99,7 +83,6 @@ public sealed class SequenceDialectTests
     private static string ConnectionStringFor(SequenceEngine engine) => engine switch
     {
         SequenceEngine.Postgres => "Host=localhost;Database=x;Username=u;Password=p",
-        SequenceEngine.MySql => "Server=localhost;Database=x;Uid=u;Pwd=p",
         SequenceEngine.SqlServer => "Server=localhost;Database=x;User Id=u;Password=p;TrustServerCertificate=true",
         _ => throw new NotSupportedException(),
     };

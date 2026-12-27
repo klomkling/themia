@@ -31,14 +31,12 @@ public sealed class ConversationAttachmentUploadsMigration : Migration
         // The provider guard comes before the first schema change, so an unsupported provider is refused with nothing altered.
         IfDatabase(p =>
                 !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("MySql", StringComparison.OrdinalIgnoreCase) &&
                 !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.Conversations supports only PostgreSQL, MySQL, and SQL Server. The active database provider is not " +
+                "Themia.Conversations supports only PostgreSQL and SQL Server. The active database provider is not " +
                 "supported; add a migration branch for it."));
 
-        // Replay-safe step by step (coord #0078): MySQL DDL is not transactional, so a run that died after CREATE TABLE leaves the table without its
-        // collations or indexes, and the ledger does not record it. Each step checks its own state, so a rerun finishes what the first run did not.
+        // Replay-safe step by step (coord #0078): each step checks its own state, so a rerun finishes what a partial run did not.
         if (!Schema.Table(ConversationSchemaMigration.AttachmentsTable).Column("file_name").Exists())
         {
             Alter.Table(ConversationSchemaMigration.AttachmentsTable).AddColumn("file_name").AsString(FileNameWidth).NotNullable().WithDefaultValue(string.Empty);
@@ -48,11 +46,6 @@ public sealed class ConversationAttachmentUploadsMigration : Migration
 
         // LOCKSTEP: the per-provider blocks and the unsupported-provider guard above are parallel whitelists; edit both when adding a provider.
         IfDatabase("postgresql").Delegate(() => CreateTable(tableExists, c => c.AsDateTimeOffset()));
-        IfDatabase("mysql").Delegate(() =>
-        {
-            CreateTable(tableExists, c => c.AsCustom("DATETIME(6)"));
-            PinKeyCollations(quote: c => $"`{c}`", alterVerb: "MODIFY COLUMN", text: n => $"VARCHAR({n})", collation: "utf8mb4_bin", collationQuery: MySqlCollationQuery);
-        });
         IfDatabase("sqlserver").Delegate(() =>
         {
             CreateTable(tableExists, c => c.AsDateTimeOffset());
@@ -85,9 +78,6 @@ public sealed class ConversationAttachmentUploadsMigration : Migration
             .WithColumn("storage_key").AsString(StorageKeyWidth).NotNullable();
         dt(uploads.WithColumn("created_at")).NotNullable();
     }
-
-    private const string MySqlCollationQuery =
-        "SELECT COLLATION_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = @t AND COLUMN_NAME = @c";
 
     private const string SqlServerCollationQuery =
         "SELECT collation_name FROM sys.columns WHERE object_id = OBJECT_ID(@t) AND name = @c";

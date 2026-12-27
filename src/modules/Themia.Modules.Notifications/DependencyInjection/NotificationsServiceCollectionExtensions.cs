@@ -17,7 +17,7 @@ public static class NotificationsServiceCollectionExtensions
     /// Adds the Notifications module's own services: the peer-agnostic stores, outbox store, preference and
     /// provider-config resolvers, the dispatcher, the <see cref="DrainSignal{TRow}"/>, and the background
     /// <c>OutboxDrainer</c> hosted service. The adopter must ALSO register: (1) a provider dialect via
-    /// <c>AddThemiaNotifications{PostgreSql|MySql|SqlServer}(...)</c> (the drainer needs <c>INotificationsSqlDialect</c>);
+    /// <c>AddThemiaNotifications{PostgreSql|SqlServer}(...)</c> (the drainer needs <c>INotificationsSqlDialect</c>);
     /// (2) the neutral senders via <c>AddThemiaNotifications(...)</c> (the drainer needs <c>IEmailSender</c> etc.);
     /// (3) a framework data peer (EF with <c>modelBuilder.ApplyThemiaNotifications()</c>, or Dapper); and run the
     /// module's <see cref="NotificationsModule.InitializeAsync"/> to apply the schema migration.

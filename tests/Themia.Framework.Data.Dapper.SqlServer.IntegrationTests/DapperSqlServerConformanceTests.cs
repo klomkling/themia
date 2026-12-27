@@ -84,7 +84,7 @@ public sealed class DapperSqlServerConformanceTests(SqlServerContainerFixture fi
     /// <summary>
     /// A no-tenant (system) scope cannot soft-delete a tenant-owned row: Dapper scopes the soft-delete to
     /// global (tenant_id IS NULL) rows when no tenant is ambient, so the cross-tenant delete matches 0 rows
-    /// and throws <see cref="ConcurrencyException"/>. Parity with the PostgreSQL/MySQL integration projects.
+    /// and throws <see cref="ConcurrencyException"/>. Parity with the PostgreSQL integration project.
     /// </summary>
     [Fact]
     public async Task NoTenantScope_CannotSoftDelete_TenantOwnedRow()

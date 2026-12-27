@@ -151,7 +151,7 @@ public sealed partial class ExternalLoginLinkService : IExternalLoginLinkService
 
         // Every provider's links, not only this one's: the hook's "last channel" rule is about the others.
         var current = await LinksOfAsync(user, provider: null, cancellationToken).ConfigureAwait(false);
-        // Ignoring case as the SQL Server and MySQL collations did when this filter ran in the query.
+        // Ignoring case as the SQL Server collation did when this filter ran in the query.
         var held = current.Where(l => string.Equals(l.Provider, normalized, StringComparison.OrdinalIgnoreCase)).ToArray();
         if (held.Length == 0)
         {

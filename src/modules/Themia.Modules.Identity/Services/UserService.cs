@@ -608,8 +608,7 @@ public sealed class UserService : IUserService, IPlatformUserReader, IUserPasswo
     /// <inheritdoc />
     /// <remarks>
     /// The failure state is changed only by compare-and-set updates whose affected-row count is read as "this guess won":
-    /// the store must report MATCHED rows, as PostgreSQL and SQL Server do. A MySQL connection configured to report only
-    /// CHANGED rows (<c>UseAffectedRows=true</c>) would see 0 for an accept that changes nothing.
+    /// the store must report MATCHED rows, as PostgreSQL and SQL Server do.
     /// </remarks>
     public async Task<PasswordVerificationResult> VerifyPasswordAsync(string userName, string password, CancellationToken cancellationToken = default)
     {

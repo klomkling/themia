@@ -139,7 +139,7 @@ public sealed class EfExecutionHistoryStore : IExecutionHistoryStore
         await using var context = contextFactory.CreateDbContext();
 
         // Fetch all history for this scheduler then group in memory — EF Core cannot translate
-        // per-group TAKE in a single SQL query portably across SQL Server / MySQL / PostgreSQL.
+        // per-group TAKE in a single SQL query portably across SQL Server / PostgreSQL.
         var records = await context.ExecutionHistory
             .AsNoTracking()
             .Where(r => r.SchedulerName == SchedulerName)

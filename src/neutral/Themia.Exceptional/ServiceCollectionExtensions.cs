@@ -60,8 +60,8 @@ public static class ServiceCollectionExtensions
     /// <param name="engine">
     /// The database engine whose FluentMigrator processor applies the schema migration. This <strong>must</strong>
     /// correspond to the <paramref name="dialect"/>'s engine — they are supplied independently and are not
-    /// cross-checked, so a mismatch (e.g. <see cref="MigrationEngine.MySql"/> with a PostgreSQL dialect) would run
-    /// the wrong processor. Prefer the per-engine entry points (<c>AddThemiaExceptionalPostgres</c>/<c>…MySql</c>/
+    /// cross-checked, so a mismatch (e.g. <see cref="MigrationEngine.SqlServer"/> with a PostgreSQL dialect) would run
+    /// the wrong processor. Prefer the per-engine entry points (<c>AddThemiaExceptionalPostgres</c>/
     /// <c>…SqlServer</c>), which pair the dialect and engine for you; call this overload directly only when backing
     /// a custom dialect.
     /// </param>

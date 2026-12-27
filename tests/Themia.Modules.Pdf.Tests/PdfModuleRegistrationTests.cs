@@ -62,7 +62,7 @@ public sealed class PdfModuleRegistrationTests
             .Build();
         var services = new ServiceCollection();
         services.AddSingleton<IConfiguration>(configuration);
-        services.AddSingleton<IDatabaseProvider>(new FakeDatabaseProvider(DatabaseProviderNames.MySql));
+        services.AddSingleton<IDatabaseProvider>(new FakeDatabaseProvider("unsupported"));
         services.AddThemiaPdfModuleEfCore();
         using var provider = services.BuildServiceProvider();
         using var scope = provider.CreateScope();

@@ -4,16 +4,12 @@ using FluentMigrator.Builders.Create.Table;
 namespace Themia.Modules.Messaging.Migrations;
 
 /// <summary>Creates the messaging tables — <c>messaging_outbox_messages</c> and
-/// <c>messaging_inbox_messages</c> — on PostgreSQL, MySQL, and SQL Server. FluentMigrator is the single
+/// <c>messaging_inbox_messages</c> — on PostgreSQL and SQL Server. FluentMigrator is the single
 /// DDL authority for both the EF and Dapper data layers (DECISION #6).</summary>
 /// <remarks>
-/// Uses prefixed table names in the default schema rather than a dedicated <c>messaging</c> schema:
-/// FluentMigrator drops <c>InSchema(...)</c> on MySQL (there, "schema" and "database" are the same
-/// concept, and the migration runs against whatever database the connection string already selects), so a
-/// schema-qualified name means something different per engine — exactly the kind of divergence that let
-/// this module's <c>outbox_messages</c> collide with <c>Themia.Modules.Notifications</c>'s identically-named
-/// table on MySQL. One literal table name on every engine removes the class of defect instead of patching
-/// one instance of it.
+/// Uses prefixed table names in the default schema rather than a dedicated <c>messaging</c> schema so
+/// table names are literal and uniform across engines, avoiding collisions with identically-named tables
+/// such as <c>Themia.Modules.Notifications</c>'s <c>outbox_messages</c>.
 /// </remarks>
 [Migration(202607310001, "Themia.Messaging: create messaging tables")]
 public sealed class MessagingSchemaMigration : Migration
@@ -21,9 +17,8 @@ public sealed class MessagingSchemaMigration : Migration
     private const string OutboxTable = "messaging_outbox_messages";
     private const string InboxTable = "messaging_inbox_messages";
 
-    /// <summary>Maps a datetime column to the engine-appropriate type. MySQL's FluentMigrator generator
-    /// does not support <c>DateTimeOffset</c>, so MySQL uses <c>DATETIME(6)</c> while PostgreSQL and SQL
-    /// Server use <c>datetimeoffset</c>, preserving timezone fidelity for the lease and scheduling columns.</summary>
+    /// <summary>Maps a datetime column to the engine-appropriate type. PostgreSQL and SQL Server use
+    /// <c>datetimeoffset</c>, preserving timezone fidelity for the lease and scheduling columns.</summary>
     private delegate ICreateTableColumnOptionOrWithColumnSyntax DateTimeType(ICreateTableColumnAsTypeSyntax column);
 
     /// <inheritdoc />
@@ -38,19 +33,16 @@ public sealed class MessagingSchemaMigration : Migration
         }
 
         IfDatabase("postgresql").Delegate(() => CreateTables(c => c.AsDateTimeOffset()));
-        IfDatabase("mysql").Delegate(() => CreateTables(c => c.AsCustom("DATETIME(6)")));
         IfDatabase("sqlserver").Delegate(() => CreateTables(c => c.AsDateTimeOffset()));
 
         IfDatabase("postgresql").Delegate(() => CreateIndexes($"\"{OutboxTable}\""));
         IfDatabase("sqlserver").Delegate(() => CreateIndexes($"[{OutboxTable}]"));
-        IfDatabase("mysql").Delegate(() => CreateIndexes(OutboxTable));
 
         IfDatabase(p =>
                 !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("MySql", StringComparison.OrdinalIgnoreCase) &&
                 !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.Modules.Messaging supports only PostgreSQL, MySQL, and SQL Server. The active " +
+                "Themia.Modules.Messaging supports only PostgreSQL and SQL Server. The active " +
                 "database provider is not supported; add a migration branch for it."));
     }
 

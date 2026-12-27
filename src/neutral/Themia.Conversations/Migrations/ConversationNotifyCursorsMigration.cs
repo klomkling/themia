@@ -12,7 +12,7 @@ namespace Themia.Conversations.Migrations;
 /// <para><b>Composite primary key, no id column:</b> <c>(tenant_id, conversation_id, participant_id)</c>. Tenant isolation is in the key, and the foreign key
 /// to the participant binds all three, the same shape as every other child of <c>conversation_participants</c>. The purge deletes this table before the
 /// participants, in code.</para>
-/// <para><b>Literal table name, byte-exact <c>tenant_id</c> collation</b> pinned before any key (MySQL <c>utf8mb4_bin</c>, SQL Server
+/// <para><b>Literal table name, byte-exact <c>tenant_id</c> collation</b> pinned before any key (SQL Server
 /// <c>Latin1_General_BIN2</c>); see <see cref="ConversationSchemaMigration"/>.</para>
 /// <para><b>Dates are app-clock UTC.</b> <c>lease_expires_at</c> and <c>updated_at</c> are stamped from the app <see cref="TimeProvider"/>, never the database
 /// clock, because <c>conversation_messages.created_at</c> is app-stamped too.</para>
@@ -39,12 +39,6 @@ public sealed class ConversationNotifyCursorsMigration : Migration
             CreateTable(c => c.AsDateTimeOffset());
             CreateConstraints();
         });
-        IfDatabase("mysql").Delegate(() =>
-        {
-            CreateTable(c => c.AsCustom("DATETIME(6)"));
-            PinTenantCollation(quote: c => $"`{c}`", alterVerb: "MODIFY COLUMN", text: n => $"VARCHAR({n})", collation: "utf8mb4_bin");
-            CreateConstraints();
-        });
         IfDatabase("sqlserver").Delegate(() =>
         {
             CreateTable(c => c.AsDateTimeOffset());
@@ -54,10 +48,9 @@ public sealed class ConversationNotifyCursorsMigration : Migration
 
         IfDatabase(p =>
                 !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("MySql", StringComparison.OrdinalIgnoreCase) &&
                 !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.Conversations supports only PostgreSQL, MySQL, and SQL Server. The active database provider is not " +
+                "Themia.Conversations supports only PostgreSQL and SQL Server. The active database provider is not " +
                 "supported; add a migration branch for it."));
     }
 

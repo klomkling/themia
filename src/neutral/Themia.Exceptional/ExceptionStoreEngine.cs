@@ -131,7 +131,7 @@ public sealed class ExceptionStoreEngine : IExceptionStore
 
     private static DateTime? ToUtc(DateTime? value) => value is { } v ? ToUtc(v) : null;
 
-    // The store always persists UTC instants, but tz-naive columns (MySQL DATETIME, SqlServer datetime2)
+    // The store always persists UTC instants, but tz-naive columns (SqlServer datetime2)
     // materialize as Kind=Unspecified while Postgres timestamptz returns Kind=Utc. Label read-back values
     // as Utc so all engines return consistent Kind (callers can safely use the value as a UTC instant).
     private static ExceptionEntry NormalizeKinds(ExceptionEntry entry)

@@ -55,7 +55,6 @@ public class ConnectionFactoryTests
     }
 
     [Theory]
-    [InlineData(MigrationEngine.MySql)]
     [InlineData((MigrationEngine)999)]
     public void ConnectionFactory_RejectsAnUnsupportedEngineEagerly(MigrationEngine engine)
     {

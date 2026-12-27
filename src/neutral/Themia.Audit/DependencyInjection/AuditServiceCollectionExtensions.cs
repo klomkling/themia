@@ -111,7 +111,7 @@ public static class AuditServiceCollectionExtensions
                 .Validate(
                     _ => !AuditMigrationHandshake.IsMigrationPending(services),
                     "AddThemiaAudit was called with runMigration: true, but no AddThemiaAuditPostgreSql() / "
-                    + "AddThemiaAuditMySql() / AddThemiaAuditSqlServer() call supplied the migration engine, "
+                    + "AddThemiaAuditSqlServer() call supplied the migration engine, "
                     + "so the audit schema was never created. Add the call for your engine to the same "
                     + "IServiceCollection, or pass runMigration: false if you create the audit table "
                     + "yourself.");

@@ -212,7 +212,7 @@ public class DapperTenantStoreTests
     public void DapperTenantStore_Query_ShouldContainNoEngineSpecificTopNClause()
     {
         // Guards the [INTRODUCED] portability fix: the catalog query must run on SQL Server too,
-        // so it carries no LIMIT (MySQL/PostgreSQL/SQLite) nor TOP (SQL Server) clause.
+        // so it carries no LIMIT (PostgreSQL/SQLite) nor TOP (SQL Server) clause.
         // Assert against the REAL query the store executes — one source of truth, no hard-coded copy.
         var query = DapperTenantStore.BuildCatalogQuery("tenants");
 

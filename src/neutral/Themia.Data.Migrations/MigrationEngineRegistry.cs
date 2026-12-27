@@ -87,7 +87,6 @@ public static class MigrationEngineRegistry
     private static (string PackageName, string MethodName) PackageFor(MigrationEngine engine) => engine switch
     {
         MigrationEngine.Postgres => ("Themia.Data.Migrations.PostgreSql", "AddThemiaDataMigrationsPostgreSql"),
-        MigrationEngine.MySql => ("Themia.Data.Migrations.MySql", "AddThemiaDataMigrationsMySql"),
         MigrationEngine.SqlServer => ("Themia.Data.Migrations.SqlServer", "AddThemiaDataMigrationsSqlServer"),
         _ => throw new ArgumentOutOfRangeException(nameof(engine), engine, "Unknown migration engine."),
     };

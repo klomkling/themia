@@ -11,7 +11,7 @@ public static class ContentServiceCollectionExtensions
     /// <summary>
     /// Registers validated <see cref="ContentOptions"/>, <see cref="TimeProvider.System"/> (unless one is registered),
     /// logging, <see cref="IContentPageService"/> and <see cref="IContentPageImporter"/>. Does not register a dialect —
-    /// call exactly one of <c>AddThemiaContentPostgres</c>, <c>AddThemiaContentMySql</c> or
+    /// call one of <c>AddThemiaContentPostgres</c> or
     /// <c>AddThemiaContentSqlServer</c>, in either order.
     /// </summary>
     /// <remarks>The dialect is checked when <see cref="IContentPageService"/> is first resolved, not here, so every
@@ -34,7 +34,7 @@ public static class ContentServiceCollectionExtensions
 
         services.TryAddSingleton<IContentPageService>(provider => new ContentPageService(
             provider.GetService<IContentPageDialect>() ?? throw new InvalidOperationException(
-                "No IContentPageDialect is registered. Call AddThemiaContentPostgres, AddThemiaContentMySql or " +
+                "No IContentPageDialect is registered. Call AddThemiaContentPostgres or " +
                 "AddThemiaContentSqlServer as well as AddThemiaContent."),
             provider.GetRequiredService<ContentOptions>(),
             provider.GetRequiredService<TimeProvider>(),
@@ -42,7 +42,7 @@ public static class ContentServiceCollectionExtensions
 
         services.TryAddSingleton<IContentPageImporter>(provider => new ContentPageImporter(
             provider.GetService<IContentPageDialect>() ?? throw new InvalidOperationException(
-                "No IContentPageDialect is registered. Call AddThemiaContentPostgres, AddThemiaContentMySql or " +
+                "No IContentPageDialect is registered. Call AddThemiaContentPostgres or " +
                 "AddThemiaContentSqlServer as well as AddThemiaContent."),
             provider.GetRequiredService<ContentOptions>(),
             provider.GetRequiredService<ILogger<ContentPageImporter>>()));

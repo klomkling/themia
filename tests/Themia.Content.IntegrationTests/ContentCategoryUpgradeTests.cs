@@ -4,7 +4,6 @@ using FluentMigrator.Runner;
 using FluentMigrator.Runner.VersionTableInfo;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
-using MySqlConnector;
 using Npgsql;
 using Themia.Content.Migrations;
 using Themia.Data.Migrations;
@@ -89,22 +88,6 @@ public sealed class PostgresContentCategoryUpgradeTests(PostgresContentFixture f
         var name = "fresh_" + Guid.NewGuid().ToString("N");
         await ExecuteAsync(fixture.ConnectionString, $"CREATE DATABASE {name};");
         return new NpgsqlConnectionStringBuilder(fixture.ConnectionString) { Database = name, Pooling = false }.ConnectionString;
-    }
-}
-
-[Collection(MySqlContentCollection.Name)]
-[Trait("Category", "Integration")]
-public sealed class MySqlContentCategoryUpgradeTests(MySqlContentFixture fixture) : ContentCategoryUpgradeTests(fixture)
-{
-    protected override DbConnection Connect(string connectionString) => new MySqlConnection(connectionString);
-
-    protected override async Task<string> CreateFreshDatabaseAsync()
-    {
-        var name = "fresh_" + Guid.NewGuid().ToString("N");
-        var root = new MySqlConnectionStringBuilder(fixture.ConnectionString) { UserID = "root", Pooling = false };
-        await ExecuteAsync(root.ConnectionString, $"CREATE DATABASE {name};");
-        root.Database = name;
-        return root.ConnectionString;
     }
 }
 

@@ -24,9 +24,6 @@ public enum SequenceEngine
     /// <summary>PostgreSQL.</summary>
     Postgres = 1,
 
-    /// <summary>MySQL 8.0.13 or later. MariaDB is not supported.</summary>
-    MySql = 2,
-
     /// <summary>Microsoft SQL Server.</summary>
     SqlServer = 3,
 }
