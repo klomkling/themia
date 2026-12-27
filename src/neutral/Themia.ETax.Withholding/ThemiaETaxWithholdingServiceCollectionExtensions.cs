@@ -67,9 +67,13 @@ public static class ThemiaETaxWithholdingServiceCollectionExtensions
     {
         var options = provider.GetService<WithholdingIssueOptions>() ?? new WithholdingIssueOptions();
         var version = options.TemplateVersion;
-        if (WithholdingTemplates.IsTypst(version) && provider.GetService<WithholdingCertificateRenderer>()?.Supports(version) != true)
+        var renderer = provider.GetService<WithholdingCertificateRenderer>();
+        if (WithholdingTemplates.IsTypst(version) && renderer?.Supports(version) != true)
             throw new InvalidOperationException(
                 $"Template version '{version}' cannot be printed: register AddThemiaTypst and AddThemiaETaxWithholdingRendering.");
+        if (renderer is not null && !renderer.Supports(version))
+            throw new InvalidOperationException(
+                $"Template version '{version}' cannot be printed by the registered {nameof(WithholdingCertificateRenderer)}: reference Themia.ETax.Chromium and call AddThemiaETaxWithholdingChromiumRendering(), or configure '{WithholdingTemplates.TypstVersion}'.");
 
         return new WithholdingCertificateService(
             provider.GetRequiredService<IWithholdingCertificateStore>(),

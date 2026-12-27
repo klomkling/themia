@@ -5,7 +5,7 @@ namespace Themia.ETax.Typst.Tests;
 public sealed class CatalogAndCompositeTests
 {
     private static readonly string[] LegacyIds = ["1", "2", "3", "4", "5", "6", "7"];
-    private static readonly string[] TypstIds = [TypstTaxDocumentTemplateCatalog.ReceiptVersion, TypstTaxDocumentTemplateCatalog.NoteVersion];
+    private static readonly string[] TypstIds = [TypstTaxDocumentTemplateCatalog.ReceiptVersion, TypstTaxDocumentTemplateCatalog.AbbreviatedVersion, TypstTaxDocumentTemplateCatalog.NoteVersion];
 
     public static TheoryData<string> Legacy => new(LegacyIds);
 
@@ -30,18 +30,24 @@ public sealed class CatalogAndCompositeTests
         var catalog = new TypstTaxDocumentTemplateCatalog();
 
         Assert.Equal("tax/v2", catalog.StoredVersionFor("tax/v2", TaxDocumentKind.TaxInvoiceReceipt));
+        Assert.Equal("tax/v2", catalog.StoredVersionFor("tax/v2", TaxDocumentKind.TaxInvoiceReceipt, TaxDocumentForm.Full));
+        Assert.Equal("taxabb/v1", catalog.StoredVersionFor("tax/v2", TaxDocumentKind.TaxInvoiceReceipt, TaxDocumentForm.Abbreviated));
         Assert.Equal("taxnote/v2", catalog.StoredVersionFor("tax/v2", TaxDocumentKind.CreditNote));
+        Assert.Equal("taxnote/v2", catalog.StoredVersionFor("tax/v2", TaxDocumentKind.CreditNote, TaxDocumentForm.Full));
         Assert.Equal("taxnote/v2", catalog.StoredVersionFor("tax/v2", TaxDocumentKind.DebitNote));
+        Assert.Equal("taxnote/v2", catalog.StoredVersionFor("tax/v2", TaxDocumentKind.DebitNote, TaxDocumentForm.Full));
     }
 
     [Fact]
-    public void StoredVersionFor_ShouldFailClosed_ForANoteIdAnUnknownIdAndAnUnknownKind()
+    public void StoredVersionFor_ShouldFailClosed_ForANoteIdAnUnknownIdAnUnknownKindAndAbbreviatedNotes()
     {
         var catalog = new TypstTaxDocumentTemplateCatalog();
 
         Assert.Throws<ArgumentException>(() => catalog.StoredVersionFor("taxnote/v2", TaxDocumentKind.CreditNote));
         Assert.Throws<ArgumentException>(() => catalog.StoredVersionFor("9", TaxDocumentKind.CreditNote));
         Assert.Throws<ArgumentException>(() => catalog.StoredVersionFor("tax/v2", (TaxDocumentKind)99));
+        Assert.Throws<ArgumentException>(() => catalog.StoredVersionFor("tax/v2", TaxDocumentKind.CreditNote, TaxDocumentForm.Abbreviated));
+        Assert.Throws<ArgumentException>(() => catalog.StoredVersionFor("tax/v2", TaxDocumentKind.DebitNote, TaxDocumentForm.Abbreviated));
     }
 
     [Fact]
@@ -52,17 +58,25 @@ public sealed class CatalogAndCompositeTests
         Assert.All(TypstIds, id =>
         {
             Assert.True(catalog.IsSupported(id));
-            Assert.True(catalog.HasLogoSlot(id));
-            Assert.True(catalog.PrintsForm(id, TaxDocumentForm.Full));
-            Assert.False(catalog.PrintsForm(id, TaxDocumentForm.Abbreviated));
             Assert.True(id.Length <= 10);
         });
+        Assert.True(catalog.HasLogoSlot("tax/v2"));
+        Assert.True(catalog.HasLogoSlot("taxnote/v2"));
+        Assert.False(catalog.HasLogoSlot("taxabb/v1"));
+        Assert.True(catalog.PrintsForm("tax/v2", TaxDocumentForm.Full));
+        Assert.False(catalog.PrintsForm("tax/v2", TaxDocumentForm.Abbreviated));
+        Assert.True(catalog.PrintsForm("taxnote/v2", TaxDocumentForm.Full));
+        Assert.False(catalog.PrintsForm("taxnote/v2", TaxDocumentForm.Abbreviated));
+        Assert.True(catalog.PrintsForm("taxabb/v1", TaxDocumentForm.Abbreviated));
+        Assert.False(catalog.PrintsForm("taxabb/v1", TaxDocumentForm.Full));
         Assert.All(Enum.GetValues<TaxPaymentMethod>(), m =>
         {
             Assert.True(catalog.PrintsPaymentMethod("tax/v2", m));
+            Assert.True(catalog.PrintsPaymentMethod("taxabb/v1", m));
             Assert.False(catalog.PrintsPaymentMethod("taxnote/v2", m));
         });
         Assert.True(catalog.PrintsDiscount("tax/v2"));
+        Assert.False(catalog.PrintsDiscount("taxabb/v1"));
         Assert.False(catalog.PrintsDiscount("taxnote/v2"));
     }
 
@@ -92,12 +106,13 @@ public sealed class CatalogAndCompositeTests
 
     [Theory]
     [InlineData("tax/v2", true)]
+    [InlineData("taxabb/v1", true)]
     [InlineData("taxnote/v2", true)]
     [InlineData("1", false)]
     [InlineData("7", false)]
     public async Task RenderForSellerAsync_ShouldRouteByTheStoredVersion(string version, bool typst)
     {
-        var typstProbe = new Probe(v => v is "tax/v2" or "taxnote/v2");
+        var typstProbe = new Probe(v => v is "tax/v2" or "taxabb/v1" or "taxnote/v2");
         var legacyProbe = new Probe(v => LegacyIds.Contains(v));
         var composite = new CompositeTaxDocumentRenderer(typstProbe, legacyProbe);
 

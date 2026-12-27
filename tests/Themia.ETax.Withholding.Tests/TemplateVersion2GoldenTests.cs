@@ -26,7 +26,7 @@ public sealed class TemplateVersion2GoldenTests
     public void Html_ShouldMatchTheGolden_BecauseVersion2MustNeverChange(string name, string expectedSha256)
     {
         var (snapshot, copy, mode, signature) = TemplateVersion1GoldenTests.Fixture(name);
-        var html = new WithholdingCertificateRenderer(new TemplateVersion1GoldenTests.NoPdf()).RenderHtml(snapshot, "2", copy, mode, signature);
+        var html = new ChromiumWithholdingPdfRenderer(new TemplateVersion1GoldenTests.NoPdf()).RenderHtml(snapshot, "2", copy, mode, signature);
 
         Assert.Equal(expectedSha256, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(html))).ToLowerInvariant());
     }
@@ -35,7 +35,7 @@ public sealed class TemplateVersion2GoldenTests
     public void Version2_ShouldDifferFromVersion1_AndKeepEveryVersion1Label()
     {
         var (snapshot, copy, mode, signature) = TemplateVersion1GoldenTests.Fixture("everything-copy1");
-        var renderer = new WithholdingCertificateRenderer(new TemplateVersion1GoldenTests.NoPdf());
+        var renderer = new ChromiumWithholdingPdfRenderer(new TemplateVersion1GoldenTests.NoPdf());
 
         var v1 = renderer.RenderHtml(snapshot, "1", copy, mode, signature);
         var v2 = renderer.RenderHtml(snapshot, "2", copy, mode, signature);

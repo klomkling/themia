@@ -27,6 +27,16 @@ public interface ITaxDocumentTemplateCatalog
     /// <exception cref="ArgumentException">The version is not a configurable id, or the kind is undefined. Fails closed.</exception>
     string StoredVersionFor(string configuredVersion, TaxDocumentKind kind);
 
+    /// <summary>
+    /// The version stamped on a new document of <paramref name="kind"/> and <paramref name="form"/> when the adopter configured
+    /// <paramref name="configuredVersion"/>. Defaults to <see cref="StoredVersionFor(string, TaxDocumentKind)"/> for catalogs that do not vary by form.
+    /// </summary>
+    /// <param name="configuredVersion">The adopter's <see cref="TaxDocumentTemplateOptions.TemplateVersion"/>.</param>
+    /// <param name="kind">The kind being issued.</param>
+    /// <param name="form">Full or abbreviated.</param>
+    /// <exception cref="ArgumentException">The version is not a configurable id, or the kind/form pair is undefined or not issuable. Fails closed.</exception>
+    string StoredVersionFor(string configuredVersion, TaxDocumentKind kind, TaxDocumentForm form) => StoredVersionFor(configuredVersion, kind);
+
     /// <summary>Whether <paramref name="storedVersion"/> prints <paramref name="form"/>.</summary>
     /// <param name="storedVersion">A stored version.</param>
     /// <param name="form">Full or abbreviated.</param>

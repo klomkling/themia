@@ -9,17 +9,14 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Themia.ETax.Withholding.Tests" />
     <InternalsVisibleTo Include="Themia.ETax.IntegrationTests" />
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="Templates/withholding-certificate.v1.hbs" LogicalName="Templates.withholding-certificate.v1.hbs" />
-    <EmbeddedResource Include="Templates/withholding-certificate.v2.hbs" LogicalName="Templates.withholding-certificate.v2.hbs" />
+    <!-- Chromium legacy renderer builds HTML from the same internal render model. -->
+    <InternalsVisibleTo Include="Themia.ETax.Chromium" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Themia.ETax/Themia.ETax.csproj" />
     <ProjectReference Include="../Themia.Pdf.Typst/Themia.Pdf.Typst.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Handlebars.Net" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
     <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers">

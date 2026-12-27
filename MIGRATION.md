@@ -10,6 +10,24 @@ with the *why* and concrete upgrade steps.
 - Each entry states: **What changed**, **Why**, and **How to upgrade** (before → after).
 - Non-breaking changes are *not* listed here — see the CHANGELOG.
 
+## Unreleased (0.80.0)
+
+### Typst-only DI & `Themia.Pdf` decoupling (breaking)
+
+**What changed.**
+- Legacy HTML/Handlebars/Chromium rendering moved to the new opt-in package **`Themia.ETax.Chromium`**: `TaxDocumentRenderer`, `AddThemiaETaxRendering`, `ChromiumWithholdingPdfRenderer`, `AddThemiaETaxWithholdingChromiumRendering`, and all `.hbs` embedded templates.
+- `Themia.ETax`, `Themia.ETax.Typst`, and `Themia.ETax.Withholding` no longer depend on `Themia.Pdf`, `PuppeteerSharp`, or `Handlebars.Net`.
+- `AddThemiaETaxDocuments(configure, configureValidation?)` drops the `configurePdf` parameter and registers a lazy `ILegacyTaxDocumentPdfRenderer` lookup (failing closed when no renderer is registered).
+- `AddThemiaETaxTypst()` works standalone and in any call order relative to `AddThemiaETaxDocuments`, `AddThemiaETaxRendering`, and `ConfigureThemiaETaxTemplates`. On Typst-only hosts, legacy versions `"1"`–`"7"` return `Supports(_) == false`.
+- `WithholdingCertificateRenderer` replaces its `IVersionedPdfRenderer` constructors with `(ITypstPdfRenderer)` and `(ITypstPdfRenderer?, ILegacyWithholdingPdfRenderer?)`. `AddThemiaETaxWithholdingRendering()` drops `configurePdf` and registers via explicit factory lambda.
+- Added `"taxabb/v1"` (`TypstTaxDocumentTemplateCatalog.AbbreviatedVersion`, 9 chars <= `varchar(10)`) and `TaxDocumentTypstData.ForTaxAbbreviatedV1`. `TaxDocumentService` validates all 4 issuable `(kind, form)` pairs at construction (while keeping `HasLogoSlot` on the 3 `Full` pairs only).
+
+**Why.** Allow Typst-only apps to drop `Themia.Pdf`, `PuppeteerSharp`, and Chromium binaries entirely from their dependency graph and container images, and support abbreviated tax invoices (§86/6) natively in Typst.
+
+**How to upgrade.**
+- **Typst-only apps:** keep `Themia.ETax`, `Themia.ETax.Typst`, `Themia.ETax.Withholding`; delete `<PackageReference Include="Themia.Pdf" />`, remove `AddThemiaETaxRendering()`, call `AddThemiaETaxDocuments(configure, configureValidation)` + `AddThemiaETaxTypst()` + `AddThemiaETaxWithholdingRendering()`, and configure `"tax/v2"` / `"wht/v1"`.
+- **Apps or offline tools that still render legacy HTML templates (`"1"`–`"7"` / WHT `"1"`–`"2"`):** add `<PackageReference Include="Themia.ETax.Chromium" />`, call `AddThemiaETaxRendering(configurePdf)` and/or `AddThemiaETaxWithholdingChromiumRendering(configurePdf)`, and construct `ChromiumWithholdingPdfRenderer` when calling `WithholdingCertificateRenderer` directly.
+
 ## 0.79.0
 
 ### Tenant storage logs the object id, not the blob key (breaking behaviour)

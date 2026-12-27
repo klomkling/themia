@@ -30,7 +30,7 @@ public sealed partial class CertificateRendererTests
 
     private readonly RecordingPdfRenderer _pdf = new();
 
-    private WithholdingCertificateRenderer Sut() => new(_pdf);
+    private WithholdingCertificateRenderer Sut() => new(typst: null, new ChromiumWithholdingPdfRenderer(_pdf));
 
     private async Task<string> HtmlOf(
         WithholdingCertificateSnapshot? snapshot = null, WithholdingCopy copy = WithholdingCopy.Copy1, WithholdingRenderMode mode = WithholdingRenderMode.Issued,
@@ -208,6 +208,7 @@ public sealed partial class CertificateRendererTests
     {
         Assert.Contains("<span class=\"val\">(หนึ่งร้อยหนึ่งบาทถ้วน)</span>", await HtmlOf(WithTaxOf101Baht()));
         Assert.Throws<ArgumentNullException>(() => new WithholdingCertificateRenderer(null!));
+        Assert.Throws<ArgumentNullException>(() => new ChromiumWithholdingPdfRenderer(null!));
     }
 
     [Fact]
@@ -395,6 +396,7 @@ public sealed partial class CertificateRendererTests
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => Sut().RenderAsync(Samples.Valid(), "1", WithholdingCopy.Copy1, (WithholdingRenderMode)9));
         await Assert.ThrowsAsync<ArgumentNullException>(() => Sut().RenderAsync(null!, "1", WithholdingCopy.Copy1, WithholdingRenderMode.Issued));
         Assert.Throws<ArgumentNullException>(() => new WithholdingCertificateRenderer(null!));
+        Assert.Throws<ArgumentNullException>(() => new ChromiumWithholdingPdfRenderer(null!));
     }
 
     [Fact]
@@ -468,9 +470,9 @@ public sealed partial class CertificateRendererTests
         Assert.Contains("data:image/png;base64,", Decoded(_pdf.Html!));
 
         var different = await Assert.ThrowsAsync<WithholdingSignatureException>(
-            () => new WithholdingCertificateRenderer(new RecordingPdfRenderer()).RenderStoredAsync(record, WithholdingCopy.Copy1, WithholdingRenderMode.Issued, other));
+            () => new WithholdingCertificateRenderer(typst: null, new ChromiumWithholdingPdfRenderer(new RecordingPdfRenderer())).RenderStoredAsync(record, WithholdingCopy.Copy1, WithholdingRenderMode.Issued, other));
         var missing = await Assert.ThrowsAsync<WithholdingSignatureException>(
-            () => new WithholdingCertificateRenderer(new RecordingPdfRenderer()).RenderStoredAsync(record, WithholdingCopy.Copy1));
+            () => new WithholdingCertificateRenderer(typst: null, new ChromiumWithholdingPdfRenderer(new RecordingPdfRenderer())).RenderStoredAsync(record, WithholdingCopy.Copy1));
         Assert.Equal(WithholdingSignatureFailure.DifferentImage, different.Failure);
         Assert.Equal(WithholdingSignatureFailure.MissingImage, missing.Failure);
     }
@@ -481,7 +483,7 @@ public sealed partial class CertificateRendererTests
         var spy = new RecordingPdfRenderer();
 
         var ex = await Assert.ThrowsAsync<WithholdingSignatureException>(
-            () => new WithholdingCertificateRenderer(spy).RenderStoredAsync(Stored(), WithholdingCopy.Copy1, WithholdingRenderMode.Issued, new WithholdingSignatureImage(SignatureFixtures.Png)));
+            () => new WithholdingCertificateRenderer(typst: null, new ChromiumWithholdingPdfRenderer(spy)).RenderStoredAsync(Stored(), WithholdingCopy.Copy1, WithholdingRenderMode.Issued, new WithholdingSignatureImage(SignatureFixtures.Png)));
 
         Assert.Equal(WithholdingSignatureFailure.NotIssuedWithOne, ex.Failure);
         Assert.Null(spy.Html);

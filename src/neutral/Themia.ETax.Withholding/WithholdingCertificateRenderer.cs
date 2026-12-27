@@ -1,61 +1,52 @@
 using System.Security.Cryptography;
-using HandlebarsDotNet;
-using Themia.Pdf;
 using Themia.Pdf.Typst;
 
 namespace Themia.ETax.Withholding;
 
 /// <summary>
 /// Renders a stored withholding certificate as a PDF on the layout of the official form (หนังสือรับรองการหักภาษี ณ ที่จ่าย, form 50 ทวิ),
-/// with the template version it was issued under. The same inputs give the same bytes: embedded Sarabun, no clock, no culture, PDF dates
-/// pinned to the issue date. Rendering never validates and never logs; a snapshot is checked against its hash before it is printed.
+/// with the template version it was issued under. The same inputs give the same bytes: embedded Sarabun, no clock, no culture.
+/// Rendering never validates and never logs; a snapshot is checked against its hash before it is printed.
+/// Legacy template versions (<c>"1"</c> and <c>"2"</c>) delegate to <see cref="ILegacyWithholdingPdfRenderer"/> (provided by <c>Themia.ETax.Chromium</c>);
+/// <see cref="WithholdingTemplates.TypstVersion"/> (<c>"wht/v1"</c>) renders through <see cref="ITypstPdfRenderer"/>.
 /// </summary>
 public sealed class WithholdingCertificateRenderer
 {
-    private static readonly Lazy<string> FontCss = new(TaxDocumentRenderModel.FontFaceCss);
-
-    internal static readonly PdfRenderOptions PrintOptions = new()
-    {
-        PaperFormat = PdfPaperFormat.A4,
-        PrintBackground = true,
-        // A tagged PDF embeds structure-element ids from a per-browser counter, so two renders would never match.
-        Tagged = false,
-        MarginTop = "8mm",
-        MarginBottom = "8mm",
-        MarginLeft = "8mm",
-        MarginRight = "8mm",
-    };
-
-    // Deliberately NOT the shared IHtmlTemplateRenderer: that one runs the adopter's ThemiaPdfOptions.ConfigureHandlebars (extra helpers,
-    // overridden built-ins, changed escaping), and any of those would silently change what a pinned template version prints.
-    private static readonly IHandlebars Handlebars = HandlebarsDotNet.Handlebars.Create();
-
-    private readonly IVersionedPdfRenderer _pdf;
     private readonly ITypstPdfRenderer? _typst;
+    private readonly ILegacyWithholdingPdfRenderer? _legacy;
 
-    /// <summary>Creates the renderer.</summary>
-    /// <param name="pdf">The PDF renderer (Themia.Pdf's Puppeteer renderer when registered with <c>AddThemiaETaxWithholdingRendering</c>).</param>
-    public WithholdingCertificateRenderer(IVersionedPdfRenderer pdf)
-    {
-        _pdf = pdf ?? throw new ArgumentNullException(nameof(pdf));
-    }
-
-    /// <summary>Creates a renderer that also prints <see cref="WithholdingTemplates.TypstVersion"/> with Typst.</summary>
-    /// <param name="pdf">The PDF renderer for the Chromium template versions "1" and "2".</param>
-    /// <param name="typst">The Typst renderer (<c>AddThemiaTypst</c>) for <see cref="WithholdingTemplates.TypstVersion"/>.</param>
-    public WithholdingCertificateRenderer(IVersionedPdfRenderer pdf, ITypstPdfRenderer typst)
-        : this(pdf)
+    /// <summary>Creates a Typst-only renderer for <see cref="WithholdingTemplates.TypstVersion"/>.</summary>
+    /// <param name="typst">The Typst renderer (<c>AddThemiaTypst</c>).</param>
+    public WithholdingCertificateRenderer(ITypstPdfRenderer typst)
     {
         _typst = typst ?? throw new ArgumentNullException(nameof(typst));
     }
 
     /// <summary>
-    /// Whether THIS renderer can print <paramref name="templateVersion"/>: like <see cref="WithholdingTemplates.IsSupported"/>, but
-    /// <see cref="WithholdingTemplates.TypstVersion"/> answers true only when the renderer was built with an <c>ITypstPdfRenderer</c>.
+    /// Creates a renderer supporting whichever backends are supplied. Either or both arguments may be <see langword="null"/>;
+    /// when both are <see langword="null"/>, <see cref="Supports"/> returns <see langword="false"/> for every version (fail closed).
+    /// </summary>
+    /// <param name="typst">The Typst renderer (<c>AddThemiaTypst</c>) for <see cref="WithholdingTemplates.TypstVersion"/>, or <see langword="null"/>.</param>
+    /// <param name="legacy">The legacy HTML/Chromium renderer (<c>Themia.ETax.Chromium</c>) for versions <c>"1"</c> and <c>"2"</c>, or <see langword="null"/>.</param>
+    public WithholdingCertificateRenderer(ITypstPdfRenderer? typst, ILegacyWithholdingPdfRenderer? legacy)
+    {
+        _typst = typst;
+        _legacy = legacy;
+    }
+
+    /// <summary>
+    /// Whether THIS renderer can print <paramref name="templateVersion"/>: <see cref="WithholdingTemplates.TypstVersion"/> requires an
+    /// <see cref="ITypstPdfRenderer"/>; legacy versions (<c>"1"</c> and <c>"2"</c>) require an <see cref="ILegacyWithholdingPdfRenderer"/> that supports them.
     /// </summary>
     /// <param name="templateVersion">The version stored with a certificate.</param>
-    public bool Supports(string? templateVersion) =>
-        WithholdingTemplates.IsSupported(templateVersion) && (templateVersion != WithholdingTemplates.TypstVersion || _typst is not null);
+    public bool Supports(string? templateVersion)
+    {
+        if (string.IsNullOrEmpty(templateVersion))
+            return false;
+        if (WithholdingTemplates.IsTypst(templateVersion))
+            return _typst is not null;
+        return WithholdingTemplates.IsSupported(templateVersion) && _legacy?.Supports(templateVersion) == true;
+    }
 
     /// <summary>Renders a snapshot with <paramref name="templateVersion"/>.</summary>
     /// <param name="snapshot">The certificate content.</param>
@@ -65,6 +56,7 @@ public sealed class WithholdingCertificateRenderer
     /// <param name="signature">The payer's signature image to print on the signature line, or <see langword="null"/> for none. Render-time only: it is not part of the stored certificate.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <exception cref="ArgumentException">The template version is unknown.</exception>
+    /// <exception cref="InvalidOperationException">No backend is registered for the requested template version.</exception>
     public async Task<TaxDocumentRender> RenderAsync(
         WithholdingCertificateSnapshot snapshot, string templateVersion, WithholdingCopy copy, WithholdingRenderMode mode,
         WithholdingSignatureImage? signature = null, CancellationToken ct = default)
@@ -75,13 +67,15 @@ public sealed class WithholdingCertificateRenderer
         if (WithholdingTemplates.IsTypst(templateVersion))
             return await RenderTypstAsync(snapshot, copy, mode, signature, ct).ConfigureAwait(false);
 
-        var html = RenderHtml(snapshot, templateVersion, copy, mode, signature);
-        var printed = await _pdf.RenderHtmlWithVersionAsync(html, PrintOptions, ct).ConfigureAwait(false);
-        var pdf = TaxDocumentPdfNormaliser.NormaliseDates(printed.Bytes, snapshot.IssueDate);
-        return new TaxDocumentRender(
-            pdf,
-            Convert.ToHexString(SHA256.HashData(pdf)).ToLowerInvariant(),
-            $"{printed.RendererVersion}|{TaxDocumentPdfNormaliser.Version}");
+        if (!WithholdingTemplates.IsSupported(templateVersion))
+            throw new ArgumentException($"Unknown withholding certificate template version '{templateVersion}'.", nameof(templateVersion));
+
+        ValidateOptions(copy, mode);
+        if (_legacy is null || !_legacy.Supports(templateVersion))
+            throw new InvalidOperationException(
+                $"Template version '{templateVersion}' needs an ILegacyWithholdingPdfRenderer: reference Themia.ETax.Chromium and call AddThemiaETaxWithholdingChromiumRendering().");
+
+        return await _legacy.RenderAsync(snapshot, templateVersion, copy, mode, signature, ct).ConfigureAwait(false);
     }
 
     // The certificate is checked the same way for every version; only the printing differs. Typst output has no dates to rewrite,
@@ -147,14 +141,5 @@ public sealed class WithholdingCertificateRenderer
         {
             throw new WithholdingSignatureException(WithholdingSignatureFailure.DifferentImage);
         }
-    }
-
-    internal string RenderHtml(
-        WithholdingCertificateSnapshot snapshot, string templateVersion, WithholdingCopy copy, WithholdingRenderMode mode, WithholdingSignatureImage? signature = null)
-    {
-        ValidateOptions(copy, mode);
-
-        return Handlebars.Compile(WithholdingTemplates.Get(templateVersion))(
-            WithholdingRenderModel.Build(snapshot, copy, mode, FontCss.Value, signature));
     }
 }

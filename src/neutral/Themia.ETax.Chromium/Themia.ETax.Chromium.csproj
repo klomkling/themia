@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Neutral cross-framework package: MUST include net8.0 (cross-framework reuse). -->
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <PackageId>Themia.ETax.Chromium</PackageId>
+    <Description>Opt-in legacy HTML/Handlebars/Chromium rendering for Themia.ETax (versions "1" to "7") and Themia.ETax.Withholding (versions "1" and "2"). Apps that render solely with Typst do not reference this package.</Description>
+    <PackageTags>themia;etax;chromium;pdf;legacy</PackageTags>
+    <!-- Version is inherited from Directory.Build.props (shared). Do not set it here. -->
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Themia.ETax.Tests" />
+    <InternalsVisibleTo Include="Themia.ETax.Withholding.Tests" />
+    <InternalsVisibleTo Include="Themia.ETax.IntegrationTests" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Templates/tax-document.v1.hbs" LogicalName="Templates.tax-document.v1.hbs" />
+    <EmbeddedResource Include="Templates/tax-document.v2.hbs" LogicalName="Templates.tax-document.v2.hbs" />
+    <EmbeddedResource Include="Templates/tax-document.v4.hbs" LogicalName="Templates.tax-document.v4.hbs" />
+    <EmbeddedResource Include="Templates/tax-document.v6.hbs" LogicalName="Templates.tax-document.v6.hbs" />
+    <EmbeddedResource Include="Templates/tax-document.abbreviated.hbs" LogicalName="Templates.tax-document.abbreviated.hbs" />
+    <EmbeddedResource Include="Templates/withholding-certificate.v1.hbs" LogicalName="Templates.withholding-certificate.v1.hbs" />
+    <EmbeddedResource Include="Templates/withholding-certificate.v2.hbs" LogicalName="Templates.withholding-certificate.v2.hbs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Themia.ETax/Themia.ETax.csproj" />
+    <ProjectReference Include="../Themia.ETax.Withholding/Themia.ETax.Withholding.csproj" />
+    <ProjectReference Include="../Themia.Pdf/Themia.Pdf.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Handlebars.Net" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+</Project>

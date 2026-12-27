@@ -6,7 +6,7 @@ namespace Themia.ETax;
 
 /// <summary>
 /// The <c>data.json</c> and PDF creation instant for rendering a <see cref="TaxDocumentSnapshot"/> with the
-/// shared Typst module <c>/themia/tax/v1/tax.typ</c>, <c>/themia/tax/v2/tax.typ</c> or <c>/themia/taxnote/v2/taxnote.typ</c>. One deterministic mapping, so every app that adopts the
+/// shared Typst module <c>/themia/tax/v1/tax.typ</c>, <c>/themia/tax/v2/tax.typ</c>, <c>/themia/taxabb/v1/taxabb.typ</c> or <c>/themia/taxnote/v2/taxnote.typ</c>. One deterministic mapping, so every app that adopts the
 /// module prints the same bytes for the same snapshot.
 /// </summary>
 /// <param name="DataJson">The JSON document the module reads (<c>json("data.json")</c>).</param>
@@ -101,6 +101,35 @@ public sealed record TaxDocumentTypstData(string DataJson, DateTimeOffset Creati
         ArgumentNullException.ThrowIfNull(snapshot);
         EnsureSupportedNoteV2(snapshot, marker);
         return Build(snapshot, marker, TaxDocumentPageSize.A4PortraitSpaced, ResolveLogo(snapshot, logo), NoteValues(snapshot));
+    }
+
+    /// <summary>
+    /// Builds the data for <c>taxabb/v1</c>: the A4 portrait abbreviated tax invoice / receipt (Thai Revenue Code §86/6) in the <c>tax/v2</c> look.
+    /// Explicitly removes the <c>buyer</c> node so any stored buyer PII never enters <c>DataJson</c> or the PDF, and overrides <c>titleTh</c>/<c>titleEn</c>
+    /// to the statutory abbreviated title. Keeps empty payment boxes when <see cref="TaxDocumentSnapshot.Payment"/> is null and supports <see cref="TaxDocumentMarker.CancelledCopy"/>.
+    /// </summary>
+    /// <param name="snapshot">The issued abbreviated snapshot.</param>
+    /// <param name="marker">Original, Copy or <see cref="TaxDocumentMarker.CancelledCopy"/>.</param>
+    /// <returns>The data JSON and the creation timestamp to pass to the Typst renderer.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is null.</exception>
+    /// <exception cref="NotSupportedException">
+    /// <c>taxabb/v1</c> cannot print this input: a credit or debit note, a full form (use <see cref="ForTaxV2"/>), an unsupported marker,
+    /// a discount, a logo, or withholding tax.
+    /// </exception>
+    public static TaxDocumentTypstData ForTaxAbbreviatedV1(TaxDocumentSnapshot snapshot, TaxDocumentMarker marker = TaxDocumentMarker.Original)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        EnsureSupportedAbbreviatedV1(snapshot, marker);
+
+        var model = TaxDocumentPagedModel.Build(
+            snapshot, marker, fontCss: string.Empty, ThaiBahtTextEtMode.TensOnly, logo: null, TaxDocumentPageSize.A4PortraitSpaced);
+        var json = snapshot.Payment is null ? WithEmptyPayment(model) : JsonSerializer.Serialize(model);
+        var node = JsonNode.Parse(json)!.AsObject();
+        node.Remove("buyer");
+        node["titleTh"] = "ใบกำกับภาษีอย่างย่อ/ใบเสร็จรับเงิน";
+        node["titleEn"] = "Abbreviated Tax Invoice / Receipt";
+        var issued = new DateTimeOffset(snapshot.IssueDate.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+        return new TaxDocumentTypstData(node.ToJsonString(), issued);
     }
 
     private static TaxDocumentLogo? ResolveLogo(TaxDocumentSnapshot snapshot, TaxDocumentLogo? logo)
@@ -205,6 +234,25 @@ public sealed record TaxDocumentTypstData(string DataJson, DateTimeOffset Creati
             throw Unsupported(module, "a note with no note reference");
         if (snapshot.Note.Mode is not (TaxNoteMode.FullCancellation or TaxNoteMode.Adjustment))
             throw Unsupported(module, "this note mode");
+    }
+
+    private static void EnsureSupportedAbbreviatedV1(TaxDocumentSnapshot snapshot, TaxDocumentMarker marker)
+    {
+        const string module = "taxabb/v1";
+        if (snapshot.Kind is TaxDocumentKind.CreditNote or TaxDocumentKind.DebitNote)
+            throw Unsupported(module, "a credit or debit note");
+        if (snapshot.Form == TaxDocumentForm.Full)
+            throw Unsupported(module, "a full form (use ForTaxV2)");
+        if (snapshot.Kind != TaxDocumentKind.TaxInvoiceReceipt
+            || snapshot.Form != TaxDocumentForm.Abbreviated
+            || marker is not (TaxDocumentMarker.Original or TaxDocumentMarker.Copy or TaxDocumentMarker.CancelledCopy))
+            throw Unsupported(module, "this kind, form or marker");
+        if (snapshot.Discount is not null)
+            throw Unsupported(module, "a discount");
+        if (snapshot.LogoSha256 is not null)
+            throw Unsupported(module, "a logo");
+        if (snapshot.Totals.WithheldSatang > 0)
+            throw Unsupported(module, "withholding tax");
     }
 
     private static void EnsureShared(TaxDocumentSnapshot snapshot, string module)

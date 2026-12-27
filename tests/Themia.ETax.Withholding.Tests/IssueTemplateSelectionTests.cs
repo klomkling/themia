@@ -88,6 +88,23 @@ public sealed class IssueTemplateSelectionTests
         Assert.Equal(0, numbers.Calls);
     }
 
+    [Fact]
+    public void ResolvingTheService_ShouldThrowBeforeAnyNumber_WhenLegacyVersionConfiguredOnTypstOnlyHost()
+    {
+        var numbers = new Flow.CountingNumbers();
+        var services = Services(new InMemoryWithholdingCertificateStore(), numbers);
+        services.AddThemiaETaxWithholding(Samples.Catalogue());
+        services.AddSingleton<ITypstPdfRenderer, FakeTypst>();
+        services.AddThemiaETaxWithholdingRendering();
+        using var provider = services.BuildServiceProvider(validateScopes: true);
+        using var scope = provider.CreateScope();
+
+        var error = Assert.Throws<InvalidOperationException>(() => scope.ServiceProvider.GetRequiredService<WithholdingCertificateService>());
+
+        Assert.Contains("Themia.ETax.Chromium", error.Message);
+        Assert.Equal(0, numbers.Calls);
+    }
+
     [Theory]
     [InlineData("3")]
     [InlineData("")]

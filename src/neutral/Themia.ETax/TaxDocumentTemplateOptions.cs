@@ -30,20 +30,23 @@ public sealed class TaxDocumentTemplateOptions
 
         foreach (var kind in Enum.GetValues<TaxDocumentKind>())
         {
-            if (!catalog.HasLogoSlot(StoredVersionOf(catalog, kind)))
+            if (!catalog.HasLogoSlot(StoredVersionOf(catalog, kind, TaxDocumentForm.Full)))
                 throw new InvalidOperationException($"{nameof(TaxDocumentTemplateOptions)}.{nameof(Logo)} needs a template version with a logo slot; '{TemplateVersion}' has none for {kind}.");
         }
     }
 
-    internal string StoredVersionOf(ITaxDocumentTemplateCatalog catalog, TaxDocumentKind kind)
+    internal string StoredVersionOf(ITaxDocumentTemplateCatalog catalog, TaxDocumentKind kind) =>
+        StoredVersionOf(catalog, kind, TaxDocumentForm.Full);
+
+    internal string StoredVersionOf(ITaxDocumentTemplateCatalog catalog, TaxDocumentKind kind, TaxDocumentForm form)
     {
         try
         {
-            return catalog.StoredVersionFor(TemplateVersion, kind);
+            return catalog.StoredVersionFor(TemplateVersion, kind, form);
         }
         catch (ArgumentException ex)
         {
-            throw new InvalidOperationException($"{nameof(TaxDocumentTemplateOptions)}.{nameof(TemplateVersion)} '{TemplateVersion}' cannot be issued as {kind}: {ex.Message}", ex);
+            throw new InvalidOperationException($"{nameof(TaxDocumentTemplateOptions)}.{nameof(TemplateVersion)} '{TemplateVersion}' cannot be issued as {kind} ({form}): {ex.Message}", ex);
         }
     }
 }

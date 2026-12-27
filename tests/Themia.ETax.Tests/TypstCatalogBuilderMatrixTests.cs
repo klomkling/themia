@@ -36,6 +36,8 @@ public sealed class TypstCatalogBuilderMatrixTests
         TaxDocumentKind kind, TaxNoteMode mode, TaxDocumentForm form, TaxPaymentMethod? method, bool discount, TaxDocumentLogo? logo)
     {
         var snapshot = BaseFor(kind, mode) with { Form = form, Payment = method is { } m ? new TaxPayment { Method = m, Date = new DateOnly(2026, 10, 14) } : null };
+        if (form == TaxDocumentForm.Abbreviated)
+            snapshot = snapshot with { Totals = snapshot.Totals with { WithheldSatang = 0, NetReceivedSatang = snapshot.Totals.InclVatSatang } };
         if (discount)
             snapshot = snapshot with { Discount = new TaxDocumentDiscount { Description = "Credit applied", AmountExVatSatang = 1_000 } };
         return logo is null ? snapshot : snapshot with { LogoSha256 = logo.Sha256 };
@@ -51,11 +53,12 @@ public sealed class TypstCatalogBuilderMatrixTests
 
     private static IEnumerable<TaxPaymentMethod?> Methods() => [null, .. Enum.GetValues<TaxPaymentMethod>().Cast<TaxPaymentMethod?>()];
 
-    // What issue time accepts (TaxDocumentService.CatalogErrors), asked of the same catalog.
-    private static bool IssueAccepts(string stored, TaxDocumentForm form, TaxPaymentMethod? method, bool discount) =>
+    // What issue time accepts (TaxDocumentService.CatalogErrors + logo gate), asked of the same catalog.
+    private static bool IssueAccepts(string stored, TaxDocumentForm form, TaxPaymentMethod? method, bool discount, bool withLogo) =>
         Catalog.PrintsForm(stored, form)
         && (method is not { } m || Catalog.PrintsPaymentMethod(stored, m))
-        && (!discount || Catalog.PrintsDiscount(stored));
+        && (!discount || Catalog.PrintsDiscount(stored))
+        && (!withLogo || Catalog.HasLogoSlot(stored));
 
     [Fact]
     public async Task Renderer_ShouldNotThrow_ForEveryCombinationTheCatalogAcceptsAtIssueTime()
@@ -72,8 +75,15 @@ public sealed class TypstCatalogBuilderMatrixTests
         foreach (var discount in new[] { false, true })
         foreach (var withLogo in new[] { false, true })
         {
-            var stored = Catalog.StoredVersionFor(TypstTaxDocumentTemplateCatalog.FamilyVersion, kind);
-            if (!IssueAccepts(stored, form, method, discount))
+            if (kind != TaxDocumentKind.TaxInvoiceReceipt && form == TaxDocumentForm.Abbreviated)
+            {
+                Assert.Throws<ArgumentException>(() => Catalog.StoredVersionFor(TypstTaxDocumentTemplateCatalog.FamilyVersion, kind, form));
+                refused++;
+                continue;
+            }
+
+            var stored = Catalog.StoredVersionFor(TypstTaxDocumentTemplateCatalog.FamilyVersion, kind, form);
+            if (!IssueAccepts(stored, form, method, discount, withLogo))
             {
                 refused++;
                 continue;
@@ -90,16 +100,22 @@ public sealed class TypstCatalogBuilderMatrixTests
     }
 
     [Fact]
-    public void Catalog_ShouldPrintEveryPaymentMethodAndTheDiscount_OnlyForTheReceiptModule()
+    public void Catalog_ShouldPrintEveryPaymentMethodOnReceipts_AndDiscountAndLogoOnlyWhereSupported()
     {
         foreach (var method in Enum.GetValues<TaxPaymentMethod>())
         {
             Assert.True(Catalog.PrintsPaymentMethod(TypstTaxDocumentTemplateCatalog.ReceiptVersion, method), method.ToString());
+            Assert.True(Catalog.PrintsPaymentMethod(TypstTaxDocumentTemplateCatalog.AbbreviatedVersion, method), method.ToString());
             Assert.False(Catalog.PrintsPaymentMethod(TypstTaxDocumentTemplateCatalog.NoteVersion, method), method.ToString());
         }
 
         Assert.True(Catalog.PrintsDiscount(TypstTaxDocumentTemplateCatalog.ReceiptVersion));
+        Assert.False(Catalog.PrintsDiscount(TypstTaxDocumentTemplateCatalog.AbbreviatedVersion));
         Assert.False(Catalog.PrintsDiscount(TypstTaxDocumentTemplateCatalog.NoteVersion));
+
+        Assert.True(Catalog.HasLogoSlot(TypstTaxDocumentTemplateCatalog.ReceiptVersion));
+        Assert.False(Catalog.HasLogoSlot(TypstTaxDocumentTemplateCatalog.AbbreviatedVersion));
+        Assert.True(Catalog.HasLogoSlot(TypstTaxDocumentTemplateCatalog.NoteVersion));
     }
 
     [Fact]
