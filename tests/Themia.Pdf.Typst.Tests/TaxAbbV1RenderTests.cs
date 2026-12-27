@@ -100,14 +100,15 @@ public sealed class TaxAbbV1RenderTests
         // same template blocks (matching the convention of the other *RenderTests.cs suites).
         var text = ExtractAllText(first.Pdf);
         var cleaned = StripControlChars(text);
+        var digitsOnly = new string(text.Where(char.IsDigit).ToArray());
         Assert.Contains("Abbreviated Tax Invoice", text, StringComparison.Ordinal);
         Assert.Contains("Subtotal ex VAT", text, StringComparison.Ordinal);
         Assert.Contains("Total (VAT included)", text, StringComparison.Ordinal);
         Assert.Contains("RTA-2026-000001", text, StringComparison.Ordinal);
-        Assert.Contains("0105536078673", text, StringComparison.Ordinal);
+        Assert.Contains("0105536078673", digitsOnly, StringComparison.Ordinal);
 
         Assert.DoesNotContain("สมชาย", cleaned, StringComparison.Ordinal);
-        Assert.DoesNotContain("1101700230708", cleaned, StringComparison.Ordinal);
+        Assert.DoesNotContain("1101700230708", digitsOnly, StringComparison.Ordinal);
         Assert.DoesNotContain("สุขุมวิท", cleaned, StringComparison.Ordinal);
         Assert.DoesNotContain("ผู้ซื้อ", cleaned, StringComparison.Ordinal);
     }
@@ -126,10 +127,11 @@ public sealed class TaxAbbV1RenderTests
         using var pdf = PdfDocument.Open(rendered.Pdf);
         var text = string.Join("\n", pdf.GetPages().Select(p => p.Text));
         var cleaned = StripControlChars(text);
+        var digitsOnly = new string(text.Where(char.IsDigit).ToArray());
 
         Assert.True(pdf.NumberOfPages >= 2, $"Expected multi-page output for 40 lines, got {pdf.NumberOfPages}");
         Assert.Contains("CANCELLED", text, StringComparison.Ordinal);
         Assert.DoesNotContain("สมชาย", cleaned, StringComparison.Ordinal);
-        Assert.DoesNotContain("1101700230708", cleaned, StringComparison.Ordinal);
+        Assert.DoesNotContain("1101700230708", digitsOnly, StringComparison.Ordinal);
     }
 }
