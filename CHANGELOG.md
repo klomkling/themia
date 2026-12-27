@@ -27,6 +27,12 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+## [0.83.0] - 2026-12-27
+
+### Removed
+- **(breaking)** Dropped **SQL Server** support across Themia (#618): removed all 11 `*.SqlServer` packages and 6 `*SqlServer*` test projects, `FluentMigrator.Runner.SqlServer`, `Microsoft.EntityFrameworkCore.SqlServer`, `Microsoft.Data.SqlClient`, `Testcontainers.MsSql`, and the transitive `System.Security.Cryptography.Pkcs` pin. Themia is now **`net10.0` + PostgreSQL-only**.
+- **(breaking)** Removed enum members `DatabaseProviderNames.SqlServer`, `SequenceEngine.SqlServer`, `AuditEngine.SqlServer`, `MigrationEngine.SqlServer`, internal `AlertSqlFlavor.SqlServer`, and internal `MigrationLock.TextKey`/`TextKeyPrefix`. Fork from tag `v0.82.0` for the last release supporting SQL Server on `net10.0`.
+
 ## [0.82.0] - 2026-12-27
 
 ### Removed

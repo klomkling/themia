@@ -1,24 +1,21 @@
 # Themia
 
-A **.NET 10** application framework — a **framework core** plus a catalog of **pluggable modules**
-(`IThemiaModule`). Its cross-cutting **neutral** packages additionally target **.NET 8**, so
-non-Themia apps (e.g. a net8 Serenity app) can consume them. All packages ship under the
-`Themia.*` NuGet prefix.
+A **.NET 10** (**PostgreSQL-only**) application framework — a **framework core** plus a catalog of
+**pluggable modules** (`IThemiaModule`). All packages ship under the `Themia.*` NuGet prefix.
 
-> **Status:** active development, released through **`0.5.3`**. Shipped so far: the build-time
-> **tooling** (`Themia.SourceGenerator`, `Themia.Analyzers`, `Themia.Generators.Abstractions`);
-> the **framework core** (`Themia.Framework.Core`, `Themia.Caching`, `Themia.Logging`,
-> `Themia.MultiTenancy`, `Themia.Mediator`, `Themia.Services`, `Themia.Framework.AspNetCore`); a
-> **selectable data layer** with EF Core and Dapper as first-class peers
-> (`Themia.Framework.Data.*`) over a FluentMigrator-owned schema (`Themia.Data.Migrations`); the
-> **neutral cross-cutting** packages (`Themia.AspNetCore`, `Themia.DependencyInjection`,
-> `Themia.Quartz`, `Themia.Exceptional.*`); and the first **modules**
-> (`Themia.Modules.Scheduling` with persistent Quartz, `Themia.Modules.Identity` tenant-aware
-> Identity core, `Themia.Modules.Identity.AspNetCore` JWT + rotating refresh tokens + pluggable
-> external/OAuth login), and `Themia.Modules.Storage` (tenant-aware object storage over Local +
-> S3/R2 backends). The
-> architecture overview, module specs, and implementation plans live under
-> [`docs/`](docs/); the full release history is in [CHANGELOG.md](CHANGELOG.md).
+> **Status:** active development, released through **`0.83.0`**. As of `0.83.0`, Themia is an
+> opinionated **`net10.0` + PostgreSQL-only** MIT monorepo. If you need dropped targets or
+> database engines, fork from the last supporting tag below:
+>
+> | Dropped target | Last supporting tag |
+> |---|---|
+> | `.NET 8` (`net8.0`) + MySQL/MariaDB (`MySqlConnector 3.1.0`) + SQL Server | **`v0.80.1`** |
+> | MySQL / MariaDB (`net10.0`, `MySqlConnector 3.1.0`) | **`v0.81.0`** |
+> | SQL Server (`net10.0`) | **`v0.82.0`** |
+>
+> The architecture overview, module specs, and implementation plans live under [`docs/`](docs/);
+> release history is in [CHANGELOG.md](CHANGELOG.md) and breaking changes are in
+> [MIGRATION.md](MIGRATION.md).
 
 ## Architecture
 
@@ -27,9 +24,9 @@ Layered, with a strict downward dependency direction:
 | Layer | Target frameworks | Packages |
 |---|---|---|
 | **Tooling** (build-time) | `netstandard2.0` | `Themia.SourceGenerator`, `Themia.Analyzers`, `Themia.Generators.Abstractions` |
-| **Framework core** | `net10.0` | `Themia.Framework.Core`, `Themia.Framework.AspNetCore`, `Themia.Framework.Data.Abstractions` / `.EFCore(.SqlServer/.PostgreSql)` / `.Dapper(.SqlServer/.MySql/.PostgreSql)`, `Themia.MultiTenancy`, `Themia.Mediator`, `Themia.Caching`, `Themia.Logging`, `Themia.Services` |
-| **Neutral cores** | `net8.0;net10.0` | `Themia.DependencyInjection`, `Themia.Logging.Abstractions`, `Themia.Data.Migrations`, `Themia.Data.Probes`, `Themia.Quartz`, `Themia.Totp`, `Themia.WebAuthn`, `Themia.Exceptional(.SqlServer/.MySql/.PostgreSql)`, `Themia.AspNetCore` |
-| **Modules** | `net10.0` | `Themia.Modules.Scheduling`, `Themia.Modules.Identity(.Abstractions)`, `Themia.Modules.Identity.AspNetCore`, `Themia.Modules.Storage`, `.Notifications(+3 engines)`, `.Pdf`, `.Export`, `.Audit`, `.Messaging` |
+| **Framework core** | `net10.0` | `Themia.Framework.Core`, `Themia.Framework.AspNetCore`, `Themia.Framework.Data.Abstractions` / `.EFCore(.PostgreSql)` / `.Dapper(.PostgreSql)` / `.Sequences`, `Themia.MultiTenancy`, `Themia.Mediator`, `Themia.Caching`, `Themia.Logging`, `Themia.Services` |
+| **Neutral cores** | `net10.0` | `Themia.DependencyInjection`, `Themia.Logging.Abstractions`, `Themia.Data.Migrations(.PostgreSql)`, `Themia.Data.Probes`, `Themia.Quartz`, `Themia.Totp`, `Themia.WebAuthn`, `Themia.Exceptional(.PostgreSql)`, `Themia.AspNetCore`, `Themia.Audit(.PostgreSql)`, `Themia.Challenges(.PostgreSql)`, `Themia.Content(.PostgreSql)`, `Themia.Conversations(.PostgreSql)`, `Themia.ETax*` |
+| **Modules** | `net10.0` | `Themia.Modules.Scheduling`, `Themia.Modules.Identity(.Abstractions)`, `Themia.Modules.Identity.AspNetCore`, `Themia.Modules.Storage`, `.Notifications(.PostgreSql)`, `.Pdf`, `.Export`, `.Audit`, `.Messaging` |
 
 Two rules drive the design:
 
