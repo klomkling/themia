@@ -6,7 +6,7 @@ namespace Themia.Modules.Identity.Migrations;
 /// <summary>Adds <c>identity.refresh_tokens.security_stamp</c>, a nullable column holding the user's security stamp a refresh session is
 /// bound to, so a password reset or reactivation ends sessions that predate it. The sessions live at upgrade time are bound to their
 /// user's current stamp here. Forward-only, no index, no default; a row written later by a node that does not know the column stays NULL and
-/// is bound at its next refresh. Same length as <c>users.security_stamp</c>. PostgreSQL and SQL Server only.</summary>
+/// is bound at its next refresh. Same length as <c>users.security_stamp</c>. PostgreSQL only.</summary>
 [Migration(202610310002, "Themia.Identity: add refresh_tokens.security_stamp (nullable)")]
 public sealed class AddRefreshTokenSecurityStampMigration : Migration
 {
@@ -21,7 +21,7 @@ public sealed class AddRefreshTokenSecurityStampMigration : Migration
             return;
         }
 
-        IfDatabase("postgresql", "sqlserver").Delegate(() =>
+        IfDatabase("postgresql").Delegate(() =>
             Alter.Table("refresh_tokens").InSchema(SchemaName).AddColumn("security_stamp").AsString(128).Nullable());
 
         // Bind the sessions open today to their user's current stamp, so the first credential event after the upgrade ends them
@@ -29,15 +29,10 @@ public sealed class AddRefreshTokenSecurityStampMigration : Migration
         IfDatabase("postgresql").Execute.Sql(
             "UPDATE identity.refresh_tokens SET security_stamp = u.security_stamp FROM identity.users u " +
             "WHERE u.id = refresh_tokens.user_id AND refresh_tokens.revoked_at IS NULL AND refresh_tokens.security_stamp IS NULL;");
-        IfDatabase("sqlserver").Execute.Sql(
-            "UPDATE rt SET rt.security_stamp = u.security_stamp FROM [identity].refresh_tokens rt " +
-            "JOIN [identity].users u ON u.id = rt.user_id WHERE rt.revoked_at IS NULL AND rt.security_stamp IS NULL;");
 
-        IfDatabase(p =>
-                !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
+        IfDatabase(p => !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.Identity supports only PostgreSQL and SQL Server. The active database provider " +
+                "Themia.Identity supports only PostgreSQL. The active database provider " +
                 "is not supported; add a migration branch for it."));
     }
 

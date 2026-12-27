@@ -29,11 +29,9 @@ public sealed class ConversationAttachmentUploadsMigration : Migration
     public override void Up()
     {
         // The provider guard comes before the first schema change, so an unsupported provider is refused with nothing altered.
-        IfDatabase(p =>
-                !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
+        IfDatabase(p => !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.Conversations supports only PostgreSQL and SQL Server. The active database provider is not " +
+                "Themia.Conversations supports only PostgreSQL. The active database provider is not " +
                 "supported; add a migration branch for it."));
 
         // Replay-safe step by step (coord #0078): each step checks its own state, so a rerun finishes what a partial run did not.
@@ -46,11 +44,6 @@ public sealed class ConversationAttachmentUploadsMigration : Migration
 
         // LOCKSTEP: the per-provider blocks and the unsupported-provider guard above are parallel whitelists; edit both when adding a provider.
         IfDatabase("postgresql").Delegate(() => CreateTable(tableExists, c => c.AsDateTimeOffset()));
-        IfDatabase("sqlserver").Delegate(() =>
-        {
-            CreateTable(tableExists, c => c.AsDateTimeOffset());
-            PinKeyCollations(quote: c => $"[{c}]", alterVerb: "ALTER COLUMN", text: n => $"NVARCHAR({n})", collation: "Latin1_General_BIN2", collationQuery: SqlServerCollationQuery);
-        });
 
         CreateIndexIfMissing("ix_conversation_attachment_uploads_created", tableExists, "created_at");
         CreateIndexIfMissing("ix_conversation_attachment_uploads_conversation", tableExists, "tenant_id", "conversation_id");
@@ -79,9 +72,6 @@ public sealed class ConversationAttachmentUploadsMigration : Migration
         dt(uploads.WithColumn("created_at")).NotNullable();
     }
 
-    private const string SqlServerCollationQuery =
-        "SELECT collation_name FROM sys.columns WHERE object_id = OBJECT_ID(@t) AND name = @c";
-
     private void CreateIndexIfMissing(string name, bool tableExists, string column, string? secondColumn = null)
     {
         if (tableExists && Schema.Table(UploadsTable).Index(name).Exists())
@@ -94,43 +84,5 @@ public sealed class ConversationAttachmentUploadsMigration : Migration
         {
             index.OnColumn(secondColumn).Ascending();
         }
-    }
-
-    /// <summary>
-    /// <c>tenant_id</c> as in the main schema, and <c>storage_key</c> to match <c>conversation_attachments.storage_key</c>: purge and erasure UNION the two
-    /// tables, and SQL Server refuses a UNION across two collations. The alter is skipped when the column already carries the collation, so a rerun after a
-    /// partial run repeats no finished work.
-    /// </summary>
-    private void PinKeyCollations(Func<string, string> quote, string alterVerb, Func<int, string> text, string collation, string collationQuery)
-    {
-        foreach (var (column, width) in new[] { ("tenant_id", ConversationSchemaMigration.TenantIdWidth), ("storage_key", StorageKeyWidth) })
-        {
-            var sql = $"ALTER TABLE {UploadsTable} {alterVerb} {quote(column)} {text(width)} COLLATE {collation} NOT NULL;";
-            Execute.WithConnection((connection, transaction) =>
-            {
-                using var read = connection.CreateCommand();
-                read.Transaction = transaction;
-                read.CommandText = collationQuery;
-                AddParameter(read, "@t", UploadsTable);
-                AddParameter(read, "@c", column);
-                if (string.Equals(read.ExecuteScalar() as string, collation, StringComparison.OrdinalIgnoreCase))
-                {
-                    return;
-                }
-
-                using var alter = connection.CreateCommand();
-                alter.Transaction = transaction;
-                alter.CommandText = sql;
-                alter.ExecuteNonQuery();
-            });
-        }
-    }
-
-    private static void AddParameter(System.Data.IDbCommand command, string name, string value)
-    {
-        var parameter = command.CreateParameter();
-        parameter.ParameterName = name;
-        parameter.Value = value;
-        command.Parameters.Add(parameter);
     }
 }

@@ -13,9 +13,8 @@ public static class ChallengeServiceCollectionExtensions
     /// Registers validated <see cref="ChallengeOptions"/>, <see cref="TimeProvider.System"/>,
     /// <see cref="IChallengeService"/>, logging (<c>AddLogging()</c>), and the
     /// <c>Internal.ChallengePurgeService</c> retention background service. Does <b>not</b> register an
-    /// <see cref="IChallengeDialect"/> — call exactly one engine package's registration method
-    /// (<c>AddThemiaChallengesPostgres</c> or
-    /// <c>AddThemiaChallengesSqlServer</c>) as well, in either order.
+    /// <see cref="IChallengeDialect"/> — call the engine package's registration method
+    /// (<c>AddThemiaChallengesPostgres</c>) as well, in either order.
     /// </summary>
     /// <remarks>
     /// The dialect is checked when <see cref="IChallengeService"/> is first resolved, not here. Engine
@@ -52,9 +51,8 @@ public static class ChallengeServiceCollectionExtensions
         services.TryAddScoped<IChallengeService>(sp =>
         {
             var dialect = sp.GetService<IChallengeDialect>() ?? throw new InvalidOperationException(
-                "Themia.Challenges has no IChallengeDialect registered. Call one of " +
-                "AddThemiaChallengesPostgres(...) or " +
-                "AddThemiaChallengesSqlServer(...) alongside AddThemiaChallenges(...) to register an engine.");
+                "Themia.Challenges has no IChallengeDialect registered. Call " +
+                "AddThemiaChallengesPostgres(...) alongside AddThemiaChallenges(...) to register an engine.");
 
             var logger = sp.GetService<ILogger<ChallengeService>>() ?? NullLogger<ChallengeService>.Instance;
             return new ChallengeService(dialect, sp.GetRequiredService<ChallengeOptions>(), sp.GetRequiredService<TimeProvider>(), logger);

@@ -19,7 +19,6 @@
     <!-- Shared conformance base, fixtures, TestStorageDbContext. -->
     <ProjectReference Include="../Themia.Modules.Storage.IntegrationTests/Themia.Modules.Storage.IntegrationTests.csproj" />
     <ProjectReference Include="../../src/framework/Themia.Framework.Data.EFCore.PostgreSql/Themia.Framework.Data.EFCore.PostgreSql.csproj" />
-    <ProjectReference Include="../../src/framework/Themia.Framework.Data.EFCore.SqlServer/Themia.Framework.Data.EFCore.SqlServer.csproj" />
     <ProjectReference Include="../../src/framework/Themia.Framework.Data.Dapper.PostgreSql/Themia.Framework.Data.Dapper.PostgreSql.csproj" />
   </ItemGroup>
 </Project>

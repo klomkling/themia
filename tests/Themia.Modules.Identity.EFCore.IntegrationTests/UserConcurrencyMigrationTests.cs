@@ -1,5 +1,4 @@
 using System.Data.Common;
-using Microsoft.Data.SqlClient;
 using Npgsql;
 using Themia.Data.Migrations;
 using Themia.Modules.Identity.IntegrationTests.Fixtures;
@@ -83,19 +82,4 @@ public sealed class PostgresUserConcurrencyMigrationTests(PostgresIdentityFixtur
         + "WHERE table_schema = 'identity' AND table_name = 'users' AND column_name = 'concurrency_version'";
 
     protected override string DeleteVersionRowSql => VersionRowSql("\"Version\"");
-}
-
-[Trait("Category", "Integration")]
-public sealed class SqlServerUserConcurrencyMigrationTests(SqlServerIdentityFixture fixture)
-    : UserConcurrencyMigrationTests, IClassFixture<SqlServerIdentityFixture>
-{
-    protected override MigrationEngine Engine => fixture.Engine;
-    protected override string ConnectionString => fixture.ConnectionString;
-    protected override DbConnection Open() => new SqlConnection(fixture.ConnectionString);
-
-    protected override string ColumnShapeSql =>
-        "SELECT c.DATA_TYPE, c.IS_NULLABLE, COALESCE(c.COLUMN_DEFAULT, '') FROM INFORMATION_SCHEMA.COLUMNS c "
-        + "WHERE c.TABLE_SCHEMA = 'identity' AND c.TABLE_NAME = 'users' AND c.COLUMN_NAME = 'concurrency_version'";
-
-    protected override string DeleteVersionRowSql => VersionRowSql("[Version]");
 }

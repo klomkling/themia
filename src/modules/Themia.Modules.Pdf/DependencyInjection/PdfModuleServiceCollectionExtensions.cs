@@ -15,7 +15,7 @@ namespace Microsoft.Extensions.DependencyInjection;
 /// <summary>DI entry points for the PDF module.</summary>
 public static class PdfModuleServiceCollectionExtensions
 {
-    /// <summary>Registers the PDF module on the EF Core data peer (SQL Server / PostgreSQL): the
+    /// <summary>Registers the PDF module on the EF Core data peer (PostgreSQL): the
     /// <see cref="PdfDbContext"/> factory, <see cref="EfPdfTemplateStore"/>, and the scoped renderer.
     /// The app must also register <see cref="IDatabaseProvider"/>, <see cref="Themia.Framework.Data.Abstractions.Exceptions.ISqlExceptionInterpreter"/>,
     /// and <see cref="Themia.Framework.Core.Abstractions.Tenancy.ITenantContext"/> (typically via the EF Core data layer / host); this
@@ -42,19 +42,16 @@ public static class PdfModuleServiceCollectionExtensions
                 case DatabaseProviderNames.Postgres:
                     db.UseNpgsql(connectionString);
                     break;
-                case DatabaseProviderNames.SqlServer:
-                    db.UseSqlServer(connectionString);
-                    break;
                 default:
                     throw new NotSupportedException(
-                        $"Themia.Modules.Pdf on EF Core supports PostgreSQL and SQL Server; provider '{provider.ProviderName}' is not supported.");
+                        $"Themia.Modules.Pdf on EF Core supports PostgreSQL; provider '{provider.ProviderName}' is not supported.");
             }
         });
         services.TryAddScoped<IPdfTemplateStore, EfPdfTemplateStore>();
         return services;
     }
 
-    /// <summary>Registers the PDF module on the Dapper data peer (SQL Server / PostgreSQL):
+    /// <summary>Registers the PDF module on the Dapper data peer (PostgreSQL):
     /// <see cref="DapperPdfTemplateStore"/> and the scoped renderer. The app must also register the
     /// framework Dapper layer (<c>AddThemiaDapperCore</c>) — which supplies <c>ITenantQueryFactory</c>,
     /// <c>ISqlCompiler</c>, <c>IDapperConnectionContext</c>, <c>IRepository&lt;PdfTemplate, Guid&gt;</c>,

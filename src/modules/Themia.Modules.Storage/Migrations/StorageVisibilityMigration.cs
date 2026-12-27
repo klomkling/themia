@@ -22,15 +22,13 @@ public sealed class StorageVisibilityMigration : Migration
             return;
         }
 
-        IfDatabase("postgresql", "sqlserver").Delegate(() =>
+        IfDatabase("postgresql").Delegate(() =>
             Create.Column("visibility").OnTable("storage_objects").InSchema(SchemaName)
                 .AsInt32().NotNullable().WithDefaultValue(0)); // 0 = StorageVisibility.Private
 
-        IfDatabase(p =>
-                !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
+        IfDatabase(p => !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.Storage supports only PostgreSQL and SQL Server. The active database provider " +
+                "Themia.Storage supports only PostgreSQL. The active database provider " +
                 "is not supported; add a migration branch for it."));
     }
 

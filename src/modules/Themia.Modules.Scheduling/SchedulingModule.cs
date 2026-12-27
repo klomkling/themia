@@ -43,9 +43,9 @@ namespace Themia.Modules.Scheduling;
 /// <c>DbContext</c> state exists between calls.
 /// </para>
 /// <para>
-/// <b>Provider-agnostic (PostgreSQL + SQL Server).</b> The module selects the EF provider and the
+/// <b>PostgreSQL only.</b> The module selects the EF provider and the
 /// FluentMigrator engine from the app's registered <see cref="IDatabaseProvider"/>; it requires one
-/// (call <c>AddThemiaPostgres</c>/<c>AddThemiaSqlServer</c>). The store always uses the <c>Default</c>
+/// (call <c>AddThemiaPostgres</c>). The store always uses the <c>Default</c>
 /// connection — execution history is process-wide, never tenant-routed.
 /// </para>
 /// </remarks>
@@ -99,12 +99,9 @@ public sealed class SchedulingModule : ThemiaModuleBase
                 case DatabaseProviderNames.Postgres:
                     dbOptions.UseNpgsql(connectionString);
                     break;
-                case DatabaseProviderNames.SqlServer:
-                    dbOptions.UseSqlServer(connectionString);
-                    break;
                 default:
                     throw new NotSupportedException(
-                        $"Themia.Scheduling supports PostgreSQL and SQL Server; provider '{provider.ProviderName}' is not supported.");
+                        $"Themia.Scheduling supports PostgreSQL; provider '{provider.ProviderName}' is not supported.");
             }
 
             dbOptions.UseSnakeCaseNamingConvention();
@@ -134,7 +131,7 @@ public sealed class SchedulingModule : ThemiaModuleBase
             // captures globally, producing an ObjectDisposedException when the scheduler is later resolved.
             var provider = GetRegisteredInstance<IDatabaseProvider>(services)
                 ?? throw new InvalidOperationException(
-                    "An IDatabaseProvider must be registered (call AddThemiaPostgres/AddThemiaSqlServer) before " +
+                    "An IDatabaseProvider must be registered (call AddThemiaPostgres) before " +
                     "the scheduling module; the persistent Quartz store selects its engine from it.");
             var configuration = GetRegisteredInstance<IConfiguration>(services)
                 ?? throw new InvalidOperationException(
@@ -211,7 +208,7 @@ public sealed class SchedulingModule : ThemiaModuleBase
 
     // Reads a singleton instance registered via AddSingleton(instance)/TryAddSingleton(instance) straight
     // from the service descriptors, so registration-time wiring need not build a service provider. Both
-    // IDatabaseProvider (AddThemiaPostgres/SqlServer) and IConfiguration are registered as instances.
+    // IDatabaseProvider (AddThemiaPostgres) and IConfiguration are registered as instances.
     private static T? GetRegisteredInstance<T>(IServiceCollection services) where T : class
     {
         for (var i = services.Count - 1; i >= 0; i--)
@@ -229,9 +226,8 @@ public sealed class SchedulingModule : ThemiaModuleBase
     private static MigrationEngine ToMigrationEngine(string providerName) => providerName switch
     {
         DatabaseProviderNames.Postgres => MigrationEngine.Postgres,
-        DatabaseProviderNames.SqlServer => MigrationEngine.SqlServer,
         _ => throw new NotSupportedException(
-            $"Themia.Scheduling supports PostgreSQL and SQL Server; provider '{providerName}' is not supported."),
+            $"Themia.Scheduling supports PostgreSQL; provider '{providerName}' is not supported."),
     };
 
     /// <summary>

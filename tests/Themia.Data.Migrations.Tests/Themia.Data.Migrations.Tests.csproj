@@ -26,8 +26,6 @@
          StorageMigrationOrderTests calls rb.AddPostgres() directly — both need the Postgres engine
          package now that the core no longer carries FluentMigrator.Runner.Postgres. -->
     <ProjectReference Include="../../src/neutral/Themia.Data.Migrations.PostgreSql/Themia.Data.Migrations.PostgreSql.csproj" />
-    <!-- ConnectTimeoutRetryTests drives the real SqlClient against a listener that never answers. -->
-    <ProjectReference Include="../../src/neutral/Themia.Data.Migrations.SqlServer/Themia.Data.Migrations.SqlServer.csproj" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/modules/Themia.Modules.Storage/Themia.Modules.Storage.csproj" />

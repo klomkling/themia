@@ -4,7 +4,7 @@ using FluentMigrator;
 namespace Themia.Modules.Storage.Migrations;
 
 /// <summary>Creates the <c>storage</c> schema and the <c>storage_objects</c> table with per-tenant +
-/// platform filtered unique indexes on the logical key, on PostgreSQL and SQL Server.</summary>
+/// platform filtered unique indexes on the logical key, on PostgreSQL.</summary>
 [Migration(202606170001, "Themia.Storage: create storage schema and storage_objects")]
 public sealed class StorageSchemaMigration : Migration
 {
@@ -13,17 +13,12 @@ public sealed class StorageSchemaMigration : Migration
     /// <inheritdoc />
     public override void Up()
     {
-        IfDatabase("postgresql", "sqlserver").Delegate(CreateSchemaAndTable);
-        // The boolean literal differs per engine (PostgreSQL: false, SQL Server bit: 0).
+        IfDatabase("postgresql").Delegate(CreateSchemaAndTable);
         IfDatabase("postgresql").Delegate(() => CreateFilteredIndexes(SchemaName, "\"key\"", "false"));
-        IfDatabase("sqlserver").Delegate(() => CreateFilteredIndexes($"[{SchemaName}]", "[key]", "0"));
 
-
-        IfDatabase(p =>
-                !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
+        IfDatabase(p => !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.Storage supports only PostgreSQL and SQL Server. The active database provider " +
+                "Themia.Storage supports only PostgreSQL. The active database provider " +
                 "is not supported; add a migration branch for it."));
     }
 
@@ -83,17 +78,15 @@ public sealed class StorageSchemaMigration : Migration
             .OnColumn("tenant_id").Ascending();
 
     /// <summary>Emits the per-tenant + platform filtered unique indexes on the logical key, excluding
-    /// soft-deleted rows so a deleted key can be re-uploaded. <paramref name="schema"/> is pre-escaped
-    /// (<c>storage</c> on PostgreSQL, <c>[storage]</c> on SQL Server); <paramref name="keyColumn"/> is the
-    /// quoted <c>key</c> identifier (<c>"key"</c> on PostgreSQL, <c>[key]</c> on SQL Server — <c>key</c> is a
-    /// reserved word on SQL Server); <paramref name="falseLiteral"/> is the engine's boolean-false literal
-    /// (<c>false</c> on PostgreSQL, <c>0</c> on SQL Server).</summary>
+    /// soft-deleted rows so a deleted key can be re-uploaded. <paramref name="schema"/> is the schema
+    /// identifier (<c>storage</c>); <paramref name="keyColumn"/> is the quoted <c>key</c> identifier
+    /// (<c>"key"</c>); <paramref name="falseLiteral"/> is the engine's boolean-false literal
+    /// (<c>false</c>).</summary>
     private void CreateFilteredIndexes(string schema, string keyColumn, string falseLiteral)
     {
         // Guarded for the same reason as the table above: a replay against an existing database reaches
-        // here too. These are raw SQL because neither engine expresses a filtered unique index through
-        // FluentMigrator's builder, so the existence check has to be made explicitly rather than by IF
-        // NOT EXISTS — SQL Server has no such clause for CREATE INDEX.
+        // here too. Raw SQL because filtered unique indexes are not expressed through FluentMigrator's
+        // builder, so the existence check is made explicitly.
         if (!Schema.Schema(SchemaName).Table("storage_objects").Index("ux_storage_objects_tenant_key").Exists())
         {
             Execute.Sql($"CREATE UNIQUE INDEX ux_storage_objects_tenant_key ON {schema}.storage_objects (tenant_id, {keyColumn}) WHERE tenant_id IS NOT NULL AND is_deleted = {falseLiteral};");

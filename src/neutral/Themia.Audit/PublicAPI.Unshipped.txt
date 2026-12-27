@@ -18,7 +18,6 @@ Themia.Audit.AuditCategory.Unspecified = 0 -> Themia.Audit.AuditCategory
 Themia.Audit.AuditCategory.UserLifecycle = 3 -> Themia.Audit.AuditCategory
 Themia.Audit.AuditEngine
 Themia.Audit.AuditEngine.Postgres = 1 -> Themia.Audit.AuditEngine
-Themia.Audit.AuditEngine.SqlServer = 2 -> Themia.Audit.AuditEngine
 Themia.Audit.AuditEngine.Unspecified = 0 -> Themia.Audit.AuditEngine
 Themia.Audit.AuditEntry
 Themia.Audit.AuditEntry.ActorId.get -> string?

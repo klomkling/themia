@@ -71,8 +71,3 @@ public abstract class ContentSeedingTests(ContentEngineFixture fixture)
 [Collection(PostgresContentCollection.Name)]
 [Trait("Category", "Integration")]
 public sealed class PostgresContentSeedingTests(PostgresContentFixture fixture) : ContentSeedingTests(fixture);
-
-
-[Collection(SqlServerContentCollection.Name)]
-[Trait("Category", "Integration")]
-public sealed class SqlServerContentSeedingTests(SqlServerContentFixture fixture) : ContentSeedingTests(fixture);

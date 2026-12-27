@@ -25,10 +25,6 @@
          the wrong trade. Drop this when Testcontainers ships a build that pulls 2026.x itself. -->
     <PackageVersion Include="SSH.NET" Version="2026.0.0" />
 
-    <!-- Transitive pin (via Microsoft.Data.SqlClient 6.1.5): force System.Security.Cryptography.Pkcs
-         to a patched version to clear advisories GHSA-846f-f764-76mx and GHSA-2fmv-rv2c-59x7 (DoS in
-         EnvelopedCms). -->
-    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
     <!-- Transitive pins (the graph brings Microsoft.Bcl.Cryptography 10.0.2 and System.Text.Json 10.0.9): clear
          GHSA-jhxf-6qff-p2jg (DoS, patched in 10.0.16). Drop once the graph resolves 10.0.16 or later. -->
     <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
@@ -91,7 +87,7 @@
     <!-- Exceptional (0.3.0): raw Npgsql driver + FluentMigrator schema + System.Text.Json store -->
     <PackageVersion Include="Npgsql" Version="10.0.3" />
     <PackageVersion Include="FluentMigrator" Version="8.0.1" />
-    <!-- Reference only the provider runners Themia supports (PostgreSQL/SQL Server) instead of the
+    <!-- Reference only the provider runner Themia supports (PostgreSQL) instead of the
          FluentMigrator.Runner meta-package: it drags in unused providers (Db2/Oracle/Hana/…), and the
          x64-only IBM.Data.Db2.dll forces ReSharper/Rider to launch tests as x64 (broken on Apple Silicon).
          Runner.Core is the provider-agnostic half of that meta-package (AddFluentMigratorCore,
@@ -99,7 +95,6 @@
          references it directly instead. -->
     <PackageVersion Include="FluentMigrator.Runner.Core" Version="8.0.1" />
     <PackageVersion Include="FluentMigrator.Runner.Postgres" Version="8.0.1" />
-    <PackageVersion Include="FluentMigrator.Runner.SqlServer" Version="8.0.1" />
     <!-- MultiTenancy tests: Microsoft.Data.Sqlite is a REAL database for the DapperTenantStore tests
          (not a mock), so it stays. Themia is xUnit-only — do NOT pin Shouldly or NSubstitute. -->
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.9" />
@@ -139,7 +134,6 @@
     <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.9" />
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
     <PackageVersion Include="EFCore.NamingConventions" Version="10.0.1" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.9" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.9" />
     <!-- WebAuthn / passkeys (coord: passkey work). MIT — verified on the PUBLISHED package, not just
          the GitHub LICENSE file: licenseExpression=MIT on 4.0.1 and every 5.0.0-preview. Re-check on
@@ -151,9 +145,6 @@
     <PackageVersion Include="QRCoder" Version="1.6.0" />
     <!-- Integration tests: real PostgreSQL via Testcontainers -->
     <PackageVersion Include="Testcontainers.PostgreSql" Version="4.13.0" />
-    <!-- Exceptional dialects (0.3.0): SqlServer driver + Testcontainers -->
-    <PackageVersion Include="Microsoft.Data.SqlClient" Version="6.1.5" />
-    <PackageVersion Include="Testcontainers.MsSql" Version="4.13.0" />
     <!-- Storage (Themia.Modules.Storage.S3): AWS S3 SDK (also drives Cloudflare R2 via a configured ServiceUrl) -->
     <PackageVersion Include="AWSSDK.S3" Version="4.0.100" />
     <!-- Transitive AWSSDK.Core pinned to the patched 4.0.3.3 (CVE-2026-22611 / GHSA-9cvc-h2w8-phrp):

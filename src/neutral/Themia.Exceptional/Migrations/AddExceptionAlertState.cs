@@ -17,19 +17,16 @@ public sealed class AddExceptionAlertState : Migration
     /// <inheritdoc />
     public override void Up()
     {
-        IfDatabase(p =>
-                !p.StartsWith("Postgres", System.StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("SqlServer", System.StringComparison.OrdinalIgnoreCase))
+        IfDatabase(p => !p.StartsWith("Postgres", System.StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new System.NotSupportedException(
-                "Themia.Exceptional supports only PostgreSQL and SQL Server."));
+                "Themia.Exceptional supports only PostgreSQL."));
 
         // Replay-safe, like the other Exceptional migrations: adopt what is already there. Every index has its own
         // guard so a partial run still gets its unique key on the re-run (it is the cross-instance idempotency guard).
         if (!Schema.Table(StateTable).Exists())
         {
-            // LOCKSTEP with ExceptionLogMigration's provider whitelist (PostgreSQL/SqlServer).
+            // LOCKSTEP with ExceptionLogMigration's provider whitelist (PostgreSQL).
             IfDatabase("postgresql").Delegate(() => CreateState(c => c.AsDateTimeOffset()));
-            IfDatabase("sqlserver").Delegate(() => CreateState(c => c.AsDateTime2()));
         }
 
         // No foreign key to Exceptions: purging old exceptions must neither cascade into nor be blocked by alert history.
@@ -42,7 +39,7 @@ public sealed class AddExceptionAlertState : Migration
 
         if (!Schema.Table("Exceptions").Index(LastLogIndex).Exists())
         {
-            IfDatabase("postgresql", "sqlserver")
+            IfDatabase("postgresql")
                 .Create.Index(LastLogIndex).OnTable("Exceptions")
                 .OnColumn("ApplicationName").Ascending()
                 .OnColumn("LastLogDate").Ascending();
@@ -83,7 +80,7 @@ public sealed class AddExceptionAlertState : Migration
     /// <inheritdoc />
     public override void Down()
     {
-        IfDatabase("postgresql", "sqlserver").Delete.Index(LastLogIndex).OnTable("Exceptions");
+        IfDatabase("postgresql").Delete.Index(LastLogIndex).OnTable("Exceptions");
         Delete.Table(StateTable);
     }
 }

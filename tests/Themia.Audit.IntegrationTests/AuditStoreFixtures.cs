@@ -1,4 +1,3 @@
-using Testcontainers.MsSql;
 using Testcontainers.PostgreSql;
 
 using Themia.Audit.Migrations;
@@ -10,8 +9,7 @@ namespace Themia.Audit.IntegrationTests;
 
 /// <summary>
 /// One real container per engine, shared across every test class for that engine via xUnit's
-/// collection-fixture mechanism (<see cref="PostgresAuditStoreCollection"/> and its SQL Server
-/// sibling), modelled on
+/// collection-fixture mechanism (<see cref="PostgresAuditStoreCollection"/>), modelled on
 /// <c>Themia.Framework.Data.Sequences.IntegrationTests.SequenceEngineFixtures</c>.
 /// <see cref="AuditSchemaMigration"/> runs once, here, in <see cref="InitializeAsync"/> — every test
 /// class in this project assumes the schema already exists.
@@ -99,30 +97,6 @@ public sealed class PostgresAuditStoreFixture : AuditStoreFixture
     protected override async Task StopContainerAsync() => await container.DisposeAsync();
 }
 
-/// <summary>SQL Server fixture: one <c>mssql/server:2022-CU14-ubuntu-22.04</c> container shared by every
-/// SQL Server test class in this project.</summary>
-public sealed class SqlServerAuditStoreFixture : AuditStoreFixture
-{
-    private readonly MsSqlContainer container =
-        new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-CU14-ubuntu-22.04").Build();
-
-    /// <inheritdoc />
-    public override MigrationEngine Engine => MigrationEngine.SqlServer;
-
-    /// <inheritdoc />
-    public override IAuditDialect Dialect { get; } = new SqlServer.SqlServerAuditDialect();
-
-    /// <inheritdoc />
-    protected override async Task<string> StartContainerAsync()
-    {
-        await container.StartAsync();
-        return container.GetConnectionString();
-    }
-
-    /// <inheritdoc />
-    protected override async Task StopContainerAsync() => await container.DisposeAsync();
-}
-
 /// <summary>xUnit collection tying every PostgreSQL test class in this project — store and migration
 /// alike — to one shared <see cref="PostgresAuditStoreFixture"/> container instance.</summary>
 [CollectionDefinition(Name)]
@@ -130,13 +104,4 @@ public sealed class PostgresAuditStoreCollection : ICollectionFixture<PostgresAu
 {
     /// <summary>The collection name test classes reference via <c>[Collection(Name)]</c>.</summary>
     public const string Name = "Postgres Audit";
-}
-
-/// <summary>xUnit collection tying every SQL Server test class in this project — store and migration
-/// alike — to one shared <see cref="SqlServerAuditStoreFixture"/> container instance.</summary>
-[CollectionDefinition(Name)]
-public sealed class SqlServerAuditStoreCollection : ICollectionFixture<SqlServerAuditStoreFixture>
-{
-    /// <summary>The collection name test classes reference via <c>[Collection(Name)]</c>.</summary>
-    public const string Name = "SqlServer Audit";
 }

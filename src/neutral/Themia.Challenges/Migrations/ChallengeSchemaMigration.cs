@@ -3,8 +3,8 @@ using FluentMigrator.Builders.Create.Table;
 
 namespace Themia.Challenges.Migrations;
 
-/// <summary>Creates the <c>challenges</c> and <c>challenge_rate_windows</c> tables on PostgreSQL
-/// and SQL Server. FluentMigrator is the single DDL authority for both the EF and
+/// <summary>Creates the <c>challenges</c> and <c>challenge_rate_windows</c> tables on PostgreSQL.
+/// FluentMigrator is the single DDL authority for both the EF and
 /// Dapper data layers (DECISION #6).</summary>
 /// <remarks>
 /// <para>
@@ -54,8 +54,8 @@ public sealed class ChallengeSchemaMigration : Migration
     private const string ChallengesTable = "challenges";
     private const string RateWindowsTable = "challenge_rate_windows";
 
-    /// <summary>Maps a datetime column to the engine-appropriate type. PostgreSQL and SQL Server use
-    /// <c>timestamptz</c> / <c>datetimeoffset</c>, preserving timezone fidelity for the expiry and
+    /// <summary>Maps a datetime column to the engine-appropriate type. PostgreSQL uses
+    /// <c>timestamptz</c>, preserving timezone fidelity for the expiry and
     /// window-boundary columns.</summary>
     private delegate ICreateTableColumnOptionOrWithColumnSyntax DateTimeType(ICreateTableColumnAsTypeSyntax column);
 
@@ -86,19 +86,10 @@ public sealed class ChallengeSchemaMigration : Migration
             CreateIndexes();
             CreateRateWindowUniqueIndexes("\"key\"");
         });
-        IfDatabase("sqlserver").Delegate(() =>
-        {
-            CreateTables(c => c.AsDateTimeOffset());
-            PinComparedColumnCollation(quote: c => $"[{c}]", alterVerb: "ALTER COLUMN", text: n => $"NVARCHAR({n})", collation: "Latin1_General_BIN2");
-            CreateIndexes();
-            CreateRateWindowUniqueIndexes("[key]");
-        });
 
-        IfDatabase(p =>
-                !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
+        IfDatabase(p => !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.Challenges supports only PostgreSQL and SQL Server. The active " +
+                "Themia.Challenges supports only PostgreSQL. The active " +
                 "database provider is not supported; add a migration branch for it."));
     }
 
@@ -174,55 +165,7 @@ public sealed class ChallengeSchemaMigration : Migration
     }
 
     /// <summary>
-    /// Pins a byte-exact collation on every string column that a dialect compares with <c>=</c>:
-    /// <c>tenant_id</c>, <c>key</c>, <c>purpose</c> (both tables) and <c>token_hash</c>.
-    /// <para>
-    /// SQL Server defaults to a <c>CI_AS</c> collation, which folds case.
-    /// <see cref="ChallengeScope.Key"/> is documented as an
-    /// opaque value that is never parsed — for an adopter whose key is a case-sensitive user id, a code
-    /// issued for <c>"A1b2"</c> would be returned by <see cref="IChallengeDialect.SelectLiveByScopeSql"/>
-    /// for <c>"a1b2"</c> and verify against the wrong account, and the two would share one rate-limit
-    /// bucket so the ceiling would refuse the wrong principal. <c>token_hash</c> is mixed-case Base64
-    /// compared directly in SQL, so a folded comparison there is a wrong-row match on the magic-link path.
-    /// </para>
-    /// <para>
-    /// PostgreSQL needs no branch: its <c>text</c>/<c>varchar</c> comparison is already byte-exact. This
-    /// mirrors <c>Themia.Modules.Identity.Migrations.PinTokenHashBinaryCollationMigration</c>, which fixed
-    /// the same defect class after that schema had shipped; this one is new, so the pin is part of the
-    /// original DDL rather than a follow-up.
-    /// </para>
-    /// </summary>
-    private void PinComparedColumnCollation(
-        Func<string, string> quote,
-        string alterVerb,
-        Func<int, string> text,
-        string collation)
-    {
-        // (table, column, declared width, nullable) — the width and nullability must be restated on both
-        // engines, since MODIFY/ALTER COLUMN replaces the whole definition rather than patching it.
-        (string Table, string Column, int Width, bool Nullable)[] columns =
-        [
-            (ChallengesTable, "tenant_id", ChallengeScope.MaxTenantIdLength, true),
-            (ChallengesTable, "key", ChallengeScope.MaxKeyLength, false),
-            (ChallengesTable, "purpose", ChallengeScope.MaxPurposeLength, false),
-            (ChallengesTable, "token_hash", 256, true),
-            (RateWindowsTable, "tenant_id", ChallengeScope.MaxTenantIdLength, true),
-            (RateWindowsTable, "key", ChallengeScope.MaxKeyLength, false),
-            (RateWindowsTable, "purpose", ChallengeScope.MaxPurposeLength, true),
-        ];
-
-        foreach (var (table, column, width, nullable) in columns)
-        {
-            // COLLATE belongs to the type spec and must precede NULL/NOT NULL on both engines; placing
-            // it after is a syntax error, not a no-op.
-            Execute.Sql(
-                $"ALTER TABLE {table} {alterVerb} {quote(column)} {text(width)} COLLATE {collation} "
-                + (nullable ? "NULL;" : "NOT NULL;"));
-        }
-    }
-
-    /// <summary>
-    /// Emits the four filtered unique indexes on PostgreSQL and SQL Server that together make one
+    /// Emits the four filtered unique indexes on PostgreSQL that together make one
     /// <c>(tenant_id, key, purpose, window_start)</c> bucket resolve to exactly one row — required
     /// for <see cref="IChallengeDialect.IncrementWindowSql"/>'s atomic upsert, which needs a real
     /// unique constraint to target: PostgreSQL's <c>ON CONFLICT</c> errors (<c>42P10</c>) without

@@ -33,13 +33,10 @@ public sealed class DataProtectionKeysMigration : Migration
         // A key element is a few hundred bytes, but the column is unbounded on every engine: the payload is
         // opaque to us and grows with the algorithm and any key-encryption wrapper the application configures.
         IfDatabase("postgresql").Delegate(() => CreateTable(c => c.AsCustom("TEXT")));
-        IfDatabase("sqlserver").Delegate(() => CreateTable(c => c.AsCustom("NVARCHAR(MAX)")));
 
-        IfDatabase(p =>
-                !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
+        IfDatabase(p => !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.AspNetCore.DataProtection supports only PostgreSQL and SQL Server. " +
+                "Themia.AspNetCore.DataProtection supports only PostgreSQL. " +
                 "The active database provider is not supported; add a migration branch for it."));
     }
 

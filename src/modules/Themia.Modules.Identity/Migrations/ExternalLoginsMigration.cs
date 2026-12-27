@@ -4,7 +4,7 @@ using FluentMigrator;
 namespace Themia.Modules.Identity.Migrations;
 
 /// <summary>Creates <c>identity.external_logins</c> (tenant-scoped child of <c>users</c>) with per-tenant +
-/// platform filtered unique indexes on (provider, external_id), on PostgreSQL and SQL Server. Forward-only
+/// platform filtered unique indexes on (provider, external_id), on PostgreSQL. Forward-only
 /// addition after the 0.5.1 refresh-tokens schema.</summary>
 [Migration(202606160003, "Themia.Identity: create identity.external_logins")]
 public sealed class ExternalLoginsMigration : Migration
@@ -23,16 +23,12 @@ public sealed class ExternalLoginsMigration : Migration
             return;
         }
 
-        IfDatabase("postgresql", "sqlserver").Delegate(CreateExternalLogins);
-        // 'identity' is a reserved keyword in SQL Server — the schema qualifier must be bracketed.
+        IfDatabase("postgresql").Delegate(CreateExternalLogins);
         IfDatabase("postgresql").Delegate(() => CreateFilteredIndexes(SchemaName));
-        IfDatabase("sqlserver").Delegate(() => CreateFilteredIndexes($"[{SchemaName}]"));
 
-        IfDatabase(p =>
-                !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
+        IfDatabase(p => !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.Identity supports only PostgreSQL and SQL Server. The active database provider " +
+                "Themia.Identity supports only PostgreSQL. The active database provider " +
                 "is not supported; add a migration branch for it."));
     }
 
@@ -50,15 +46,13 @@ public sealed class ExternalLoginsMigration : Migration
             .OnColumn("user_id").Ascending();
 
         // Child-table referential integrity. No cascade: users are soft-deleted (rows persist), so restrict
-        // (the default) is correct. Fluent Create.ForeignKey is portable across PostgreSQL and SQL Server.
+        // (the default) is correct.
         Create.ForeignKey("fk_external_logins_user_id").FromTable("external_logins").InSchema(SchemaName).ForeignColumn("user_id")
             .ToTable("users").InSchema(SchemaName).PrimaryColumn("id");
     }
 
     /// <summary>Emits the per-tenant + platform filtered unique indexes on (provider, external_id).
-    /// <paramref name="schema"/> is the SQL schema qualifier already escaped for the active engine
-    /// (<c>identity</c> on PostgreSQL, <c>[identity]</c> on SQL Server, since <c>IDENTITY</c> is a reserved
-    /// keyword there). The emitted DDL is otherwise identical across engines.</summary>
+    /// <paramref name="schema"/> is the SQL schema qualifier (<c>identity</c>).</summary>
     private void CreateFilteredIndexes(string schema)
     {
         Execute.Sql($"CREATE UNIQUE INDEX ux_external_logins_tenant_provider_external_id ON {schema}.external_logins (tenant_id, provider, external_id) WHERE tenant_id IS NOT NULL;");

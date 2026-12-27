@@ -12,4 +12,3 @@ using System.Runtime.CompilerServices;
 // friends only — no test project needs this, since the handshake is exercised through the public
 // AddThemiaAudit / AddThemiaAudit{Engine} API.
 [assembly: InternalsVisibleTo("Themia.Audit.PostgreSql")]
-[assembly: InternalsVisibleTo("Themia.Audit.SqlServer")]

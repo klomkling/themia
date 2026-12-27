@@ -2,13 +2,13 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <PackageId>Themia.Data.Migrations</PackageId>
-    <Description>Framework-neutral FluentMigrator runner: applies migrations for PostgreSQL and SQL Server through one engine-agnostic entry point.</Description>
+    <Description>Framework-neutral FluentMigrator runner: applies migrations for PostgreSQL through one engine-agnostic entry point.</Description>
     <!-- Version is inherited from Directory.Build.props (shared). Do not set it here. -->
   </PropertyGroup>
   <ItemGroup>
-    <!-- No runner, no ADO driver, no JWT stack: FluentMigrator.Runner.{Postgres,SqlServer}, Npgsql,
-         and Microsoft.Data.SqlClient moved to Themia.Data.Migrations.{PostgreSql,SqlServer}
-         behind IMigrationEngineAdapter. See docs/superpowers/specs/2026-09-09-data-migrations-engine-split.md. -->
+    <!-- No runner, no ADO driver: FluentMigrator.Runner.Postgres and Npgsql live in
+         Themia.Data.Migrations.PostgreSql behind IMigrationEngineAdapter.
+         See docs/superpowers/specs/2026-09-09-data-migrations-engine-split.md. -->
     <PackageReference Include="FluentMigrator" />
     <!-- FluentMigrator.Runner.Core, NOT the FluentMigrator.Runner meta-package: the meta-package depends on
          every provider (Db2/Oracle/Hana/…), which is exactly what the split exists to avoid. Runner.Core is
@@ -26,7 +26,6 @@
          stays out of the shipped API surface. -->
     <InternalsVisibleTo Include="Themia.Exceptional.Tests" />
     <InternalsVisibleTo Include="Themia.Data.Migrations.PostgreSql" />
-    <InternalsVisibleTo Include="Themia.Data.Migrations.SqlServer" />
   </ItemGroup>
   <ItemGroup>
     <!-- Build-time enforcement (spec §7): errors THEMIA2001 when an Exe consumer never brought in an

@@ -525,7 +525,3 @@ public abstract class ConversationRetentionTests(ConversationEngineFixture fixtu
 [Collection(PostgresConversationCollection.Name)]
 [Trait("Category", "Integration")]
 public sealed class PostgresConversationRetentionTests(PostgresConversationFixture fixture) : ConversationRetentionTests(fixture);
-
-[Collection(SqlServerConversationCollection.Name)]
-[Trait("Category", "Integration")]
-public sealed class SqlServerConversationRetentionTests(SqlServerConversationFixture fixture) : ConversationRetentionTests(fixture);

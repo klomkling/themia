@@ -16,16 +16,14 @@ public sealed class SchedulingSchemaMigration : Migration
     public override void Up()
     {
         // LOCKSTEP: this engine whitelist and the unsupported-provider guard below are two parallel
-        // whitelists that MUST agree. PostgreSQL and SQL Server are the supported engines.
-        // FluentMigrator's AsDateTimeOffset maps to timestamptz (Postgres) / datetimeoffset (SQL Server),
-        // matching EF's DateTimeOffset mapping, so a single CreateTable serves both.
-        IfDatabase("postgresql", "sqlserver").Delegate(CreateSchemaAndTables);
+        // whitelists that MUST agree. PostgreSQL is the supported engine.
+        // FluentMigrator's AsDateTimeOffset maps to timestamptz (Postgres),
+        // matching EF's DateTimeOffset mapping.
+        IfDatabase("postgresql").Delegate(CreateSchemaAndTables);
 
-        IfDatabase(p =>
-                !p.StartsWith("Postgres", System.StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("SqlServer", System.StringComparison.OrdinalIgnoreCase))
+        IfDatabase(p => !p.StartsWith("Postgres", System.StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new System.NotSupportedException(
-                "Themia.Scheduling supports only PostgreSQL and SQL Server. The active database provider " +
+                "Themia.Scheduling supports only PostgreSQL. The active database provider " +
                 "is not supported; add a migration branch for it."));
     }
 

@@ -3,7 +3,7 @@ using FluentMigrator;
 
 namespace Themia.Modules.Identity.Migrations;
 
-/// <summary>Creates the <c>identity</c> schema and tables (users, roles, memberships, claims, tokens) with per-tenant + platform filtered unique indexes, on PostgreSQL and SQL Server.</summary>
+/// <summary>Creates the <c>identity</c> schema and tables (users, roles, memberships, claims, tokens) with per-tenant + platform filtered unique indexes, on PostgreSQL.</summary>
 [Migration(202606140001, "Themia.Identity: create identity schema and tables")]
 public sealed class IdentitySchemaMigration : Migration
 {
@@ -12,16 +12,12 @@ public sealed class IdentitySchemaMigration : Migration
     /// <inheritdoc />
     public override void Up()
     {
-        IfDatabase("postgresql", "sqlserver").Delegate(CreateSchemaAndTables);
-        // 'identity' is a reserved keyword in SQL Server — the schema qualifier must be bracketed.
+        IfDatabase("postgresql").Delegate(CreateSchemaAndTables);
         IfDatabase("postgresql").Delegate(() => CreateFilteredIndexes(SchemaName));
-        IfDatabase("sqlserver").Delegate(() => CreateFilteredIndexes($"[{SchemaName}]"));
 
-        IfDatabase(p =>
-                !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
+        IfDatabase(p => !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.Identity supports only PostgreSQL and SQL Server. The active database provider " +
+                "Themia.Identity supports only PostgreSQL. The active database provider " +
                 "is not supported; add a migration branch for it."));
     }
 
@@ -176,8 +172,7 @@ public sealed class IdentitySchemaMigration : Migration
         }
 
         // Child-table referential integrity. No cascade: users/roles are soft-deleted (rows persist),
-        // so cascade is unnecessary and risky — restrict (the default) is correct. Fluent Create.ForeignKey
-        // is portable across PostgreSQL and SQL Server.
+        // so cascade is unnecessary and risky — restrict (the default) is correct.
         if (!ConstraintExists("user_roles", "fk_user_roles_user_id"))
         {
             Create.ForeignKey("fk_user_roles_user_id").FromTable("user_roles").InSchema(SchemaName).ForeignColumn("user_id")
@@ -214,14 +209,11 @@ public sealed class IdentitySchemaMigration : Migration
         TableExists(table) && Schema.Schema(SchemaName).Table(table).Constraint(constraint).Exists();
 
     /// <summary>Emits the six per-tenant + platform filtered unique indexes. <paramref name="schema"/> is
-    /// the SQL schema qualifier already escaped for the active engine (<c>identity</c> on PostgreSQL,
-    /// <c>[identity]</c> on SQL Server, since <c>IDENTITY</c> is a reserved keyword there). The emitted DDL
-    /// is otherwise identical across engines.</summary>
+    /// the SQL schema qualifier (<c>identity</c>).</summary>
     private void CreateFilteredIndexes(string schema)
     {
         // Guarded independently of the tables above: this runs from its own IfDatabase delegate, so a
         // future change that stops creating the tables here must not silently stop guarding these.
-        // Explicit checks rather than IF NOT EXISTS — SQL Server has no such clause for CREATE INDEX.
         if (Schema.Schema(SchemaName).Table("users").Index("ux_users_tenant_user_name").Exists())
         {
             return;

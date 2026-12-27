@@ -3,13 +3,11 @@ using Dapper;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 
-using Testcontainers.MsSql;
 using Testcontainers.PostgreSql;
 
 using Themia.Challenges.DependencyInjection;
 using Themia.Challenges.Internal;
 using Themia.Challenges.PostgreSql;
-using Themia.Challenges.SqlServer;
 
 using Xunit;
 
@@ -17,10 +15,9 @@ namespace Themia.Challenges.IntegrationTests;
 
 /// <summary>
 /// One real container per engine, shared across every test class for that engine via xUnit's
-/// collection-fixture mechanism (<see cref="PostgresChallengesCollection"/> and its SQL Server
-/// sibling) so the three test files in this project (store/hashing/tenant-isolation, concurrency,
-/// retention) reuse a single running Postgres/SQL Server instance instead of each starting its
-/// own. Registration goes through the exact same <c>AddThemiaChallenges</c> +
+/// collection-fixture mechanism (<see cref="PostgresChallengesCollection"/>) so the test files in this
+/// project (store/hashing/tenant-isolation, concurrency, retention) reuse a single running Postgres
+/// instance instead of each starting its own. Registration goes through the exact same <c>AddThemiaChallenges</c> +
 /// <c>AddThemiaChallenges&lt;Engine&gt;</c> DI path an adopter uses — the latter runs
 /// <see cref="Migrations.ChallengeSchemaMigration"/> as a side effect of construction, so the schema
 /// exists by the time <see cref="InitializeAsync"/> returns.
@@ -261,54 +258,6 @@ public sealed class PostgresChallengeFixture : ChallengeEngineFixture
     }
 }
 
-/// <summary>SQL Server fixture: one <c>mssql/server:2022-CU14-ubuntu-22.04</c> container shared by every
-/// SQL Server test class in this project.</summary>
-public sealed class SqlServerChallengeFixture : ChallengeEngineFixture
-{
-    private readonly MsSqlContainer container =
-        new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-CU14-ubuntu-22.04").Build();
-
-    /// <inheritdoc />
-    public override string KeyColumn => "[key]";
-
-    /// <inheritdoc />
-    protected override async Task<string> StartContainerAsync()
-    {
-        await container.StartAsync();
-        return container.GetConnectionString();
-    }
-
-    /// <inheritdoc />
-    protected override async Task StopContainerAsync() => await container.DisposeAsync();
-
-    /// <inheritdoc />
-    protected override void RegisterDialect(IServiceCollection services, string connectionString) =>
-        services.AddThemiaChallengesSqlServer(connectionString);
-
-    /// <inheritdoc />
-    public override async Task<HashSet<string>> GetTableNamesAsync()
-    {
-        await using var connection = Dialect.CreateConnection();
-        await connection.OpenAsync();
-        var names = await connection.QueryAsync<string>(
-            "SELECT name FROM sys.tables WHERE name IN ('challenges', 'challenge_rate_windows');");
-        return names.ToHashSet();
-    }
-
-    /// <inheritdoc />
-    public override async Task<HashSet<string>> GetIndexNamesAsync()
-    {
-        await using var connection = Dialect.CreateConnection();
-        await connection.OpenAsync();
-        var names = await connection.QueryAsync<string>("""
-            SELECT i.name FROM sys.indexes i
-            JOIN sys.tables t ON i.object_id = t.object_id
-            WHERE t.name IN ('challenges', 'challenge_rate_windows') AND i.name IS NOT NULL;
-            """);
-        return names.ToHashSet();
-    }
-}
-
 /// <summary>xUnit collection tying every PostgreSQL test class in this project to one shared
 /// <see cref="PostgresChallengeFixture"/> container instance.</summary>
 [CollectionDefinition(Name)]
@@ -316,13 +265,4 @@ public sealed class PostgresChallengesCollection : ICollectionFixture<PostgresCh
 {
     /// <summary>The collection name test classes reference via <c>[Collection(Name)]</c>.</summary>
     public const string Name = "Postgres Challenges";
-}
-
-/// <summary>xUnit collection tying every SQL Server test class in this project to one shared
-/// <see cref="SqlServerChallengeFixture"/> container instance.</summary>
-[CollectionDefinition(Name)]
-public sealed class SqlServerChallengesCollection : ICollectionFixture<SqlServerChallengeFixture>
-{
-    /// <summary>The collection name test classes reference via <c>[Collection(Name)]</c>.</summary>
-    public const string Name = "SqlServer Challenges";
 }

@@ -115,8 +115,3 @@ public abstract class ContentReadTests(ContentEngineFixture fixture)
 [Collection(PostgresContentCollection.Name)]
 [Trait("Category", "Integration")]
 public sealed class PostgresContentReadTests(PostgresContentFixture fixture) : ContentReadTests(fixture);
-
-
-[Collection(SqlServerContentCollection.Name)]
-[Trait("Category", "Integration")]
-public sealed class SqlServerContentReadTests(SqlServerContentFixture fixture) : ContentReadTests(fixture);

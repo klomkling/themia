@@ -23,13 +23,10 @@ public sealed class NotificationsDeliveryOptionsMigration : Migration
         // rewrites existing rows nor changes what they mean: NULL is "this message set no options",
         // which is true of every row written before today.
         IfDatabase("postgresql").Delegate(() => AddColumnIfMissing(qualified: true));
-        IfDatabase("sqlserver").Delegate(() => AddColumnIfMissing(qualified: true));
 
-        IfDatabase(p =>
-                !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
+        IfDatabase(p => !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.Notifications supports only PostgreSQL and SQL Server. The active " +
+                "Themia.Notifications supports only PostgreSQL. The active " +
                 "database provider is not supported; add a migration branch for it."));
     }
 
@@ -37,7 +34,6 @@ public sealed class NotificationsDeliveryOptionsMigration : Migration
     public override void Down()
     {
         IfDatabase("postgresql").Delegate(() => Delete.Column(ColumnName).FromTable(TableName).InSchema(SchemaName));
-        IfDatabase("sqlserver").Delegate(() => Delete.Column(ColumnName).FromTable(TableName).InSchema(SchemaName));
     }
 
     private void AddColumnIfMissing(bool qualified)

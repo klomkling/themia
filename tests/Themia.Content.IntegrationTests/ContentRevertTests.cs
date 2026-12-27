@@ -89,8 +89,3 @@ public abstract class ContentRevertTests(ContentEngineFixture fixture)
 [Collection(PostgresContentCollection.Name)]
 [Trait("Category", "Integration")]
 public sealed class PostgresContentRevertTests(PostgresContentFixture fixture) : ContentRevertTests(fixture);
-
-
-[Collection(SqlServerContentCollection.Name)]
-[Trait("Category", "Integration")]
-public sealed class SqlServerContentRevertTests(SqlServerContentFixture fixture) : ContentRevertTests(fixture);

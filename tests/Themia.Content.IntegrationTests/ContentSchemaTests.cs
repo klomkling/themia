@@ -35,8 +35,3 @@ public abstract class ContentSchemaTests(ContentEngineFixture fixture)
 [Collection(PostgresContentCollection.Name)]
 [Trait("Category", "Integration")]
 public sealed class PostgresContentSchemaTests(PostgresContentFixture fixture) : ContentSchemaTests(fixture);
-
-
-[Collection(SqlServerContentCollection.Name)]
-[Trait("Category", "Integration")]
-public sealed class SqlServerContentSchemaTests(SqlServerContentFixture fixture) : ContentSchemaTests(fixture);

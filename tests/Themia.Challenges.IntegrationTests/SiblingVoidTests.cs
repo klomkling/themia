@@ -169,14 +169,4 @@ public abstract class SiblingVoidTests
         }
     }
 
-    /// <summary>SQL Server execution of <see cref="SiblingVoidTests"/>.</summary>
-    [Collection(SqlServerChallengesCollection.Name)]
-    [Trait("Category", "Integration")]
-    public sealed class SqlServerSiblingVoidTests : SiblingVoidTests
-    {
-        /// <summary>Creates the suite over the shared <see cref="SqlServerChallengeFixture"/> container.</summary>
-        public SqlServerSiblingVoidTests(SqlServerChallengeFixture fixture) : base(fixture)
-        {
-        }
-    }
 }

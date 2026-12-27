@@ -1,16 +1,12 @@
 using System.Data.Common;
 using Dapper;
-using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
-using Testcontainers.MsSql;
 using Testcontainers.PostgreSql;
 using Themia.Conversations.DependencyInjection;
 using Themia.Conversations.PostgreSql;
-using Themia.Conversations.SqlServer;
 using Themia.Data.Migrations;
 using Themia.Data.Migrations.PostgreSql;
-using Themia.Data.Migrations.SqlServer;
 using Xunit;
 
 namespace Themia.Conversations.IntegrationTests;
@@ -232,82 +228,4 @@ public sealed class PostgresConversationCollection : ICollectionFixture<Postgres
 {
     /// <summary>The collection name test classes reference.</summary>
     public const string Name = "Postgres Conversations";
-}
-
-/// <summary>SQL Server: one container for every SQL Server test class.</summary>
-public sealed class SqlServerConversationFixture : ConversationEngineFixture
-{
-    private readonly MsSqlContainer container = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest").Build();
-
-    /// <inheritdoc />
-    public override IMigrationEngineAdapter MigrationAdapter => SqlServerMigrationEngine.Adapter;
-
-    /// <inheritdoc />
-    protected override async Task<string> StartContainerAsync()
-    {
-        await container.StartAsync();
-        return container.GetConnectionString();
-    }
-
-    /// <inheritdoc />
-    protected override async Task StopContainerAsync() => await container.DisposeAsync();
-
-    /// <inheritdoc />
-    protected override void RegisterEngine(IServiceCollection services, string connectionString) =>
-        services.AddThemiaConversationsSqlServer(connectionString);
-
-    /// <inheritdoc />
-    protected override string TryLockConversationSql => "SET LOCK_TIMEOUT 0; SELECT 1 FROM conversations WITH (UPDLOCK, ROWLOCK) WHERE id = @Id;";
-
-    /// <inheritdoc />
-    protected override bool IsLockNotAvailable(DbException exception) => exception is SqlException { Number: 1222 }; // lock request time out
-
-    /// <inheritdoc />
-    public override async Task<string> CreateFreshDatabaseAsync()
-    {
-        var name = "fresh_" + Guid.NewGuid().ToString("N");
-        await ExecuteAsync($"CREATE DATABASE {name};");
-        return new SqlConnectionStringBuilder(ConnectionString) { InitialCatalog = name, Pooling = false }.ConnectionString;
-    }
-
-    /// <inheritdoc />
-    public override string Quote(string identifier) => "[" + identifier + "]";
-
-    /// <inheritdoc />
-    public override IReadOnlyList<string> PartialStateSql() =>
-    [
-        "DROP INDEX ix_conversation_attachment_uploads_conversation ON conversation_attachment_uploads;",
-        "ALTER TABLE conversation_attachment_uploads ALTER COLUMN [tenant_id] NVARCHAR(64) COLLATE Latin1_General_CI_AS NOT NULL;",
-        "ALTER TABLE conversation_attachment_uploads ALTER COLUMN [storage_key] NVARCHAR(300) COLLATE Latin1_General_CI_AS NOT NULL;",
-    ];
-
-
-    /// <inheritdoc />
-    public override DbConnection Connect(string connectionString) => new SqlConnection(connectionString);
-
-    /// <inheritdoc />
-    public override string IndexExistsSql => "SELECT CASE WHEN EXISTS (SELECT 1 FROM sys.indexes WHERE name = @Name) THEN 1 ELSE 0 END;";
-
-    /// <inheritdoc />
-    public override string? CollationSql => "SELECT collation_name FROM sys.columns WHERE object_id = OBJECT_ID(@t) AND name = @c;";
-
-    /// <inheritdoc />
-    public override Task<bool> TableExistsAsync(string name) =>
-        ScalarAsync<bool>("SELECT CASE WHEN EXISTS (SELECT 1 FROM sys.tables WHERE name = @Name) THEN 1 ELSE 0 END;", new { Name = name });
-
-    /// <inheritdoc />
-    public override Task<bool> IndexExistsAsync(string name) =>
-        ScalarAsync<bool>("SELECT CASE WHEN EXISTS (SELECT 1 FROM sys.indexes WHERE name = @Name) THEN 1 ELSE 0 END;", new { Name = name });
-
-    /// <inheritdoc />
-    public override Task<bool> ForeignKeyExistsAsync(string name) =>
-        ScalarAsync<bool>("SELECT CASE WHEN EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = @Name) THEN 1 ELSE 0 END;", new { Name = name });
-}
-
-/// <summary>Ties every SQL Server test class to one <see cref="SqlServerConversationFixture"/>.</summary>
-[CollectionDefinition(Name)]
-public sealed class SqlServerConversationCollection : ICollectionFixture<SqlServerConversationFixture>
-{
-    /// <summary>The collection name test classes reference.</summary>
-    public const string Name = "SqlServer Conversations";
 }

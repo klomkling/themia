@@ -58,7 +58,7 @@ public class ConnectionFactoryTests
     [InlineData((MigrationEngine)999)]
     public void ConnectionFactory_RejectsAnUnsupportedEngineEagerly(MigrationEngine engine)
     {
-        // Themia.Scheduling supports PostgreSQL and SQL Server only, and says so at REGISTRATION —
+        // Themia.Scheduling supports PostgreSQL only, and says so at REGISTRATION —
         // not later, from inside a lazily-invoked delegate, where an operator would meet it as a
         // failure of the first job instead of a failure to start.
         Assert.Throws<NotSupportedException>(

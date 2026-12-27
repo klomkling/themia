@@ -14,16 +14,10 @@ public enum SequenceEngine
     /// </summary>
     /// <remarks>
     /// <c>Enum.IsDefined</c> returns true for the default of any enum whose first member is 0, so an
-    /// engine at 0 makes "unset" indistinguishable from "explicitly chosen". An app on SQL Server that
-    /// set only the connection string would then pass startup validation and fail at the first
-    /// allocation, with the PostgreSQL driver parsing a SQL Server connection string — precisely the
-    /// deferred failure eager validation exists to prevent.
+    /// engine at 0 makes "unset" indistinguishable from "explicitly chosen".
     /// </remarks>
     Unspecified = 0,
 
     /// <summary>PostgreSQL.</summary>
     Postgres = 1,
-
-    /// <summary>Microsoft SQL Server.</summary>
-    SqlServer = 3,
 }

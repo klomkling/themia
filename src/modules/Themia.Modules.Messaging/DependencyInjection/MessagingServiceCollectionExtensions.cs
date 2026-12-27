@@ -23,7 +23,7 @@ public static class MessagingServiceCollectionExtensions
     /// <see cref="DrainSignal{TRow}"/>, and the shared <c>OutboxDrainer</c> hosted service. Requires
     /// <c>AddThemiaMessagingIdentity(...)</c> to already be registered: <c>MessageOutboxStore</c> stamps that
     /// identity on every message it originates. The adopter must ALSO register a provider dialect via
-    /// <c>AddThemiaMessaging{PostgreSql|SqlServer}(...)</c>, an <see cref="IOutboxDispatcher{TRow}"/>
+    /// <c>AddThemiaMessagingPostgreSql(...)</c>, an <see cref="IOutboxDispatcher{TRow}"/>
     /// that delivers messages, and a framework data peer (EF with <c>modelBuilder.ApplyThemiaMessaging()</c>,
     /// or Dapper); then run <c>MessagingModule.InitializeAsync</c> to apply the schema migration.
     /// </summary>
@@ -96,7 +96,7 @@ public static class MessagingServiceCollectionExtensions
     /// </summary>
     /// <remarks>
     /// <b>Registration order matters, for two independent reasons.</b> Call
-    /// <c>AddThemiaDapper{Postgres|SqlServer}(...)</c> (and the provider's messaging dialect, e.g.
+    /// <c>AddThemiaDapperPostgres(...)</c> (and the provider's messaging dialect, e.g.
     /// <c>AddThemiaMessagingPostgreSql(...)</c>) BEFORE this method, for the Dapper peer. ALSO call
     /// <see cref="AddThemiaMessagingModule"/> BEFORE this method, for <see cref="MessagingModuleOptions"/>
     /// and the outbox dialect that <see cref="InboxPurgeService"/> resolves — without it, a receive-only host
@@ -117,7 +117,7 @@ public static class MessagingServiceCollectionExtensions
 
         MessagingRegistrationGuards.RequireRegistered<IDapperConnectionContext>(
             services,
-            "AddThemiaMessagingInbox requires the Dapper data peer: register AddThemiaDapper{Postgres|SqlServer}(...) "
+            "AddThemiaMessagingInbox requires the Dapper data peer: register AddThemiaDapperPostgres(...) "
             + "BEFORE calling AddThemiaMessagingInbox. The inbox is not supported on the EF peer because admission must "
             + "commit inside the caller's transaction, and Themia.Framework.Data.EFCore exposes no ambient connection.");
 

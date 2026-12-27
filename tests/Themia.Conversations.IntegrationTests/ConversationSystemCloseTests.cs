@@ -151,8 +151,3 @@ public abstract class ConversationSystemCloseTests(ConversationEngineFixture fix
 [Collection(PostgresConversationCollection.Name)]
 [Trait("Category", "Integration")]
 public sealed class PostgresConversationSystemCloseTests(PostgresConversationFixture fixture) : ConversationSystemCloseTests(fixture);
-
-
-[Collection(SqlServerConversationCollection.Name)]
-[Trait("Category", "Integration")]
-public sealed class SqlServerConversationSystemCloseTests(SqlServerConversationFixture fixture) : ConversationSystemCloseTests(fixture);

@@ -5,7 +5,7 @@ namespace Themia.Modules.Identity.Migrations;
 
 /// <summary>Adds <c>identity.roles.level</c>, the role's rank 1 (highest) to 5, defaulting to 5 so existing roles
 /// become the lowest level until the app sets them. Forward-only addition after the refresh-token schema.
-/// PostgreSQL and SQL Server only.</summary>
+/// PostgreSQL only.</summary>
 [Migration(202610230001, "Themia.Identity: add roles.level smallint (1..5, default 5)")]
 public sealed class AddRoleLevelMigration : Migration
 {
@@ -21,16 +21,12 @@ public sealed class AddRoleLevelMigration : Migration
             return;
         }
 
-        IfDatabase("postgresql", "sqlserver").Delegate(AddColumn);
-        // 'identity' is a reserved keyword in SQL Server — the schema qualifier must be bracketed.
+        IfDatabase("postgresql").Delegate(AddColumn);
         IfDatabase("postgresql").Delegate(() => AddCheck(SchemaName));
-        IfDatabase("sqlserver").Delegate(() => AddCheck($"[{SchemaName}]"));
 
-        IfDatabase(p =>
-                !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
+        IfDatabase(p => !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.Identity supports only PostgreSQL and SQL Server. The active database provider " +
+                "Themia.Identity supports only PostgreSQL. The active database provider " +
                 "is not supported; add a migration branch for it."));
     }
 
@@ -44,7 +40,6 @@ public sealed class AddRoleLevelMigration : Migration
     public override void Down()
     {
         IfDatabase("postgresql").Delegate(() => DropCheck(SchemaName));
-        IfDatabase("sqlserver").Delegate(() => DropCheck($"[{SchemaName}]"));
         Delete.Column("level").FromTable("roles").InSchema(SchemaName);
     }
 

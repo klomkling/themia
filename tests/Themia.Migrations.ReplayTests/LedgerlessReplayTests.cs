@@ -1,9 +1,7 @@
 using System.Data.Common;
 using System.Reflection;
 using Dapper;
-using Microsoft.Data.SqlClient;
 using Npgsql;
-using Testcontainers.MsSql;
 using Testcontainers.PostgreSql;
 using Themia.Data.Migrations;
 using Xunit;
@@ -113,27 +111,6 @@ public sealed class PostgresLedgerlessReplayTests : LedgerlessReplayTestsBase, I
 
     protected override string TableExistsSql =>
         "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = 'data_protection_keys'";
-
-    public Task InitializeAsync() => container.StartAsync();
-
-    public Task DisposeAsync() => container.DisposeAsync().AsTask();
-}
-
-public sealed class SqlServerLedgerlessReplayTests : LedgerlessReplayTestsBase, IAsyncLifetime
-{
-    private readonly MsSqlContainer container =
-        new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-CU14-ubuntu-22.04").WithCleanUp(true).Build();
-
-    protected override MigrationEngine Engine => MigrationEngine.SqlServer;
-
-    protected override string ConnectionString => container.GetConnectionString();
-
-    protected override DbConnection CreateConnection() => new SqlConnection(ConnectionString);
-
-    protected override string Quote(string identifier) => $"[{identifier}]";
-
-    protected override string TableExistsSql =>
-        "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'data_protection_keys'";
 
     public Task InitializeAsync() => container.StartAsync();
 

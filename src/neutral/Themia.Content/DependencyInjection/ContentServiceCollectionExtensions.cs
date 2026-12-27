@@ -11,8 +11,7 @@ public static class ContentServiceCollectionExtensions
     /// <summary>
     /// Registers validated <see cref="ContentOptions"/>, <see cref="TimeProvider.System"/> (unless one is registered),
     /// logging, <see cref="IContentPageService"/> and <see cref="IContentPageImporter"/>. Does not register a dialect —
-    /// call one of <c>AddThemiaContentPostgres</c> or
-    /// <c>AddThemiaContentSqlServer</c>, in either order.
+    /// call <c>AddThemiaContentPostgres</c>, in either order.
     /// </summary>
     /// <remarks>The dialect is checked when <see cref="IContentPageService"/> is first resolved, not here, so every
     /// registration order works and a missing engine still fails loudly.</remarks>
@@ -34,16 +33,16 @@ public static class ContentServiceCollectionExtensions
 
         services.TryAddSingleton<IContentPageService>(provider => new ContentPageService(
             provider.GetService<IContentPageDialect>() ?? throw new InvalidOperationException(
-                "No IContentPageDialect is registered. Call AddThemiaContentPostgres or " +
-                "AddThemiaContentSqlServer as well as AddThemiaContent."),
+                "No IContentPageDialect is registered. Call AddThemiaContentPostgres " +
+                "as well as AddThemiaContent."),
             provider.GetRequiredService<ContentOptions>(),
             provider.GetRequiredService<TimeProvider>(),
             provider.GetRequiredService<ILogger<ContentPageService>>()));
 
         services.TryAddSingleton<IContentPageImporter>(provider => new ContentPageImporter(
             provider.GetService<IContentPageDialect>() ?? throw new InvalidOperationException(
-                "No IContentPageDialect is registered. Call AddThemiaContentPostgres or " +
-                "AddThemiaContentSqlServer as well as AddThemiaContent."),
+                "No IContentPageDialect is registered. Call AddThemiaContentPostgres " +
+                "as well as AddThemiaContent."),
             provider.GetRequiredService<ContentOptions>(),
             provider.GetRequiredService<ILogger<ContentPageImporter>>()));
 

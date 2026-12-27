@@ -46,9 +46,8 @@ public static class DapperDataServiceCollectionExtensions
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton<ICurrentUserAccessor, NullCurrentUserAccessor>();
         services.TryAddScoped<IDataFilterScope, DataFilterScope>();
-        // Default SQLSTATE-based unique-violation detection (PostgreSQL). The SQL Server engine
-        // package replaces this with a SqlException.Number-based interpreter, since SqlClient does not
-        // surface a usable SqlState. TryAdd keeps the engine package's prior replacement, if any.
+        // Default SQLSTATE-based unique-violation detection (PostgreSQL). TryAdd keeps any custom
+        // interpreter registered prior to this call.
         services.TryAddSingleton<ISqlExceptionInterpreter, SqlStateUniqueConstraintInterpreter>();
         services.AddScoped<DapperConnectionContext>();
         services.AddScoped<IDapperConnectionContext>(sp => sp.GetRequiredService<DapperConnectionContext>());

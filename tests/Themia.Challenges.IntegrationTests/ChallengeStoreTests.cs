@@ -306,14 +306,4 @@ public abstract class ChallengeStoreTests
         }
     }
 
-    /// <summary>SQL Server execution of <see cref="ChallengeStoreTests"/>.</summary>
-    [Collection(SqlServerChallengesCollection.Name)]
-    [Trait("Category", "Integration")]
-    public sealed class SqlServerChallengeStoreTests : ChallengeStoreTests
-    {
-        /// <summary>Creates the suite over the shared <see cref="SqlServerChallengeFixture"/> container.</summary>
-        public SqlServerChallengeStoreTests(SqlServerChallengeFixture fixture) : base(fixture)
-        {
-        }
-    }
 }

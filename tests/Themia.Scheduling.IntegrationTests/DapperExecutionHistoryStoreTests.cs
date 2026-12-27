@@ -1,8 +1,6 @@
 using System.Data.Common;
-using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Logging.Abstractions;
 using Npgsql;
-using Testcontainers.MsSql;
 using Testcontainers.PostgreSql;
 using Themia.Data.Migrations;
 using Themia.Quartz;
@@ -222,26 +220,6 @@ public sealed class PostgresDapperExecutionHistoryStoreTests
     protected override string ConnectionString => container.GetConnectionString();
 
     protected override DbConnection CreateConnection() => new NpgsqlConnection(ConnectionString);
-
-    public async Task InitializeAsync()
-    {
-        await container.StartAsync();
-        SchedulingSchema.Migrate(Engine, ConnectionString);
-    }
-
-    public Task DisposeAsync() => container.DisposeAsync().AsTask();
-}
-
-public sealed class SqlServerDapperExecutionHistoryStoreTests
-    : DapperExecutionHistoryStoreTestsBase, IAsyncLifetime
-{
-    private readonly MsSqlContainer container = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-CU14-ubuntu-22.04").WithCleanUp(true).Build();
-
-    protected override MigrationEngine Engine => MigrationEngine.SqlServer;
-
-    protected override string ConnectionString => container.GetConnectionString();
-
-    protected override DbConnection CreateConnection() => new SqlConnection(ConnectionString);
 
     public async Task InitializeAsync()
     {

@@ -1,7 +1,6 @@
 using System.Text.RegularExpressions;
 using Themia.Challenges;
 using Themia.Challenges.PostgreSql;
-using Themia.Challenges.SqlServer;
 using Xunit;
 
 namespace Themia.Challenges.Tests;
@@ -17,8 +16,7 @@ namespace Themia.Challenges.Tests;
 /// it reaches a real database.
 /// </summary>
 /// <remarks>
-/// <see cref="AllDialects"/> carries <see cref="PostgresChallengeDialect"/> and
-/// <see cref="SqlServerChallengeDialect"/>.
+/// <see cref="AllDialects"/> carries <see cref="PostgresChallengeDialect"/>.
 /// </remarks>
 public class ChallengeDialectContractTests
 {
@@ -50,7 +48,6 @@ public class ChallengeDialectContractTests
         // Never opened by this theory (it only inspects SQL text properties), so an unreachable host
         // is fine here.
         yield return new object[] { new PostgresChallengeDialect("Host=localhost;Database=themia_challenges_test") };
-        yield return new object[] { new SqlServerChallengeDialect("Server=localhost;Database=themia_challenges_test") };
     }
 
     [Theory]

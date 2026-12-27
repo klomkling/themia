@@ -14,22 +14,12 @@ public sealed class NotificationsPurgeIndexMigration : Migration
     /// <inheritdoc />
     public override void Up()
     {
-        // Replay-safe (coord #0078). No engine here supports CREATE INDEX IF NOT EXISTS across the board —
-        // PostgreSQL does, SQL Server does not — so existence is checked before the statement is
-        // enqueued. The check is per engine to match the quoted schema-qualified table identifiers.
+        // Replay-safe (coord #0078): existence is checked before the statement is enqueued.
         IfDatabase("postgresql").Delegate(() =>
         {
             if (!Schema.Schema(SchemaName).Table("outbox_messages").Index(IndexName).Exists())
             {
                 Execute.Sql($"CREATE INDEX {IndexName} ON \"{SchemaName}\".\"outbox_messages\" (status, sent_at);");
-            }
-        });
-
-        IfDatabase("sqlserver").Delegate(() =>
-        {
-            if (!Schema.Schema(SchemaName).Table("outbox_messages").Index(IndexName).Exists())
-            {
-                Execute.Sql($"CREATE INDEX {IndexName} ON [{SchemaName}].[outbox_messages] (status, sent_at);");
             }
         });
     }
@@ -38,6 +28,5 @@ public sealed class NotificationsPurgeIndexMigration : Migration
     public override void Down()
     {
         IfDatabase("postgresql").Execute.Sql("DROP INDEX \"notifications\".ix_outbox_purge;");
-        IfDatabase("sqlserver").Execute.Sql("DROP INDEX ix_outbox_purge ON [notifications].[outbox_messages];");
     }
 }

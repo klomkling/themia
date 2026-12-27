@@ -19,6 +19,5 @@
     <!-- Shared conformance base + PdfPostgresFixture. -->
     <ProjectReference Include="../Themia.Modules.Pdf.IntegrationTests/Themia.Modules.Pdf.IntegrationTests.csproj" />
     <ProjectReference Include="../../src/framework/Themia.Framework.Data.EFCore.PostgreSql/Themia.Framework.Data.EFCore.PostgreSql.csproj" />
-    <ProjectReference Include="../../src/framework/Themia.Framework.Data.EFCore.SqlServer/Themia.Framework.Data.EFCore.SqlServer.csproj" />
   </ItemGroup>
 </Project>

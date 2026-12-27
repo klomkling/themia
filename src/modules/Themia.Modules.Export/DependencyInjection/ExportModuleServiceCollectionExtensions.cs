@@ -71,12 +71,9 @@ public static class ExportModuleServiceCollectionExtensions
                 case DatabaseProviderNames.Postgres:
                     db.UseNpgsql(connectionString);
                     break;
-                case DatabaseProviderNames.SqlServer:
-                    db.UseSqlServer(connectionString);
-                    break;
                 default:
                     throw new NotSupportedException(
-                        $"Themia.Export supports PostgreSQL and SQL Server; provider '{provider.ProviderName}' is not supported.");
+                        $"Themia.Export supports PostgreSQL; provider '{provider.ProviderName}' is not supported.");
             }
 
             db.UseSnakeCaseNamingConvention();

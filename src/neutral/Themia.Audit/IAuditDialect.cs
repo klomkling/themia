@@ -5,7 +5,7 @@ namespace Themia.Audit;
 /// <summary>
 /// Per-database strategy: supplies a connection and every DB-specific SQL statement
 /// <see cref="AuditStoreEngine"/> runs against <c>themia_audit_events</c>. Implemented once per
-/// provider package (<c>Themia.Audit.PostgreSql</c>/<c>.MySql</c>/<c>.SqlServer</c>). Public so an
+/// provider package (<c>Themia.Audit.PostgreSql</c>). Public so an
 /// adopter on an engine Themia does not ship can supply one without forking — the same seam as
 /// <c>IExceptionalSqlDialect</c> and <c>ISequenceDialect</c>.
 /// </summary>
@@ -20,8 +20,8 @@ public interface IAuditDialect
 
     /// <summary>
     /// Inserts one row and yields the generated <c>id</c>. Each engine retrieves its identity value its
-    /// own way (<c>RETURNING id</c> on PostgreSQL, <c>OUTPUT INSERTED.id</c> on SQL Server, a trailing
-    /// <c>SELECT LAST_INSERT_ID()</c> on MySQL), so this is never one portable statement across engines.
+    /// own way (<c>RETURNING id</c> on PostgreSQL, a trailing <c>SELECT LAST_INSERT_ID()</c> on MySQL),
+    /// so this is never one portable statement across engines.
     /// </summary>
     string InsertSql { get; }
 

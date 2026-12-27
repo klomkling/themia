@@ -8,9 +8,6 @@ namespace Themia.Framework.Data.Abstractions.Exceptions;
 /// <remarks>
 /// The default <see cref="SqlStateUniqueConstraintInterpreter"/> covers any driver that populates the
 /// ANSI <c>SQLSTATE</c> on <see cref="System.Data.Common.DbException"/> (PostgreSQL/Npgsql <c>23505</c>).
-/// SQL Server's <c>Microsoft.Data.SqlClient</c> does not surface a
-/// usable <c>SqlState</c> for engine errors, so its provider package registers an implementation that
-/// matches the native error numbers (2627 / 2601).
 /// </remarks>
 public interface ISqlExceptionInterpreter
 {

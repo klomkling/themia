@@ -2,7 +2,6 @@ using System.Data.Common;
 using Dapper;
 using FluentMigrator.Runner;
 using FluentMigrator.Runner.VersionTableInfo;
-using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Themia.Content.Migrations;
@@ -88,19 +87,5 @@ public sealed class PostgresContentCategoryUpgradeTests(PostgresContentFixture f
         var name = "fresh_" + Guid.NewGuid().ToString("N");
         await ExecuteAsync(fixture.ConnectionString, $"CREATE DATABASE {name};");
         return new NpgsqlConnectionStringBuilder(fixture.ConnectionString) { Database = name, Pooling = false }.ConnectionString;
-    }
-}
-
-[Collection(SqlServerContentCollection.Name)]
-[Trait("Category", "Integration")]
-public sealed class SqlServerContentCategoryUpgradeTests(SqlServerContentFixture fixture) : ContentCategoryUpgradeTests(fixture)
-{
-    protected override DbConnection Connect(string connectionString) => new SqlConnection(connectionString);
-
-    protected override async Task<string> CreateFreshDatabaseAsync()
-    {
-        var name = "fresh_" + Guid.NewGuid().ToString("N");
-        await ExecuteAsync(fixture.ConnectionString, $"CREATE DATABASE {name};");
-        return new SqlConnectionStringBuilder(fixture.ConnectionString) { InitialCatalog = name, Pooling = false }.ConnectionString;
     }
 }

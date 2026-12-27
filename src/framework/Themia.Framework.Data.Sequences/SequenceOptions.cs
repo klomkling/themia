@@ -45,7 +45,7 @@ public sealed class SequenceOptions
         {
             throw new InvalidOperationException(
                 $"SequenceOptions.Engine is not a supported engine ({(int)Engine}). Themia sequences "
-                + "support PostgreSQL and SQL Server. Set SequenceOptions.Dialect to run "
+                + "support PostgreSQL. Set SequenceOptions.Dialect to run "
                 + "against another engine.");
         }
     }

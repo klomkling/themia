@@ -9,10 +9,8 @@ namespace Themia.Modules.Identity.Migrations;
 /// lockout) now fails with <c>ConcurrencyException</c> instead of writing old values back.
 /// </summary>
 /// <remarks>
-/// <b>Cost.</b> <c>NOT NULL DEFAULT 0</c> is a metadata-only change on PostgreSQL 11+. On SQL Server it is
-/// online and metadata-only on Enterprise and a size-of-data update (under a schema-modification lock) on
-/// Standard, so schedule it for a quiet window on a large <c>identity.users</c>. Existing rows start at 0;
-/// no backfill is needed.
+/// <b>Cost.</b> <c>NOT NULL DEFAULT 0</c> is a metadata-only change on PostgreSQL 11+. Existing rows start
+/// at 0; no backfill is needed.
 /// </remarks>
 [Migration(202611060001, "Themia.Identity: add users.concurrency_version bigint (not null, default 0)")]
 public sealed class UserConcurrencyVersionMigration : Migration
@@ -28,15 +26,13 @@ public sealed class UserConcurrencyVersionMigration : Migration
             return;
         }
 
-        IfDatabase("postgresql", "sqlserver").Delegate(() =>
+        IfDatabase("postgresql").Delegate(() =>
             Alter.Table("users").InSchema(SchemaName)
                 .AddColumn("concurrency_version").AsInt64().NotNullable().WithDefaultValue(0));
 
-        IfDatabase(p =>
-                !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
+        IfDatabase(p => !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.Identity supports only PostgreSQL and SQL Server. The active database provider " +
+                "Themia.Identity supports only PostgreSQL. The active database provider " +
                 "is not supported; add a migration branch for it."));
     }
 

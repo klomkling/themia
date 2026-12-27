@@ -596,8 +596,3 @@ public abstract class ConversationServiceTests(ConversationEngineFixture fixture
 [Collection(PostgresConversationCollection.Name)]
 [Trait("Category", "Integration")]
 public sealed class PostgresConversationServiceTests(PostgresConversationFixture fixture) : ConversationServiceTests(fixture);
-
-
-[Collection(SqlServerConversationCollection.Name)]
-[Trait("Category", "Integration")]
-public sealed class SqlServerConversationServiceTests(SqlServerConversationFixture fixture) : ConversationServiceTests(fixture);

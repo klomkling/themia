@@ -1,9 +1,7 @@
 using System.Data.Common;
 using System.Reflection;
 using Dapper;
-using Microsoft.Data.SqlClient;
 using Npgsql;
-using Testcontainers.MsSql;
 using Testcontainers.PostgreSql;
 using Themia.Data.Migrations;
 using Xunit;
@@ -38,9 +36,7 @@ public abstract class MigrationReplayTestsBase
     protected abstract DbConnection CreateConnection();
 
     /// <summary>
-    /// Every assembly that ships migrations and supports both PostgreSQL and SQL Server. What is
-    /// engine-independent here is the ledger, and what is engine-sensitive is the guards — both are
-    /// exercised by the pair below.
+    /// Every assembly that ships migrations and supports PostgreSQL.
     /// </summary>
     public static readonly string[] AssemblyNames =
     [
@@ -172,34 +168,6 @@ public sealed class PostgresMigrationReplayTests : MigrationReplayTestsBase, IAs
 
     protected override string DataProtectionTableExistsSql =>
         "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = 'data_protection_keys'";
-
-    public Task InitializeAsync() => container.StartAsync();
-
-    public Task DisposeAsync() => container.DisposeAsync().AsTask();
-}
-
-public sealed class SqlServerMigrationReplayTests : MigrationReplayTestsBase, IAsyncLifetime
-{
-    private readonly MsSqlContainer container =
-        new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-CU14-ubuntu-22.04").WithCleanUp(true).Build();
-
-    protected override MigrationEngine Engine => MigrationEngine.SqlServer;
-
-    protected override string ConnectionString => container.GetConnectionString();
-
-    protected override DbConnection CreateConnection() => new SqlConnection(ConnectionString);
-
-    protected override string Quote(string identifier) => $"[{identifier}]";
-
-    protected override string SharedVersionInfoExistsSql =>
-        "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'VersionInfo'";
-
-    protected override string CreateSharedVersionInfoSql =>
-        "IF OBJECT_ID('VersionInfo') IS NULL CREATE TABLE VersionInfo (Version bigint NOT NULL, "
-        + "AppliedOn datetime NULL, Description nvarchar(1024) NULL)";
-
-    protected override string DataProtectionTableExistsSql =>
-        "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'data_protection_keys'";
 
     public Task InitializeAsync() => container.StartAsync();
 

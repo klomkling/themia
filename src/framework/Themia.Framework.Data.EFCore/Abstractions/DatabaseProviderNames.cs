@@ -9,9 +9,4 @@ public static class DatabaseProviderNames
     /// Identifier used for PostgreSQL database providers.
     /// </summary>
     public const string Postgres = "postgres";
-
-    /// <summary>
-    /// Identifier used for SQL Server database providers.
-    /// </summary>
-    public const string SqlServer = "sqlserver";
 }

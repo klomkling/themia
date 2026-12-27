@@ -3,7 +3,7 @@ using FluentMigrator.Builders.Create.Table;
 
 namespace Themia.Content.Migrations;
 
-/// <summary>Creates <c>content_pages</c> and <c>content_page_revisions</c> on PostgreSQL and SQL Server.</summary>
+/// <summary>Creates <c>content_pages</c> and <c>content_page_revisions</c> on PostgreSQL.</summary>
 /// <remarks>
 /// <para><b>Literal table names on every engine, never <c>InSchema(...)</c></b> — see <c>ChallengeSchemaMigration</c>.</para>
 /// <para><b>No tenant column.</b> Content is platform-level for both consumers (coord #0130).</para>
@@ -31,13 +31,10 @@ public sealed class ContentSchemaMigration : Migration
         }
 
         IfDatabase("postgresql").Delegate(() => CreateTables(c => c.AsDateTimeOffset()));
-        IfDatabase("sqlserver").Delegate(() => CreateTables(c => c.AsDateTimeOffset()));
 
-        IfDatabase(p =>
-                !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
+        IfDatabase(p => !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.Content supports only PostgreSQL and SQL Server. The active database provider is not " +
+                "Themia.Content supports only PostgreSQL. The active database provider is not " +
                 "supported; add a migration branch for it."));
     }
 

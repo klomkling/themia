@@ -4,7 +4,7 @@ using FluentMigrator;
 namespace Themia.Modules.Identity.Migrations;
 
 /// <summary>Creates <c>identity.otp_login_challenges</c>, the short-lived store behind the passwordless phone-code
-/// login, on PostgreSQL and SQL Server. Additive: nothing else reads or writes it unless the adopter calls
+/// login, on PostgreSQL. Additive: nothing else reads or writes it unless the adopter calls
 /// <c>AddThemiaIdentityOtpLogin</c>. No foreign key to <c>users</c>: a decoy challenge for a phone with no account has
 /// no user.</summary>
 [Migration(202610170001, "Themia.Identity: create identity.otp_login_challenges")]
@@ -21,13 +21,11 @@ public sealed class OtpLoginChallengesMigration : Migration
             return;
         }
 
-        IfDatabase("postgresql", "sqlserver").Delegate(CreateChallenges);
+        IfDatabase("postgresql").Delegate(CreateChallenges);
 
-        IfDatabase(p =>
-                !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
+        IfDatabase(p => !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.Identity supports only PostgreSQL and SQL Server. The active database provider " +
+                "Themia.Identity supports only PostgreSQL. The active database provider " +
                 "is not supported; add a migration branch for it."));
     }
 

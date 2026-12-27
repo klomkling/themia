@@ -15,7 +15,7 @@ namespace Themia.Modules.Identity.Dapper;
 /// <remarks>
 /// One module per data peer since the engine split (coord #0058). A single module could only register the
 /// engine-agnostic core, which on Dapper would mean entity mappings never contributed to the Dapper registry — silently, until a query failed.
-/// The <see cref="MigrationEngine"/> constructor argument is the DATABASE (PostgreSQL / SQL Server) and is
+/// The <see cref="MigrationEngine"/> constructor argument is the DATABASE (PostgreSQL) and is
 /// orthogonal to the peer; it stays explicit because the data layers expose no uniform engine signal.
 /// <para>
 /// <b>Configure this module AFTER the Dapper peer registration.</b> <see cref="ConfigureServices"/>

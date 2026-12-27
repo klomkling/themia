@@ -5,7 +5,7 @@ namespace Themia.Modules.Identity.Migrations;
 
 /// <summary>Adds <c>identity.refresh_tokens.successor_ciphertext</c>, a nullable column that holds, only while the refresh reuse grace is on,
 /// the successor's raw token encrypted under a key derived from the rotated token's own raw value. Forward-only, nullable, no index, no
-/// default: existing rows and a deployment that never enables the grace are unaffected. PostgreSQL and SQL Server only.</summary>
+/// default: existing rows and a deployment that never enables the grace are unaffected. PostgreSQL only.</summary>
 [Migration(202610310001, "Themia.Identity: add refresh_tokens.successor_ciphertext (nullable)")]
 public sealed class AddRefreshTokenSuccessorCiphertextMigration : Migration
 {
@@ -20,14 +20,12 @@ public sealed class AddRefreshTokenSuccessorCiphertextMigration : Migration
             return;
         }
 
-        IfDatabase("postgresql", "sqlserver").Delegate(() =>
+        IfDatabase("postgresql").Delegate(() =>
             Alter.Table("refresh_tokens").InSchema(SchemaName).AddColumn("successor_ciphertext").AsString(256).Nullable());
 
-        IfDatabase(p =>
-                !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase) &&
-                !p.StartsWith("SqlServer", StringComparison.OrdinalIgnoreCase))
+        IfDatabase(p => !p.StartsWith("Postgres", StringComparison.OrdinalIgnoreCase))
             .Delegate(() => throw new NotSupportedException(
-                "Themia.Identity supports only PostgreSQL and SQL Server. The active database provider " +
+                "Themia.Identity supports only PostgreSQL. The active database provider " +
                 "is not supported; add a migration branch for it."));
     }
 

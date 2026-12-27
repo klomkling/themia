@@ -1,7 +1,5 @@
 using System.Diagnostics;
-using Microsoft.Data.SqlClient;
 using Npgsql;
-using Testcontainers.MsSql;
 using Testcontainers.PostgreSql;
 using Xunit;
 
@@ -283,41 +281,6 @@ public class MigrationLockPostgresTests : MigrationLockTestsBase, IAsyncLifetime
         await using var command = connection.CreateCommand();
         // CREATE DATABASE takes no parameters; the name is a test-local constant, not external input.
         command.CommandText = $"CREATE DATABASE {database}";
-        await command.ExecuteNonQueryAsync();
-    }
-
-    public async Task InitializeAsync() => await container.StartAsync();
-
-    public async Task DisposeAsync() => await container.DisposeAsync();
-}
-
-[Trait("Category", "Integration")]
-public class MigrationLockSqlServerTests : MigrationLockTestsBase, IAsyncLifetime
-{
-    private readonly MsSqlContainer container =
-        new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-CU14-ubuntu-22.04").Build();
-
-    protected override MigrationEngine Engine => MigrationEngine.SqlServer;
-
-    protected override string ConnectionString => container.GetConnectionString();
-
-    protected override string ConnectionStringFor(string database) =>
-        new SqlConnectionStringBuilder(ConnectionString) { InitialCatalog = database }.ConnectionString;
-
-    /// <summary>
-    /// <c>sp_getapplock</c> carries its own <c>@LockTimeout</c> and reports a lapsed wait as return code -1,
-    /// not as an error, so there is no engine exception to attach. Null is therefore the correct — and
-    /// asserted — outcome: a non-null cause here would mean the wait ended by some other route (the driver
-    /// severing the command), which is the failure this test exists to catch.
-    /// </summary>
-    protected override void AssertServerEnforcedTheWait(Exception? cause) => Assert.Null(cause);
-
-    protected override async Task CreateDatabaseAsync(string database)
-    {
-        await using var connection = new SqlConnection(ConnectionString);
-        await connection.OpenAsync();
-        await using var command = connection.CreateCommand();
-        command.CommandText = $"IF DB_ID('{database}') IS NULL CREATE DATABASE [{database}]";
         await command.ExecuteNonQueryAsync();
     }
 

@@ -112,8 +112,3 @@ public abstract class ContentConcurrencyTests(ContentEngineFixture fixture)
 [Collection(PostgresContentCollection.Name)]
 [Trait("Category", "Integration")]
 public sealed class PostgresContentConcurrencyTests(PostgresContentFixture fixture) : ContentConcurrencyTests(fixture);
-
-
-[Collection(SqlServerContentCollection.Name)]
-[Trait("Category", "Integration")]
-public sealed class SqlServerContentConcurrencyTests(SqlServerContentFixture fixture) : ContentConcurrencyTests(fixture);

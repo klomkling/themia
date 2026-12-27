@@ -23,7 +23,7 @@ namespace Themia.Data.Migrations;
 /// runner's own connections and are unaffected — only another *instance* contends.
 ///
 /// The engine-specific SQL lives in each <see cref="IMigrationEngineAdapter"/>
-/// (<c>Themia.Data.Migrations.{PostgreSql,SqlServer}</c>); this class owns the orchestration
+/// (<c>Themia.Data.Migrations.PostgreSql</c>); this class owns the orchestration
 /// (open, acquire, run, release) plus the pure key-derivation helpers those adapters share.
 /// </remarks>
 internal static class MigrationLock
@@ -33,9 +33,6 @@ internal static class MigrationLock
     /// reasons on the same server.
     /// </summary>
     private const string KeyNamespace = "themia:data:migrations:";
-
-    /// <summary>Prefix for string-named locks (SQL Server). Kept short.</summary>
-    private const string TextKeyPrefix = "themia_migrate_";
 
     /// <summary>
     /// Extra client-side headroom over the lock timeout, so the *server* enforces the wait and reports a
@@ -299,12 +296,4 @@ internal static class MigrationLock
     /// </remarks>
     internal static long NumericKey(string scope) =>
         BinaryPrimitives.ReadInt64LittleEndian(SHA256.HashData(Encoding.UTF8.GetBytes(scope)));
-
-    /// <summary>
-    /// Derives the string lock name for SQL Server's <c>sp_getapplock</c>.
-    /// 31 characters. Stable across processes for the same reason as
-    /// <see cref="NumericKey"/>.
-    /// </summary>
-    internal static string TextKey(string scope) =>
-        TextKeyPrefix + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(scope)).AsSpan(0, 8)).ToLowerInvariant();
 }
