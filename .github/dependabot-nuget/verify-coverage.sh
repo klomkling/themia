@@ -14,6 +14,14 @@ for p in Manifest.csproj Manifest.Tooling.csproj; do
   dotnet restore "$p" --nologo >/dev/null
 done
 
+# Reject item-transform PackageReference elements (e.g. Include="@(PackageVersion)"): Dependabot's
+# NuGet parser marks those IsTopLevel=false and silently skips them under default allowed-updates
+# (direct only), causing weekly runs to finish green while checking zero packages.
+if grep -En '<PackageReference[^>]*Include="@\(' Manifest.csproj Manifest.Tooling.csproj; then
+  echo "::error::Dependabot manifest uses an item-transform PackageReference (@(...)). List literal PackageReference elements instead so Dependabot marks them IsTopLevel=true."
+  exit 1
+fi
+
 union=$(for p in Manifest.csproj Manifest.Tooling.csproj; do
   dotnet restore "$p" --nologo >/dev/null
   dotnet msbuild "$p" -getItem:PackageReference -nologo | python3 -c \
