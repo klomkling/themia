@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging.Abstractions;
 using Themia.ETax;
@@ -108,7 +109,8 @@ public sealed class TaxAbbV1RenderTests
         var second = await renderer.RenderAsync(doc);
 
         Assert.Equal(first.Pdf, second.Pdf);
-        Assert.Contains("ใบกำกับภาษีอย่างย่อ", data.DataJson, StringComparison.Ordinal);
+        using (var json = JsonDocument.Parse(data.DataJson))
+            Assert.Equal("ใบกำกับภาษีอย่างย่อ/ใบเสร็จรับเงิน", json.RootElement.GetProperty("titleTh").GetString());
 
         var text = ExtractAllText(first.Pdf);
         var cleaned = StripControlChars(text);
