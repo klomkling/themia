@@ -85,7 +85,7 @@
     <!-- Framework.Data.Dapper: SqlKata query builder -->
     <PackageVersion Include="SqlKata" Version="4.0.1" />
     <!-- Exceptional (0.3.0): raw Npgsql driver + FluentMigrator schema + System.Text.Json store -->
-    <PackageVersion Include="Npgsql" Version="10.0.3" />
+    <PackageVersion Include="Npgsql" Version="10.0.4" />
     <PackageVersion Include="FluentMigrator" Version="8.0.1" />
     <!-- Reference only the provider runner Themia supports (PostgreSQL) instead of the
          FluentMigrator.Runner meta-package: it drags in unused providers (Db2/Oracle/Hana/…), and the
@@ -129,12 +129,12 @@
     <PackageVersion Include="Verify.SourceGenerators" Version="2.5.0" />
     <PackageVersion Include="coverlet.collector" Version="10.0.1" />
     <!-- Framework.Data.EFCore (Tier 3): EF Core 10 + Npgsql provider + snake_case naming -->
-    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.9" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.9" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.9" />
-    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.16" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
     <PackageVersion Include="EFCore.NamingConventions" Version="10.0.1" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.9" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
     <!-- WebAuthn / passkeys (coord: passkey work). MIT — verified on the PUBLISHED package, not just
          the GitHub LICENSE file: licenseExpression=MIT on 4.0.1 and every 5.0.0-preview. Re-check on
          bump; ImageSharp v4 kept an Apache-2.0 repo while the NuGet package went commercial (#0101).
