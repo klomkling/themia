@@ -154,7 +154,7 @@ public sealed class ExportJobTests : IClassFixture<ExportDbFixture>
 
         // The definition cancels the context token mid-run, then fails. The failure path uses
         // CancellationToken.None, so Failed must still persist (the run is never orphaned in Running).
-        await job.Execute(FakeJobContext.WithRunId(id, cts.Token));
+        await job.Execute(FakeJobContext.WithRunId(id, cts.Token), cts.Token);
 
         await using var read = fixture.NewContext();
         using (BackgroundTenantScope.Begin(new TenantId("acme")))
