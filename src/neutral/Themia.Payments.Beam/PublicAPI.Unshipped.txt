@@ -98,3 +98,27 @@ static Themia.Payments.Beam.BeamOptions.CheckoutHostFor(Themia.Payments.Beam.Bea
 Themia.Payments.Beam.BeamOptions.EffectiveCheckoutHosts() -> System.Collections.Generic.IReadOnlyList<string!>!
 Themia.Payments.Beam.BeamOptions.IsAllowedCheckoutUrl(System.Uri? url) -> bool
 Themia.Payments.Beam.BeamOptions.TryValidateCheckoutUrl(string? rawUrl, out System.Uri? validatedUri) -> bool
+Themia.Payments.Beam.BeamPaymentLink.<Clone>$() -> Themia.Payments.Beam.BeamPaymentLink!
+Themia.Payments.Beam.BeamPaymentLink.Deconstruct(out string! Id, out System.Uri! Url, out Themia.Payments.Beam.BeamPaymentLinkStatus Status, out Themia.Payments.Money Amount, out string? ReferenceId, out System.DateTimeOffset? ExpiresAt) -> void
+Themia.Payments.Beam.BeamPaymentLink.Equals(Themia.Payments.Beam.BeamPaymentLink? other) -> bool
+Themia.Payments.Beam.BeamPaymentLinkRequest.<Clone>$() -> Themia.Payments.Beam.BeamPaymentLinkRequest!
+Themia.Payments.Beam.BeamPaymentLinkRequest.BeamPaymentLinkRequest() -> void
+Themia.Payments.Beam.BeamPaymentLinkRequest.Equals(Themia.Payments.Beam.BeamPaymentLinkRequest? other) -> bool
+Themia.Payments.Beam.BeamSlipVerification.<Clone>$() -> Themia.Payments.Beam.BeamSlipVerification!
+Themia.Payments.Beam.BeamSlipVerification.Deconstruct(out string! ChargeId, out Themia.Payments.Beam.BeamSlipVerificationResult Result) -> void
+Themia.Payments.Beam.BeamSlipVerification.Equals(Themia.Payments.Beam.BeamSlipVerification? other) -> bool
+override Themia.Payments.Beam.BeamPaymentLink.Equals(object? obj) -> bool
+override Themia.Payments.Beam.BeamPaymentLink.GetHashCode() -> int
+override Themia.Payments.Beam.BeamPaymentLink.ToString() -> string!
+override Themia.Payments.Beam.BeamPaymentLinkRequest.Equals(object? obj) -> bool
+override Themia.Payments.Beam.BeamPaymentLinkRequest.GetHashCode() -> int
+override Themia.Payments.Beam.BeamPaymentLinkRequest.ToString() -> string!
+override Themia.Payments.Beam.BeamSlipVerification.Equals(object? obj) -> bool
+override Themia.Payments.Beam.BeamSlipVerification.GetHashCode() -> int
+override Themia.Payments.Beam.BeamSlipVerification.ToString() -> string!
+static Themia.Payments.Beam.BeamPaymentLink.operator !=(Themia.Payments.Beam.BeamPaymentLink? left, Themia.Payments.Beam.BeamPaymentLink? right) -> bool
+static Themia.Payments.Beam.BeamPaymentLink.operator ==(Themia.Payments.Beam.BeamPaymentLink? left, Themia.Payments.Beam.BeamPaymentLink? right) -> bool
+static Themia.Payments.Beam.BeamPaymentLinkRequest.operator !=(Themia.Payments.Beam.BeamPaymentLinkRequest? left, Themia.Payments.Beam.BeamPaymentLinkRequest? right) -> bool
+static Themia.Payments.Beam.BeamPaymentLinkRequest.operator ==(Themia.Payments.Beam.BeamPaymentLinkRequest? left, Themia.Payments.Beam.BeamPaymentLinkRequest? right) -> bool
+static Themia.Payments.Beam.BeamSlipVerification.operator !=(Themia.Payments.Beam.BeamSlipVerification? left, Themia.Payments.Beam.BeamSlipVerification? right) -> bool
+static Themia.Payments.Beam.BeamSlipVerification.operator ==(Themia.Payments.Beam.BeamSlipVerification? left, Themia.Payments.Beam.BeamSlipVerification? right) -> bool

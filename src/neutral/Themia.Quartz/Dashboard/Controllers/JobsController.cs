@@ -1,7 +1,6 @@
 ﻿using HandlebarsDotNet;
 using Microsoft.AspNetCore.Mvc;
 using Quartz;
-using Quartz.Impl.Matchers;
 using Themia.Quartz;
 using Themia.Quartz.Dashboard.Helpers;
 using Themia.Quartz.Dashboard.Models;
@@ -77,7 +76,7 @@ namespace Themia.Quartz.Dashboard.Controllers
             var jobDataMap = new JobDataMapModel() { Template = JobDataMapItemTemplate };
 
             job.GroupList = (await Scheduler.GetJobGroupNames()).GroupArray();
-            job.Group = SchedulerConstants.DefaultGroup;
+            job.Group = JobKey.DefaultGroup;
             job.TypeList = Services.Cache.JobTypes;
 
             ViewBag.EnableEdit = EnableEdit;
@@ -90,7 +89,7 @@ namespace Themia.Quartz.Dashboard.Controllers
         {
             if (!EnsureValidKey(name, group)) return BadRequest();
 
-            var jobKey = JobKey.Create(name, group);
+            var jobKey = new JobKey(name, group);
             var job = await GetJobDetail(jobKey);
             var jobDataMap = new JobDataMapModel() { Template = JobDataMapItemTemplate };
 
@@ -117,7 +116,7 @@ namespace Themia.Quartz.Dashboard.Controllers
 
             if (result.Success)
             {
-                var jobKey = JobKey.Create(name, group);
+                var jobKey = new JobKey(name, group);
                 var jobData = jobDataMap.GetQuartzJobDataMap();
                 if (username != null)
                 {
@@ -138,7 +137,7 @@ namespace Themia.Quartz.Dashboard.Controllers
         {
             if (!EnsureValidKey(name, group)) return BadRequest();
 
-            var jobKey = JobKey.Create(name, group);
+            var jobKey = new JobKey(name, group);
             var job = await GetJobDetail(jobKey);
 
             var jobModel = new JobPropertiesViewModel() { };
@@ -193,13 +192,13 @@ namespace Themia.Quartz.Dashboard.Controllers
 
             if (result.Success)
             {
-                IJobDetail BuildJob(JobBuilder builder)
+                IJobDetail BuildJob(JobBuilder<IJob> builder)
                 {
                     return builder
                         .OfType(Type.GetType(jobModel.Type, true))
                         .WithIdentity(jobModel.JobName, jobModel.Group)
                         .WithDescription(jobModel.Description)
-                        .SetJobData(jobData)
+                        .UsingJobData(jobData)
                         .RequestRecovery(jobModel.Recovery)
                         .StoreDurably(jobModel.Durable)
                         .DisallowConcurrentExecution(!jobModel.Concurrent)
@@ -209,18 +208,18 @@ namespace Themia.Quartz.Dashboard.Controllers
 
                 if (jobModel.IsNew)
                 {
-                    await Scheduler.AddJob(BuildJob(JobBuilder.Create().StoreDurably()), replace: false);
+                    await Scheduler.AddJob(BuildJob(JobBuilder.Create().StoreDurably()));
                 }
                 else
                 {
-                    var oldJob = await GetJobDetail(JobKey.Create(jobModel.OldJobName, jobModel.OldGroup));
+                    var oldJob = await GetJobDetail(new JobKey(jobModel.OldJobName, jobModel.OldGroup));
                     await Scheduler.UpdateJob(oldJob.Key, BuildJob(oldJob.GetJobBuilder()));
                 }
 
                 if (trigger)
                 {
                     var username = User.FindFirstValue(ClaimTypes.NameIdentifier);
-                    var jobKey = JobKey.Create(jobModel.JobName, jobModel.Group);
+                    var jobKey = new JobKey(jobModel.JobName, jobModel.Group);
                     if (username != null)
                     {
                         var jobTrigger = JobControllerUtils.CreateAdHocTrigger(username, jobKey, jobData);
@@ -262,7 +261,7 @@ namespace Themia.Quartz.Dashboard.Controllers
             {
                 var triggers = await Scheduler.GetTriggersOfJob(key);
 
-                var nextFires = triggers.Select(x => x.GetNextFireTimeUtc()?.UtcDateTime).ToArray();
+                var nextFires = triggers.Select(x => x.NextFireTimeUtc?.UtcDateTime).ToArray();
 
                 list.Add(new
                 {

@@ -89,3 +89,19 @@ Themia.Framework.Data.Abstractions.UnitOfWork.IUnitOfWork.ExecuteInTransactionAs
 Themia.Framework.Data.Abstractions.UnitOfWork.IUnitOfWork.SaveChangesAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
 Themia.Framework.Data.Abstractions.Connections.IAmbientConnectionAccessor
 Themia.Framework.Data.Abstractions.Connections.IAmbientConnectionAccessor.TryGetAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<(System.Data.Common.DbConnection! Connection, System.Data.Common.DbTransaction! Transaction)?>!
+Themia.Framework.Data.Abstractions.Paging.PagedResult<T>.<Clone>$() -> Themia.Framework.Data.Abstractions.Paging.PagedResult<T>!
+Themia.Framework.Data.Abstractions.Paging.PagedResult<T>.Deconstruct(out System.Collections.Generic.IReadOnlyList<T>! Items, out long Total, out int? Skip, out int? Take) -> void
+Themia.Framework.Data.Abstractions.Paging.PagedResult<T>.Equals(Themia.Framework.Data.Abstractions.Paging.PagedResult<T>? other) -> bool
+Themia.Framework.Data.Abstractions.Specifications.OrderExpression<T>.<Clone>$() -> Themia.Framework.Data.Abstractions.Specifications.OrderExpression<T>!
+Themia.Framework.Data.Abstractions.Specifications.OrderExpression<T>.Deconstruct(out System.Linq.Expressions.Expression<System.Func<T, object?>!>! KeySelector, out bool Descending) -> void
+Themia.Framework.Data.Abstractions.Specifications.OrderExpression<T>.Equals(Themia.Framework.Data.Abstractions.Specifications.OrderExpression<T>? other) -> bool
+override Themia.Framework.Data.Abstractions.Paging.PagedResult<T>.Equals(object? obj) -> bool
+override Themia.Framework.Data.Abstractions.Paging.PagedResult<T>.GetHashCode() -> int
+override Themia.Framework.Data.Abstractions.Paging.PagedResult<T>.ToString() -> string!
+override Themia.Framework.Data.Abstractions.Specifications.OrderExpression<T>.Equals(object? obj) -> bool
+override Themia.Framework.Data.Abstractions.Specifications.OrderExpression<T>.GetHashCode() -> int
+override Themia.Framework.Data.Abstractions.Specifications.OrderExpression<T>.ToString() -> string!
+static Themia.Framework.Data.Abstractions.Paging.PagedResult<T>.operator !=(Themia.Framework.Data.Abstractions.Paging.PagedResult<T>? left, Themia.Framework.Data.Abstractions.Paging.PagedResult<T>? right) -> bool
+static Themia.Framework.Data.Abstractions.Paging.PagedResult<T>.operator ==(Themia.Framework.Data.Abstractions.Paging.PagedResult<T>? left, Themia.Framework.Data.Abstractions.Paging.PagedResult<T>? right) -> bool
+static Themia.Framework.Data.Abstractions.Specifications.OrderExpression<T>.operator !=(Themia.Framework.Data.Abstractions.Specifications.OrderExpression<T>? left, Themia.Framework.Data.Abstractions.Specifications.OrderExpression<T>? right) -> bool
+static Themia.Framework.Data.Abstractions.Specifications.OrderExpression<T>.operator ==(Themia.Framework.Data.Abstractions.Specifications.OrderExpression<T>? left, Themia.Framework.Data.Abstractions.Specifications.OrderExpression<T>? right) -> bool

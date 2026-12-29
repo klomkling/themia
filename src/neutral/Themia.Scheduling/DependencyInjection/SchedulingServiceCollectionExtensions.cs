@@ -63,13 +63,19 @@ public static class SchedulingServiceCollectionExtensions
 
         services.AddQuartz(q =>
         {
-            q.SchedulerName = options.SchedulerName;
-
-            q.SchedulerId = options.InstanceId;
+            q.ConfigureScheduler(s =>
+            {
+                s.InstanceName = options.SchedulerName;
+                s.InstanceId = options.InstanceId;
+            });
 
             q.UsePersistentStore(store =>
             {
-                store.UseProperties = true;
+                store.ConfigureStore(s =>
+                {
+                    s.StoreJobDataAsStrings = true;
+                    s.TablePrefix = "quartz.qrtz_";
+                });
                 store.UseSystemTextJsonSerializer();
 
                 if (options.UseClustering)
@@ -83,7 +89,6 @@ public static class SchedulingServiceCollectionExtensions
                         store.UsePostgres(ado =>
                         {
                             ado.ConnectionString = connectionString;
-                            ado.TablePrefix = "quartz.qrtz_";
                         });
                         break;
 
@@ -98,10 +103,7 @@ public static class SchedulingServiceCollectionExtensions
             // A scheduler plugin rather than a bare job listener: the plugin's Initialize sets the
             // listener name and self-registers, and its Start resolves the execution-history store — the
             // lifecycle it is written for.
-            q.SetProperty(
-                "quartz.plugin.recentHistory.type",
-                $"{typeof(Themia.Quartz.ExecutionHistoryPlugin).FullName}, "
-                + $"{typeof(Themia.Quartz.ExecutionHistoryPlugin).Assembly.GetName().Name}");
+            q.AddPlugin<Themia.Quartz.ExecutionHistoryPlugin>("recentHistory");
         });
 
         if (options.UsePersistentExecutionHistory)

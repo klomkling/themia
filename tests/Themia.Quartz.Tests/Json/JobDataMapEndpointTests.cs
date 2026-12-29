@@ -35,11 +35,12 @@ public sealed class JobDataMapEndpointTests : IAsyncDisposable
 
     private static (IHost host, IScheduler scheduler) StartHostSync()
     {
-        var factory = new StdSchedulerFactory(new NameValueCollection
-        {
-            ["quartz.scheduler.instanceName"] = $"JobDataMapTests_{Guid.NewGuid():N}",
-        });
-        var scheduler = factory.GetScheduler().GetAwaiter().GetResult();
+        var scheduler = QuartzSchedulerBuilder.Create()
+            .UseProperties(new NameValueCollection
+            {
+                ["quartz.scheduler.instanceName"] = $"JobDataMapTests_{Guid.NewGuid():N}",
+            })
+            .BuildScheduler().GetAwaiter().GetResult();
         scheduler.Start().GetAwaiter().GetResult();
 
         var host = new HostBuilder()

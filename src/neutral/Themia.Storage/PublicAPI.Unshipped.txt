@@ -129,3 +129,33 @@ Themia.Storage.Local.LocalUrlSigner.Sign(string! key, Themia.Storage.PresignedUr
 Themia.Storage.Local.LocalUrlSigner.TryVerify(string! key, Themia.Storage.PresignedUrlOperation operation, string! token, System.DateTimeOffset now, string! contentDisposition) -> bool
 Themia.Storage.Urls.IStorageUrlService.GetDownloadUrlAsync(string! key, System.TimeSpan lifetime, string! contentDisposition, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Uri!>!
 Themia.Storage.Urls.StorageUrlService.GetDownloadUrlAsync(string! key, System.TimeSpan lifetime, string! contentDisposition, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Uri!>!
+Themia.Storage.PresignedUrlRequest.Deconstruct(out Themia.Storage.PresignedUrlOperation Operation, out System.TimeSpan Expiry, out string? ContentType) -> void
+Themia.Storage.PresignedUrlRequest.Equals(Themia.Storage.PresignedUrlRequest other) -> bool
+Themia.Storage.StorageObjectInfo.<Clone>$() -> Themia.Storage.StorageObjectInfo!
+Themia.Storage.StorageObjectInfo.Deconstruct(out string! Key, out long Length, out string! ContentType, out string? ETag) -> void
+Themia.Storage.StorageObjectInfo.Equals(Themia.Storage.StorageObjectInfo? other) -> bool
+Themia.Storage.StoragePutOptions.Deconstruct(out string! ContentType, out System.Collections.Generic.IReadOnlyDictionary<string!, string!>? Metadata, out bool Overwrite, out Themia.Storage.StorageVisibility Visibility) -> void
+Themia.Storage.StoragePutOptions.Equals(Themia.Storage.StoragePutOptions other) -> bool
+Themia.Storage.StorageReadResult.<Clone>$() -> Themia.Storage.StorageReadResult!
+Themia.Storage.StorageReadResult.Deconstruct(out System.IO.Stream! Content, out string! ContentType, out long Length) -> void
+Themia.Storage.StorageReadResult.Equals(Themia.Storage.StorageReadResult? other) -> bool
+override Themia.Storage.PresignedUrlRequest.GetHashCode() -> int
+override Themia.Storage.StorageObjectInfo.Equals(object? obj) -> bool
+override Themia.Storage.StorageObjectInfo.GetHashCode() -> int
+override Themia.Storage.StorageObjectInfo.ToString() -> string!
+override Themia.Storage.StoragePutOptions.GetHashCode() -> int
+override Themia.Storage.StorageReadResult.Equals(object? obj) -> bool
+override Themia.Storage.StorageReadResult.GetHashCode() -> int
+override Themia.Storage.StorageReadResult.ToString() -> string!
+static Themia.Storage.PresignedUrlRequest.operator !=(Themia.Storage.PresignedUrlRequest left, Themia.Storage.PresignedUrlRequest right) -> bool
+static Themia.Storage.PresignedUrlRequest.operator ==(Themia.Storage.PresignedUrlRequest left, Themia.Storage.PresignedUrlRequest right) -> bool
+static Themia.Storage.StorageObjectInfo.operator !=(Themia.Storage.StorageObjectInfo? left, Themia.Storage.StorageObjectInfo? right) -> bool
+static Themia.Storage.StorageObjectInfo.operator ==(Themia.Storage.StorageObjectInfo? left, Themia.Storage.StorageObjectInfo? right) -> bool
+static Themia.Storage.StoragePutOptions.operator !=(Themia.Storage.StoragePutOptions left, Themia.Storage.StoragePutOptions right) -> bool
+static Themia.Storage.StoragePutOptions.operator ==(Themia.Storage.StoragePutOptions left, Themia.Storage.StoragePutOptions right) -> bool
+static Themia.Storage.StorageReadResult.operator !=(Themia.Storage.StorageReadResult? left, Themia.Storage.StorageReadResult? right) -> bool
+static Themia.Storage.StorageReadResult.operator ==(Themia.Storage.StorageReadResult? left, Themia.Storage.StorageReadResult? right) -> bool
+~override Themia.Storage.PresignedUrlRequest.Equals(object obj) -> bool
+~override Themia.Storage.PresignedUrlRequest.ToString() -> string
+~override Themia.Storage.StoragePutOptions.Equals(object obj) -> bool
+~override Themia.Storage.StoragePutOptions.ToString() -> string

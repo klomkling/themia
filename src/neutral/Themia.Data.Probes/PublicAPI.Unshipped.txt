@@ -12,3 +12,10 @@ Themia.Data.Probes.SchemaVisibilityException.SchemaVisibilityException(string! m
 static Themia.Data.Probes.PostgresSchemaProbe.Probe(System.Data.IDbConnection! connection, string! tableName) -> Themia.Data.Probes.ProbeResult
 Themia.Data.Probes.PostgresSchemaProbeServiceCollectionExtensions
 static Themia.Data.Probes.PostgresSchemaProbeServiceCollectionExtensions.AddPostgresSchemaProbe(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! componentName, System.Func<System.IServiceProvider!, System.Data.IDbConnection!>! connectionFactory, string![]! tables, System.Func<System.IServiceProvider!, bool>? appliesTo = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Themia.Data.Probes.ProbeResult.Deconstruct(out string? ResolvedSchema, out bool PublicCopyExists) -> void
+Themia.Data.Probes.ProbeResult.Equals(Themia.Data.Probes.ProbeResult other) -> bool
+override Themia.Data.Probes.ProbeResult.GetHashCode() -> int
+static Themia.Data.Probes.ProbeResult.operator !=(Themia.Data.Probes.ProbeResult left, Themia.Data.Probes.ProbeResult right) -> bool
+static Themia.Data.Probes.ProbeResult.operator ==(Themia.Data.Probes.ProbeResult left, Themia.Data.Probes.ProbeResult right) -> bool
+~override Themia.Data.Probes.ProbeResult.Equals(object obj) -> bool
+~override Themia.Data.Probes.ProbeResult.ToString() -> string

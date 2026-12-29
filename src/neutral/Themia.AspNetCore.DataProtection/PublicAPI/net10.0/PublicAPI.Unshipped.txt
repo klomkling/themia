@@ -34,3 +34,11 @@ override Themia.AspNetCore.DataProtection.Migrations.DataProtectionKeysCreatedAt
 override Themia.AspNetCore.DataProtection.Migrations.DataProtectionKeysMigration.Down() -> void
 override Themia.AspNetCore.DataProtection.Migrations.DataProtectionKeysMigration.Up() -> void
 static Themia.AspNetCore.DataProtection.DataProtectionBuilderExtensions.PersistKeysToThemia(this Microsoft.AspNetCore.DataProtection.IDataProtectionBuilder! builder, Themia.AspNetCore.DataProtection.IDataProtectionKeyDialect! dialect, Themia.Data.Migrations.MigrationEngine engine, string! connectionString, bool runMigration = true, Themia.Data.Migrations.ThemiaMigrationOptions? migrationOptions = null) -> Microsoft.AspNetCore.DataProtection.IDataProtectionBuilder!
+Themia.AspNetCore.DataProtection.DataProtectionKeyRecord.<Clone>$() -> Themia.AspNetCore.DataProtection.DataProtectionKeyRecord!
+Themia.AspNetCore.DataProtection.DataProtectionKeyRecord.Deconstruct(out long Id, out string? Xml) -> void
+Themia.AspNetCore.DataProtection.DataProtectionKeyRecord.Equals(Themia.AspNetCore.DataProtection.DataProtectionKeyRecord? other) -> bool
+override Themia.AspNetCore.DataProtection.DataProtectionKeyRecord.Equals(object? obj) -> bool
+override Themia.AspNetCore.DataProtection.DataProtectionKeyRecord.GetHashCode() -> int
+override Themia.AspNetCore.DataProtection.DataProtectionKeyRecord.ToString() -> string!
+static Themia.AspNetCore.DataProtection.DataProtectionKeyRecord.operator !=(Themia.AspNetCore.DataProtection.DataProtectionKeyRecord? left, Themia.AspNetCore.DataProtection.DataProtectionKeyRecord? right) -> bool
+static Themia.AspNetCore.DataProtection.DataProtectionKeyRecord.operator ==(Themia.AspNetCore.DataProtection.DataProtectionKeyRecord? left, Themia.AspNetCore.DataProtection.DataProtectionKeyRecord? right) -> bool

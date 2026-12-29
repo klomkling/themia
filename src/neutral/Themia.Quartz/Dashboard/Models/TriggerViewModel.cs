@@ -1,5 +1,4 @@
 ﻿using Quartz;
-using Quartz.Impl.Matchers;
 using Quartz.Impl.Triggers;
 using Themia.Quartz.Dashboard.Helpers;
 using Themia.Quartz.Dashboard.Json;
@@ -10,8 +9,6 @@ using System.Globalization;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
-
-using static Quartz.MisfireInstruction;
 
 namespace Themia.Quartz.Dashboard.Models
 {
@@ -43,25 +40,25 @@ namespace Themia.Quartz.Dashboard.Models
             };
         }
 
-        public void Apply(TriggerBuilder builder, TriggerPropertiesViewModel model)
+        public void Apply(TriggerBuilder<IJob> builder, TriggerPropertiesViewModel model)
         {
             builder.WithCronSchedule(Expression, x =>
             {
                 if (!string.IsNullOrEmpty(TimeZone))
                     x.InTimeZone(TimeZoneInfo.FindSystemTimeZoneById(TimeZone));
 
-                switch (model.MisfireInstruction)
+                switch ((CronTriggerMisfireInstruction)model.MisfireInstruction)
                 {
-                    case InstructionNotSet:
+                    case CronTriggerMisfireInstruction.SmartPolicy:
                         break;
-                    case IgnoreMisfirePolicy:
-                        x.WithMisfireHandlingInstructionIgnoreMisfires();
+                    case CronTriggerMisfireInstruction.IgnoreMisfires:
+                        x.WithMisfireInstruction(CronTriggerMisfireInstruction.IgnoreMisfires);
                         break;
-                    case CronTrigger.DoNothing:
-                        x.WithMisfireHandlingInstructionDoNothing();
+                    case CronTriggerMisfireInstruction.DoNothing:
+                        x.WithMisfireInstruction(CronTriggerMisfireInstruction.DoNothing);
                         break;
-                    case CronTrigger.FireOnceNow:
-                        x.WithMisfireHandlingInstructionFireAndProceed();
+                    case CronTriggerMisfireInstruction.FireAndProceed:
+                        x.WithMisfireInstruction(CronTriggerMisfireInstruction.FireAndProceed);
                         break;
                     default:
                         throw new ArgumentException("Invalid value: " + model.MisfireInstruction, nameof(model.MisfireInstruction));
@@ -146,7 +143,7 @@ namespace Themia.Quartz.Dashboard.Models
             }
         }
 
-        public void Apply(TriggerBuilder builder, TriggerPropertiesViewModel model)
+        public void Apply(TriggerBuilder<IJob> builder, TriggerPropertiesViewModel model)
         {
             builder.WithSimpleSchedule(x =>
             {
@@ -157,24 +154,24 @@ namespace Themia.Quartz.Dashboard.Models
                 else
                     x.WithRepeatCount(RepeatCount.Value);
 
-                switch (model.MisfireInstruction)
+                switch ((SimpleTriggerMisfireInstruction)model.MisfireInstruction)
                 {
-                    case InstructionNotSet:
+                    case SimpleTriggerMisfireInstruction.SmartPolicy:
                         break;
-                    case IgnoreMisfirePolicy:
-                        x.WithMisfireHandlingInstructionIgnoreMisfires();
+                    case SimpleTriggerMisfireInstruction.IgnoreMisfires:
+                        x.WithMisfireInstruction(SimpleTriggerMisfireInstruction.IgnoreMisfires);
                         break;
-                    case SimpleTrigger.FireNow:
-                        x.WithMisfireHandlingInstructionFireNow();
+                    case SimpleTriggerMisfireInstruction.FireNow:
+                        x.WithMisfireInstruction(SimpleTriggerMisfireInstruction.FireNow);
                         break;
-                    case SimpleTrigger.RescheduleNowWithExistingRepeatCount:
-                        x.WithMisfireHandlingInstructionNowWithExistingCount();
+                    case SimpleTriggerMisfireInstruction.NowWithExistingCount:
+                        x.WithMisfireInstruction(SimpleTriggerMisfireInstruction.NowWithExistingCount);
                         break;
-                    case SimpleTrigger.RescheduleNowWithRemainingRepeatCount:
-                        x.WithMisfireHandlingInstructionNowWithRemainingCount();
+                    case SimpleTriggerMisfireInstruction.NowWithRemainingCount:
+                        x.WithMisfireInstruction(SimpleTriggerMisfireInstruction.NowWithRemainingCount);
                         break;
-                    case SimpleTrigger.RescheduleNextWithRemainingCount:
-                        x.WithMisfireHandlingInstructionNextWithExistingCount();
+                    case SimpleTriggerMisfireInstruction.NextWithRemainingCount:
+                        x.WithMisfireInstruction(SimpleTriggerMisfireInstruction.NextWithExistingCount);
                         break;
                     default:
                         throw new ArgumentException("Invalid value: " + model.MisfireInstruction, nameof(model.MisfireInstruction));
@@ -236,7 +233,7 @@ namespace Themia.Quartz.Dashboard.Models
             return model;
         }
 
-        public void Apply(TriggerBuilder builder, TriggerPropertiesViewModel model)
+        public void Apply(TriggerBuilder<IJob> builder, TriggerPropertiesViewModel model)
         {
             builder.WithDailyTimeIntervalSchedule(x =>
             {
@@ -251,18 +248,18 @@ namespace Themia.Quartz.Dashboard.Models
                 x.EndingDailyAt(EndTime.Value.ToTimeOfDay());
                 x.OnDaysOfTheWeek(DaysOfWeek.GetSelected().ToArray());
 
-                switch (model.MisfireInstruction)
+                switch ((DailyTimeIntervalTriggerMisfireInstruction)model.MisfireInstruction)
                 {
-                    case InstructionNotSet:
+                    case DailyTimeIntervalTriggerMisfireInstruction.SmartPolicy:
                         break;
-                    case IgnoreMisfirePolicy:
-                        x.WithMisfireHandlingInstructionIgnoreMisfires();
+                    case DailyTimeIntervalTriggerMisfireInstruction.IgnoreMisfires:
+                        x.WithMisfireInstruction(DailyTimeIntervalTriggerMisfireInstruction.IgnoreMisfires);
                         break;
-                    case DailyTimeIntervalTrigger.DoNothing:
-                        x.WithMisfireHandlingInstructionDoNothing();
+                    case DailyTimeIntervalTriggerMisfireInstruction.DoNothing:
+                        x.WithMisfireInstruction(DailyTimeIntervalTriggerMisfireInstruction.DoNothing);
                         break;
-                    case DailyTimeIntervalTrigger.FireOnceNow:
-                        x.WithMisfireHandlingInstructionFireAndProceed();
+                    case DailyTimeIntervalTriggerMisfireInstruction.FireAndProceed:
+                        x.WithMisfireInstruction(DailyTimeIntervalTriggerMisfireInstruction.FireAndProceed);
                         break;
                     default:
                         throw new ArgumentException("Invalid value: " + model.MisfireInstruction, nameof(model.MisfireInstruction));
@@ -304,7 +301,7 @@ namespace Themia.Quartz.Dashboard.Models
             };
         }
 
-        public void Apply(TriggerBuilder builder, TriggerPropertiesViewModel model)
+        public void Apply(TriggerBuilder<IJob> builder, TriggerPropertiesViewModel model)
         {
             builder.WithCalendarIntervalSchedule(x =>
             {
@@ -315,18 +312,18 @@ namespace Themia.Quartz.Dashboard.Models
                 x.PreserveHourOfDayAcrossDaylightSavings(PreserveHourAcrossDst);
                 x.SkipDayIfHourDoesNotExist(SkipDayIfHourDoesNotExist);
 
-                switch (model.MisfireInstruction)
+                switch ((CalendarIntervalTriggerMisfireInstruction)model.MisfireInstruction)
                 {
-                    case InstructionNotSet:
+                    case CalendarIntervalTriggerMisfireInstruction.SmartPolicy:
                         break;
-                    case IgnoreMisfirePolicy:
-                        x.WithMisfireHandlingInstructionIgnoreMisfires();
+                    case CalendarIntervalTriggerMisfireInstruction.IgnoreMisfires:
+                        x.WithMisfireInstruction(CalendarIntervalTriggerMisfireInstruction.IgnoreMisfires);
                         break;
-                    case CalendarIntervalTrigger.DoNothing:
-                        x.WithMisfireHandlingInstructionDoNothing();
+                    case CalendarIntervalTriggerMisfireInstruction.DoNothing:
+                        x.WithMisfireInstruction(CalendarIntervalTriggerMisfireInstruction.DoNothing);
                         break;
-                    case CalendarIntervalTrigger.FireOnceNow:
-                        x.WithMisfireHandlingInstructionFireAndProceed();
+                    case CalendarIntervalTriggerMisfireInstruction.FireAndProceed:
+                        x.WithMisfireInstruction(CalendarIntervalTriggerMisfireInstruction.FireAndProceed);
                         break;
                     default:
                         throw new ArgumentException("Invalid value: " + model.MisfireInstruction, nameof(model.MisfireInstruction));
@@ -499,10 +496,10 @@ namespace Themia.Quartz.Dashboard.Models
         {
             var standardMisfireInstructions = new Dictionary<int, string>()
             {
-                [IgnoreMisfirePolicy] = "Ignore Misfire Policy",
-                [InstructionNotSet] = "Instruction Not Set",
-                [CronTrigger.FireOnceNow] = "Fire Once Now",
-                [CronTrigger.DoNothing] = "Do Nothing",
+                [(int)CronTriggerMisfireInstruction.IgnoreMisfires] = "Ignore Misfire Policy",
+                [(int)CronTriggerMisfireInstruction.SmartPolicy] = "Instruction Not Set",
+                [(int)CronTriggerMisfireInstruction.FireAndProceed] = "Fire Once Now",
+                [(int)CronTriggerMisfireInstruction.DoNothing] = "Do Nothing",
             };
 
             var validMisfireInstructions = new Dictionary<string, Dictionary<int, string>>()
@@ -512,13 +509,13 @@ namespace Themia.Quartz.Dashboard.Models
                 ["daily"] = standardMisfireInstructions,
                 ["simple"] = new Dictionary<int, string>()
                 {
-                    [IgnoreMisfirePolicy] = "Ignore Misfire Policy",
-                    [InstructionNotSet] = "Instruction Not Set",
-                    [SimpleTrigger.FireNow] = "Fire Now",
-                    [SimpleTrigger.RescheduleNowWithExistingRepeatCount] = "Reschedule Now With Existing Repeat Count",
-                    [SimpleTrigger.RescheduleNowWithRemainingRepeatCount] = "Reschedule Now With Remaining Repeat Count",
-                    [SimpleTrigger.RescheduleNextWithRemainingCount] = "Reschedule Next With Remaining Count",
-                    [SimpleTrigger.RescheduleNextWithExistingCount] = "Reschedule Next With Existing Count",
+                    [(int)SimpleTriggerMisfireInstruction.IgnoreMisfires] = "Ignore Misfire Policy",
+                    [(int)SimpleTriggerMisfireInstruction.SmartPolicy] = "Instruction Not Set",
+                    [(int)SimpleTriggerMisfireInstruction.FireNow] = "Fire Now",
+                    [(int)SimpleTriggerMisfireInstruction.NowWithExistingCount] = "Reschedule Now With Existing Repeat Count",
+                    [(int)SimpleTriggerMisfireInstruction.NowWithRemainingCount] = "Reschedule Now With Remaining Repeat Count",
+                    [(int)SimpleTriggerMisfireInstruction.NextWithRemainingCount] = "Reschedule Next With Remaining Count",
+                    [(int)SimpleTriggerMisfireInstruction.NextWithExistingCount] = "Reschedule Next With Existing Count",
                 },
             };
 
@@ -532,7 +529,7 @@ namespace Themia.Quartz.Dashboard.Models
             var model = new TriggerPropertiesViewModel()
             {
                 TriggerGroupList = (await scheduler.GetTriggerGroupNames()).GroupArray(),
-                TriggerGroup = SchedulerConstants.DefaultGroup,
+                TriggerGroup = TriggerKey.DefaultGroup,
                 JobList = (await scheduler.GetJobKeys(GroupMatcher<JobKey>.AnyGroup())).Select(x => x.ToString()).ToArray(),
                 CalendarNameList = await scheduler.GetCalendarNames(),
             };

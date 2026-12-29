@@ -61,3 +61,11 @@ static Themia.ETax.Withholding.Data.WithholdingCertificateRetentionPurge.PurgeAs
 Themia.ETax.Withholding.Data.WithholdingCertificateRetentionPurge
 Themia.ETax.Withholding.Data.WithholdingCertificateTableMap.IssueDateColumn.get -> string!
 Themia.ETax.Withholding.Data.WithholdingCertificateTableMap.IssueDateColumn.init -> void
+Themia.ETax.Withholding.Data.WithholdingCertificateTableMap.<Clone>$() -> Themia.ETax.Withholding.Data.WithholdingCertificateTableMap!
+Themia.ETax.Withholding.Data.WithholdingCertificateTableMap.Equals(Themia.ETax.Withholding.Data.WithholdingCertificateTableMap? other) -> bool
+Themia.ETax.Withholding.Data.WithholdingCertificateTableMap.WithholdingCertificateTableMap() -> void
+override Themia.ETax.Withholding.Data.WithholdingCertificateTableMap.Equals(object? obj) -> bool
+override Themia.ETax.Withholding.Data.WithholdingCertificateTableMap.GetHashCode() -> int
+override Themia.ETax.Withholding.Data.WithholdingCertificateTableMap.ToString() -> string!
+static Themia.ETax.Withholding.Data.WithholdingCertificateTableMap.operator !=(Themia.ETax.Withholding.Data.WithholdingCertificateTableMap? left, Themia.ETax.Withholding.Data.WithholdingCertificateTableMap? right) -> bool
+static Themia.ETax.Withholding.Data.WithholdingCertificateTableMap.operator ==(Themia.ETax.Withholding.Data.WithholdingCertificateTableMap? left, Themia.ETax.Withholding.Data.WithholdingCertificateTableMap? right) -> bool

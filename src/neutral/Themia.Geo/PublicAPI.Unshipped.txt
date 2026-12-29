@@ -35,3 +35,31 @@ static Themia.Geo.GeoBounds.AroundMetres(Themia.Geo.GeoPoint centre, double metr
 static Themia.Geo.GeoDistance.EquirectangularMetres(Themia.Geo.GeoPoint a, Themia.Geo.GeoPoint b) -> double
 static Themia.Geo.GeoDistance.HaversineMetres(Themia.Geo.GeoPoint a, Themia.Geo.GeoPoint b) -> double
 static Themia.Geo.GeoPoint.TryCreate(double latitude, double longitude, out Themia.Geo.GeoPoint point) -> bool
+Themia.Geo.GeoBounds.Equals(Themia.Geo.GeoBounds other) -> bool
+Themia.Geo.GeoPoint.Equals(Themia.Geo.GeoPoint other) -> bool
+Themia.Geo.GeocodeOptions.<Clone>$() -> Themia.Geo.GeocodeOptions!
+Themia.Geo.GeocodeOptions.Equals(Themia.Geo.GeocodeOptions? other) -> bool
+Themia.Geo.GeocodeOptions.GeocodeOptions() -> void
+Themia.Geo.GeocodeResult.<Clone>$() -> Themia.Geo.GeocodeResult!
+Themia.Geo.GeocodeResult.Deconstruct(out Themia.Geo.GeocodeOutcome Outcome, out Themia.Geo.GeoPoint? Point, out string? ProviderStatus) -> void
+Themia.Geo.GeocodeResult.Equals(Themia.Geo.GeocodeResult? other) -> bool
+override Themia.Geo.GeoBounds.GetHashCode() -> int
+override Themia.Geo.GeoPoint.GetHashCode() -> int
+override Themia.Geo.GeocodeOptions.Equals(object? obj) -> bool
+override Themia.Geo.GeocodeOptions.GetHashCode() -> int
+override Themia.Geo.GeocodeOptions.ToString() -> string!
+override Themia.Geo.GeocodeResult.Equals(object? obj) -> bool
+override Themia.Geo.GeocodeResult.GetHashCode() -> int
+override Themia.Geo.GeocodeResult.ToString() -> string!
+static Themia.Geo.GeoBounds.operator !=(Themia.Geo.GeoBounds left, Themia.Geo.GeoBounds right) -> bool
+static Themia.Geo.GeoBounds.operator ==(Themia.Geo.GeoBounds left, Themia.Geo.GeoBounds right) -> bool
+static Themia.Geo.GeoPoint.operator !=(Themia.Geo.GeoPoint left, Themia.Geo.GeoPoint right) -> bool
+static Themia.Geo.GeoPoint.operator ==(Themia.Geo.GeoPoint left, Themia.Geo.GeoPoint right) -> bool
+static Themia.Geo.GeocodeOptions.operator !=(Themia.Geo.GeocodeOptions? left, Themia.Geo.GeocodeOptions? right) -> bool
+static Themia.Geo.GeocodeOptions.operator ==(Themia.Geo.GeocodeOptions? left, Themia.Geo.GeocodeOptions? right) -> bool
+static Themia.Geo.GeocodeResult.operator !=(Themia.Geo.GeocodeResult? left, Themia.Geo.GeocodeResult? right) -> bool
+static Themia.Geo.GeocodeResult.operator ==(Themia.Geo.GeocodeResult? left, Themia.Geo.GeocodeResult? right) -> bool
+~override Themia.Geo.GeoBounds.Equals(object obj) -> bool
+~override Themia.Geo.GeoBounds.ToString() -> string
+~override Themia.Geo.GeoPoint.Equals(object obj) -> bool
+~override Themia.Geo.GeoPoint.ToString() -> string

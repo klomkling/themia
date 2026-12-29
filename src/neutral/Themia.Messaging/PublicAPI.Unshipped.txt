@@ -119,3 +119,18 @@ Themia.Messaging.Outbox.OutboxDrainerOptions<TRow>.SentRetentionDays.get -> int
 Themia.Messaging.Outbox.OutboxDrainerOptions<TRow>.SentRetentionDays.set -> void
 Themia.Messaging.Inbox.IInboxAdmissionDialect
 Themia.Messaging.Inbox.IInboxAdmissionDialect.TryAdmitAsync(System.Data.Common.DbConnection! connection, System.Data.Common.DbTransaction? transaction, string! origin, System.Guid messageId, string? tenantId, string! type, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<bool>!
+Themia.Messaging.Outbox.ClaimedMessageRow.<Clone>$() -> Themia.Messaging.Outbox.ClaimedMessageRow!
+Themia.Messaging.Outbox.ClaimedMessageRow.Deconstruct(out System.Guid Id, out System.Guid MessageId, out string? TenantId, out string! Type, out string! Payload, out string! Destination, out string! Origin, out string? EntityKey, out long? Version, out string? Headers, out int Attempts) -> void
+Themia.Messaging.Outbox.ClaimedMessageRow.Equals(Themia.Messaging.Outbox.ClaimedMessageRow? other) -> bool
+Themia.Messaging.Outbox.DispatchResult.Deconstruct(out Themia.Messaging.Outbox.DispatchOutcome Outcome, out string? Error, out System.Exception? Exception) -> void
+Themia.Messaging.Outbox.DispatchResult.Equals(Themia.Messaging.Outbox.DispatchResult other) -> bool
+override Themia.Messaging.Outbox.ClaimedMessageRow.Equals(object? obj) -> bool
+override Themia.Messaging.Outbox.ClaimedMessageRow.GetHashCode() -> int
+override Themia.Messaging.Outbox.ClaimedMessageRow.ToString() -> string!
+override Themia.Messaging.Outbox.DispatchResult.GetHashCode() -> int
+static Themia.Messaging.Outbox.ClaimedMessageRow.operator !=(Themia.Messaging.Outbox.ClaimedMessageRow? left, Themia.Messaging.Outbox.ClaimedMessageRow? right) -> bool
+static Themia.Messaging.Outbox.ClaimedMessageRow.operator ==(Themia.Messaging.Outbox.ClaimedMessageRow? left, Themia.Messaging.Outbox.ClaimedMessageRow? right) -> bool
+static Themia.Messaging.Outbox.DispatchResult.operator !=(Themia.Messaging.Outbox.DispatchResult left, Themia.Messaging.Outbox.DispatchResult right) -> bool
+static Themia.Messaging.Outbox.DispatchResult.operator ==(Themia.Messaging.Outbox.DispatchResult left, Themia.Messaging.Outbox.DispatchResult right) -> bool
+~override Themia.Messaging.Outbox.DispatchResult.Equals(object obj) -> bool
+~override Themia.Messaging.Outbox.DispatchResult.ToString() -> string

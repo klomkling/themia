@@ -62,11 +62,9 @@ public sealed class ExportDbFixture : IAsyncLifetime
         var props = new NameValueCollection
         {
             ["quartz.scheduler.instanceName"] = $"export-test-{Guid.NewGuid():N}",
-            ["quartz.jobStore.type"] = "Quartz.Simpl.RAMJobStore, Quartz",
             ["quartz.threadPool.threadCount"] = "1",
         };
-        var factory = new StdSchedulerFactory(props);
-        return await factory.GetScheduler();
+        return await QuartzSchedulerBuilder.Create().UseProperties(props).BuildScheduler();
     }
 
     /// <summary>Wires an <see cref="IExportRequestService"/> over a fresh context: run + schedule stores,
@@ -103,14 +101,14 @@ public sealed class ExportDbFixture : IAsyncLifetime
 /// <summary>An <see cref="ISchedulerFactory"/> that always hands back a single, pre-built scheduler.</summary>
 internal sealed class SingleSchedulerFactory(IScheduler scheduler) : ISchedulerFactory
 {
-    public Task<IScheduler> GetScheduler(CancellationToken cancellationToken = default)
-        => Task.FromResult(scheduler);
+    public ValueTask<IScheduler> GetScheduler(CancellationToken cancellationToken = default)
+        => ValueTask.FromResult(scheduler);
 
-    public Task<IScheduler?> GetScheduler(string schedName, CancellationToken cancellationToken = default)
-        => Task.FromResult<IScheduler?>(scheduler);
+    public ValueTask<IScheduler?> LookupScheduler(string schedName, CancellationToken cancellationToken = default)
+        => ValueTask.FromResult<IScheduler?>(scheduler);
 
-    public Task<IReadOnlyList<IScheduler>> GetAllSchedulers(CancellationToken cancellationToken = default)
-        => Task.FromResult<IReadOnlyList<IScheduler>>([scheduler]);
+    public ValueTask<List<IScheduler>> GetAllSchedulers(CancellationToken cancellationToken = default)
+        => ValueTask.FromResult<List<IScheduler>>([scheduler]);
 }
 
 /// <summary>A keyed export definition that disallows soft-delete (drives the request-service guard tests).</summary>

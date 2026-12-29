@@ -65,3 +65,51 @@ Themia.Modules.Identity.AspNetCore.Authentication.AllowRestrictedSessionAttribut
 Themia.Modules.Identity.AspNetCore.Authentication.AllowRestrictedSessionAttribute.AllowRestrictedSessionAttribute() -> void
 Microsoft.Extensions.DependencyInjection.RestrictedSessionGateExtensions
 static Microsoft.Extensions.DependencyInjection.RestrictedSessionGateExtensions.AddThemiaRestrictedSessionGate(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Themia.Modules.Identity.AspNetCore.Endpoints.LoginRequest.<Clone>$() -> Themia.Modules.Identity.AspNetCore.Endpoints.LoginRequest!
+Themia.Modules.Identity.AspNetCore.Endpoints.LoginRequest.Deconstruct(out string! UserName, out string! Password) -> void
+Themia.Modules.Identity.AspNetCore.Endpoints.LoginRequest.Equals(Themia.Modules.Identity.AspNetCore.Endpoints.LoginRequest? other) -> bool
+Themia.Modules.Identity.AspNetCore.Endpoints.LogoutRequest.<Clone>$() -> Themia.Modules.Identity.AspNetCore.Endpoints.LogoutRequest!
+Themia.Modules.Identity.AspNetCore.Endpoints.LogoutRequest.Deconstruct(out string! RefreshToken, out bool All) -> void
+Themia.Modules.Identity.AspNetCore.Endpoints.LogoutRequest.Equals(Themia.Modules.Identity.AspNetCore.Endpoints.LogoutRequest? other) -> bool
+Themia.Modules.Identity.AspNetCore.Endpoints.OtpStartRequest.<Clone>$() -> Themia.Modules.Identity.AspNetCore.Endpoints.OtpStartRequest!
+Themia.Modules.Identity.AspNetCore.Endpoints.OtpStartRequest.Deconstruct(out string! PhoneNumber) -> void
+Themia.Modules.Identity.AspNetCore.Endpoints.OtpStartRequest.Equals(Themia.Modules.Identity.AspNetCore.Endpoints.OtpStartRequest? other) -> bool
+Themia.Modules.Identity.AspNetCore.Endpoints.OtpStartResponse.<Clone>$() -> Themia.Modules.Identity.AspNetCore.Endpoints.OtpStartResponse!
+Themia.Modules.Identity.AspNetCore.Endpoints.OtpStartResponse.Deconstruct(out System.Guid ChallengeId, out System.DateTimeOffset ExpiresAt) -> void
+Themia.Modules.Identity.AspNetCore.Endpoints.OtpStartResponse.Equals(Themia.Modules.Identity.AspNetCore.Endpoints.OtpStartResponse? other) -> bool
+Themia.Modules.Identity.AspNetCore.Endpoints.OtpVerifyRequest.<Clone>$() -> Themia.Modules.Identity.AspNetCore.Endpoints.OtpVerifyRequest!
+Themia.Modules.Identity.AspNetCore.Endpoints.OtpVerifyRequest.Deconstruct(out System.Guid ChallengeId, out string! Code) -> void
+Themia.Modules.Identity.AspNetCore.Endpoints.OtpVerifyRequest.Equals(Themia.Modules.Identity.AspNetCore.Endpoints.OtpVerifyRequest? other) -> bool
+Themia.Modules.Identity.AspNetCore.Endpoints.RefreshRequest.<Clone>$() -> Themia.Modules.Identity.AspNetCore.Endpoints.RefreshRequest!
+Themia.Modules.Identity.AspNetCore.Endpoints.RefreshRequest.Deconstruct(out string! RefreshToken) -> void
+Themia.Modules.Identity.AspNetCore.Endpoints.RefreshRequest.Equals(Themia.Modules.Identity.AspNetCore.Endpoints.RefreshRequest? other) -> bool
+override Themia.Modules.Identity.AspNetCore.Endpoints.LoginRequest.Equals(object? obj) -> bool
+override Themia.Modules.Identity.AspNetCore.Endpoints.LoginRequest.GetHashCode() -> int
+override Themia.Modules.Identity.AspNetCore.Endpoints.LoginRequest.ToString() -> string!
+override Themia.Modules.Identity.AspNetCore.Endpoints.LogoutRequest.Equals(object? obj) -> bool
+override Themia.Modules.Identity.AspNetCore.Endpoints.LogoutRequest.GetHashCode() -> int
+override Themia.Modules.Identity.AspNetCore.Endpoints.LogoutRequest.ToString() -> string!
+override Themia.Modules.Identity.AspNetCore.Endpoints.OtpStartRequest.Equals(object? obj) -> bool
+override Themia.Modules.Identity.AspNetCore.Endpoints.OtpStartRequest.GetHashCode() -> int
+override Themia.Modules.Identity.AspNetCore.Endpoints.OtpStartRequest.ToString() -> string!
+override Themia.Modules.Identity.AspNetCore.Endpoints.OtpStartResponse.Equals(object? obj) -> bool
+override Themia.Modules.Identity.AspNetCore.Endpoints.OtpStartResponse.GetHashCode() -> int
+override Themia.Modules.Identity.AspNetCore.Endpoints.OtpStartResponse.ToString() -> string!
+override Themia.Modules.Identity.AspNetCore.Endpoints.OtpVerifyRequest.Equals(object? obj) -> bool
+override Themia.Modules.Identity.AspNetCore.Endpoints.OtpVerifyRequest.GetHashCode() -> int
+override Themia.Modules.Identity.AspNetCore.Endpoints.OtpVerifyRequest.ToString() -> string!
+override Themia.Modules.Identity.AspNetCore.Endpoints.RefreshRequest.Equals(object? obj) -> bool
+override Themia.Modules.Identity.AspNetCore.Endpoints.RefreshRequest.GetHashCode() -> int
+override Themia.Modules.Identity.AspNetCore.Endpoints.RefreshRequest.ToString() -> string!
+static Themia.Modules.Identity.AspNetCore.Endpoints.LoginRequest.operator !=(Themia.Modules.Identity.AspNetCore.Endpoints.LoginRequest? left, Themia.Modules.Identity.AspNetCore.Endpoints.LoginRequest? right) -> bool
+static Themia.Modules.Identity.AspNetCore.Endpoints.LoginRequest.operator ==(Themia.Modules.Identity.AspNetCore.Endpoints.LoginRequest? left, Themia.Modules.Identity.AspNetCore.Endpoints.LoginRequest? right) -> bool
+static Themia.Modules.Identity.AspNetCore.Endpoints.LogoutRequest.operator !=(Themia.Modules.Identity.AspNetCore.Endpoints.LogoutRequest? left, Themia.Modules.Identity.AspNetCore.Endpoints.LogoutRequest? right) -> bool
+static Themia.Modules.Identity.AspNetCore.Endpoints.LogoutRequest.operator ==(Themia.Modules.Identity.AspNetCore.Endpoints.LogoutRequest? left, Themia.Modules.Identity.AspNetCore.Endpoints.LogoutRequest? right) -> bool
+static Themia.Modules.Identity.AspNetCore.Endpoints.OtpStartRequest.operator !=(Themia.Modules.Identity.AspNetCore.Endpoints.OtpStartRequest? left, Themia.Modules.Identity.AspNetCore.Endpoints.OtpStartRequest? right) -> bool
+static Themia.Modules.Identity.AspNetCore.Endpoints.OtpStartRequest.operator ==(Themia.Modules.Identity.AspNetCore.Endpoints.OtpStartRequest? left, Themia.Modules.Identity.AspNetCore.Endpoints.OtpStartRequest? right) -> bool
+static Themia.Modules.Identity.AspNetCore.Endpoints.OtpStartResponse.operator !=(Themia.Modules.Identity.AspNetCore.Endpoints.OtpStartResponse? left, Themia.Modules.Identity.AspNetCore.Endpoints.OtpStartResponse? right) -> bool
+static Themia.Modules.Identity.AspNetCore.Endpoints.OtpStartResponse.operator ==(Themia.Modules.Identity.AspNetCore.Endpoints.OtpStartResponse? left, Themia.Modules.Identity.AspNetCore.Endpoints.OtpStartResponse? right) -> bool
+static Themia.Modules.Identity.AspNetCore.Endpoints.OtpVerifyRequest.operator !=(Themia.Modules.Identity.AspNetCore.Endpoints.OtpVerifyRequest? left, Themia.Modules.Identity.AspNetCore.Endpoints.OtpVerifyRequest? right) -> bool
+static Themia.Modules.Identity.AspNetCore.Endpoints.OtpVerifyRequest.operator ==(Themia.Modules.Identity.AspNetCore.Endpoints.OtpVerifyRequest? left, Themia.Modules.Identity.AspNetCore.Endpoints.OtpVerifyRequest? right) -> bool
+static Themia.Modules.Identity.AspNetCore.Endpoints.RefreshRequest.operator !=(Themia.Modules.Identity.AspNetCore.Endpoints.RefreshRequest? left, Themia.Modules.Identity.AspNetCore.Endpoints.RefreshRequest? right) -> bool
+static Themia.Modules.Identity.AspNetCore.Endpoints.RefreshRequest.operator ==(Themia.Modules.Identity.AspNetCore.Endpoints.RefreshRequest? left, Themia.Modules.Identity.AspNetCore.Endpoints.RefreshRequest? right) -> bool

@@ -16,7 +16,7 @@ internal sealed class ExportScheduleJob(
 {
     public const string ScheduleIdKey = "scheduleId";
 
-    public async Task Execute(IJobExecutionContext context)
+    public async ValueTask Execute(IJobExecutionContext context, CancellationToken cancellationToken = default)
     {
         // GetString returns null for a missing key, so a single TryParse covers both missing and malformed.
         var scheduleIdValue = context.MergedJobDataMap.GetString(ScheduleIdKey);
@@ -27,7 +27,7 @@ internal sealed class ExportScheduleJob(
                 $"Export schedule job invoked with missing or malformed '{ScheduleIdKey}' job data ('{scheduleIdValue}').");
         }
 
-        var schedule = await scheduleStore.GetByIdIgnoringTenantAsync(scheduleId, context.CancellationToken).ConfigureAwait(false);
+        var schedule = await scheduleStore.GetByIdIgnoringTenantAsync(scheduleId, cancellationToken).ConfigureAwait(false);
         if (schedule is null)
         {
             logger.LogWarning("Export schedule {ScheduleId} not found; skipping.", scheduleId);
@@ -57,7 +57,7 @@ internal sealed class ExportScheduleJob(
                     schedule.IncludeSoftDeleted,
                     schedule.UserId,
                     schedule.TenantId),
-                context.CancellationToken).ConfigureAwait(false);
+                cancellationToken).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

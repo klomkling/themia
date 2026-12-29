@@ -229,3 +229,133 @@ static Themia.Payments.HostedCheckoutUrl.IsAllowed(System.Uri? url, System.Colle
 static Themia.Payments.HostedCheckoutUrl.IsAllowed(string? rawUrl, System.Collections.Generic.IEnumerable<string!>! allowedHosts) -> bool
 static Themia.Payments.HostedCheckoutUrl.IsValidHost(string? host) -> bool
 static Themia.Payments.HostedCheckoutUrl.TryValidate(string? rawUrl, System.Collections.Generic.IEnumerable<string!>! allowedHosts, out System.Uri? validatedUri) -> bool
+Themia.Payments.Charge.<Clone>$() -> Themia.Payments.Charge!
+Themia.Payments.Charge.Deconstruct(out string! ChargeId, out string! ReferenceId, out Themia.Payments.Money Amount, out Themia.Payments.PaymentStatus Status, out Themia.Payments.PaymentFailure? Failure, out System.DateTimeOffset? CompletedAt) -> void
+Themia.Payments.Charge.Equals(Themia.Payments.Charge? other) -> bool
+Themia.Payments.ChargeCreation.<Clone>$() -> Themia.Payments.ChargeCreation!
+Themia.Payments.ChargeCreation.Deconstruct(out string! ChargeId, out Themia.Payments.PaymentStatus Status, out Themia.Payments.NextAction! Action) -> void
+Themia.Payments.ChargeCreation.Equals(Themia.Payments.ChargeCreation? other) -> bool
+Themia.Payments.ChargeRef.Deconstruct(out string? ProviderChargeId, out string! ReferenceId) -> void
+Themia.Payments.ChargeRef.Equals(Themia.Payments.ChargeRef other) -> bool
+Themia.Payments.CreateChargeRequest.<Clone>$() -> Themia.Payments.CreateChargeRequest!
+Themia.Payments.CreateChargeRequest.CreateChargeRequest() -> void
+Themia.Payments.CreateChargeRequest.Equals(Themia.Payments.CreateChargeRequest? other) -> bool
+Themia.Payments.Money.Equals(Themia.Payments.Money other) -> bool
+Themia.Payments.NextAction.NextAction(Themia.Payments.NextAction! original) -> void
+Themia.Payments.NextAction.None.Equals(Themia.Payments.NextAction.None? other) -> bool
+Themia.Payments.NextAction.None.None() -> void
+Themia.Payments.NextAction.Redirect.Deconstruct(out System.Uri! Url) -> void
+Themia.Payments.NextAction.Redirect.Equals(Themia.Payments.NextAction.Redirect? other) -> bool
+Themia.Payments.NextAction.ShowQr.Deconstruct(out byte[]! ImagePng, out string? RawPayload, out System.DateTimeOffset? Expiry) -> void
+Themia.Payments.NextAction.ShowQr.Equals(Themia.Payments.NextAction.ShowQr? other) -> bool
+Themia.Payments.PaymentEvent.<Clone>$() -> Themia.Payments.PaymentEvent!
+Themia.Payments.PaymentEvent.Deconstruct(out Themia.Payments.PaymentEventType Type, out string? ChargeId, out string? ReferenceId, out Themia.Payments.Money? Amount, out Themia.Payments.PaymentStatus Status, out System.DateTimeOffset OccurredAt, out string! RawJson) -> void
+Themia.Payments.PaymentEvent.Equals(Themia.Payments.PaymentEvent? other) -> bool
+Themia.Payments.PaymentFailure.<Clone>$() -> Themia.Payments.PaymentFailure!
+Themia.Payments.PaymentFailure.Deconstruct(out Themia.Payments.FailureReason Reason, out string! ProviderCode, out string? ProviderMessage) -> void
+Themia.Payments.PaymentFailure.Equals(Themia.Payments.PaymentFailure? other) -> bool
+Themia.Payments.PaymentMethodBand.<Clone>$() -> Themia.Payments.PaymentMethodBand!
+Themia.Payments.PaymentMethodBand.Deconstruct(out long UpToMinorUnitsInclusive, out System.Collections.Generic.IReadOnlyList<Themia.Payments.PaymentMethod>! Methods) -> void
+Themia.Payments.PaymentMethodBand.Equals(Themia.Payments.PaymentMethodBand? other) -> bool
+Themia.Payments.RefundCreation.<Clone>$() -> Themia.Payments.RefundCreation!
+Themia.Payments.RefundCreation.Deconstruct(out string? RefundId, out Themia.Payments.PaymentStatus Status, out Themia.Payments.Money? Amount) -> void
+Themia.Payments.RefundCreation.Equals(Themia.Payments.RefundCreation? other) -> bool
+Themia.Payments.RefundRecord.<Clone>$() -> Themia.Payments.RefundRecord!
+Themia.Payments.RefundRecord.Deconstruct(out string? RefundId, out Themia.Payments.Money Amount, out Themia.Payments.PaymentStatus Status, out System.DateTimeOffset? At, out string? IdempotencyKey) -> void
+Themia.Payments.RefundRecord.Equals(Themia.Payments.RefundRecord? other) -> bool
+Themia.Payments.RefundRequest.<Clone>$() -> Themia.Payments.RefundRequest!
+Themia.Payments.RefundRequest.Deconstruct(out Themia.Payments.ChargeRef Charge, out Themia.Payments.Money? Amount, out string? Reason, out string? IdempotencyKey) -> void
+Themia.Payments.RefundRequest.Equals(Themia.Payments.RefundRequest? other) -> bool
+Themia.Payments.WebhookVerification.<Clone>$() -> Themia.Payments.WebhookVerification!
+Themia.Payments.WebhookVerification.Deconstruct(out Themia.Payments.WebhookOutcome Outcome, out Themia.Payments.PaymentEvent? Event) -> void
+Themia.Payments.WebhookVerification.Equals(Themia.Payments.WebhookVerification? other) -> bool
+abstract Themia.Payments.NextAction.<Clone>$() -> Themia.Payments.NextAction!
+override Themia.Payments.Charge.Equals(object? obj) -> bool
+override Themia.Payments.Charge.GetHashCode() -> int
+override Themia.Payments.Charge.ToString() -> string!
+override Themia.Payments.ChargeCreation.Equals(object? obj) -> bool
+override Themia.Payments.ChargeCreation.GetHashCode() -> int
+override Themia.Payments.ChargeCreation.ToString() -> string!
+override Themia.Payments.ChargeRef.GetHashCode() -> int
+override Themia.Payments.CreateChargeRequest.Equals(object? obj) -> bool
+override Themia.Payments.CreateChargeRequest.GetHashCode() -> int
+override Themia.Payments.CreateChargeRequest.ToString() -> string!
+override Themia.Payments.Money.GetHashCode() -> int
+override Themia.Payments.NextAction.Equals(object? obj) -> bool
+override Themia.Payments.NextAction.GetHashCode() -> int
+override Themia.Payments.NextAction.None.<Clone>$() -> Themia.Payments.NextAction.None!
+override Themia.Payments.NextAction.None.Equals(object? obj) -> bool
+override Themia.Payments.NextAction.None.GetHashCode() -> int
+override Themia.Payments.NextAction.None.ToString() -> string!
+override Themia.Payments.NextAction.Redirect.<Clone>$() -> Themia.Payments.NextAction.Redirect!
+override Themia.Payments.NextAction.Redirect.Equals(object? obj) -> bool
+override Themia.Payments.NextAction.Redirect.GetHashCode() -> int
+override Themia.Payments.NextAction.Redirect.ToString() -> string!
+override Themia.Payments.NextAction.ShowQr.<Clone>$() -> Themia.Payments.NextAction.ShowQr!
+override Themia.Payments.NextAction.ShowQr.Equals(object? obj) -> bool
+override Themia.Payments.NextAction.ShowQr.GetHashCode() -> int
+override Themia.Payments.NextAction.ShowQr.ToString() -> string!
+override Themia.Payments.NextAction.ToString() -> string!
+override Themia.Payments.PaymentEvent.Equals(object? obj) -> bool
+override Themia.Payments.PaymentEvent.GetHashCode() -> int
+override Themia.Payments.PaymentEvent.ToString() -> string!
+override Themia.Payments.PaymentFailure.Equals(object? obj) -> bool
+override Themia.Payments.PaymentFailure.GetHashCode() -> int
+override Themia.Payments.PaymentFailure.ToString() -> string!
+override Themia.Payments.PaymentMethodBand.Equals(object? obj) -> bool
+override Themia.Payments.PaymentMethodBand.GetHashCode() -> int
+override Themia.Payments.PaymentMethodBand.ToString() -> string!
+override Themia.Payments.RefundCreation.Equals(object? obj) -> bool
+override Themia.Payments.RefundCreation.GetHashCode() -> int
+override Themia.Payments.RefundCreation.ToString() -> string!
+override Themia.Payments.RefundRecord.Equals(object? obj) -> bool
+override Themia.Payments.RefundRecord.GetHashCode() -> int
+override Themia.Payments.RefundRecord.ToString() -> string!
+override Themia.Payments.RefundRequest.Equals(object? obj) -> bool
+override Themia.Payments.RefundRequest.GetHashCode() -> int
+override Themia.Payments.RefundRequest.ToString() -> string!
+override Themia.Payments.WebhookVerification.Equals(object? obj) -> bool
+override Themia.Payments.WebhookVerification.GetHashCode() -> int
+override Themia.Payments.WebhookVerification.ToString() -> string!
+override sealed Themia.Payments.NextAction.None.Equals(Themia.Payments.NextAction? other) -> bool
+override sealed Themia.Payments.NextAction.Redirect.Equals(Themia.Payments.NextAction? other) -> bool
+override sealed Themia.Payments.NextAction.ShowQr.Equals(Themia.Payments.NextAction? other) -> bool
+static Themia.Payments.Charge.operator !=(Themia.Payments.Charge? left, Themia.Payments.Charge? right) -> bool
+static Themia.Payments.Charge.operator ==(Themia.Payments.Charge? left, Themia.Payments.Charge? right) -> bool
+static Themia.Payments.ChargeCreation.operator !=(Themia.Payments.ChargeCreation? left, Themia.Payments.ChargeCreation? right) -> bool
+static Themia.Payments.ChargeCreation.operator ==(Themia.Payments.ChargeCreation? left, Themia.Payments.ChargeCreation? right) -> bool
+static Themia.Payments.ChargeRef.operator !=(Themia.Payments.ChargeRef left, Themia.Payments.ChargeRef right) -> bool
+static Themia.Payments.ChargeRef.operator ==(Themia.Payments.ChargeRef left, Themia.Payments.ChargeRef right) -> bool
+static Themia.Payments.CreateChargeRequest.operator !=(Themia.Payments.CreateChargeRequest? left, Themia.Payments.CreateChargeRequest? right) -> bool
+static Themia.Payments.CreateChargeRequest.operator ==(Themia.Payments.CreateChargeRequest? left, Themia.Payments.CreateChargeRequest? right) -> bool
+static Themia.Payments.Money.operator !=(Themia.Payments.Money left, Themia.Payments.Money right) -> bool
+static Themia.Payments.Money.operator ==(Themia.Payments.Money left, Themia.Payments.Money right) -> bool
+static Themia.Payments.NextAction.None.operator !=(Themia.Payments.NextAction.None? left, Themia.Payments.NextAction.None? right) -> bool
+static Themia.Payments.NextAction.None.operator ==(Themia.Payments.NextAction.None? left, Themia.Payments.NextAction.None? right) -> bool
+static Themia.Payments.NextAction.Redirect.operator !=(Themia.Payments.NextAction.Redirect? left, Themia.Payments.NextAction.Redirect? right) -> bool
+static Themia.Payments.NextAction.Redirect.operator ==(Themia.Payments.NextAction.Redirect? left, Themia.Payments.NextAction.Redirect? right) -> bool
+static Themia.Payments.NextAction.ShowQr.operator !=(Themia.Payments.NextAction.ShowQr? left, Themia.Payments.NextAction.ShowQr? right) -> bool
+static Themia.Payments.NextAction.ShowQr.operator ==(Themia.Payments.NextAction.ShowQr? left, Themia.Payments.NextAction.ShowQr? right) -> bool
+static Themia.Payments.NextAction.operator !=(Themia.Payments.NextAction? left, Themia.Payments.NextAction? right) -> bool
+static Themia.Payments.NextAction.operator ==(Themia.Payments.NextAction? left, Themia.Payments.NextAction? right) -> bool
+static Themia.Payments.PaymentEvent.operator !=(Themia.Payments.PaymentEvent? left, Themia.Payments.PaymentEvent? right) -> bool
+static Themia.Payments.PaymentEvent.operator ==(Themia.Payments.PaymentEvent? left, Themia.Payments.PaymentEvent? right) -> bool
+static Themia.Payments.PaymentFailure.operator !=(Themia.Payments.PaymentFailure? left, Themia.Payments.PaymentFailure? right) -> bool
+static Themia.Payments.PaymentFailure.operator ==(Themia.Payments.PaymentFailure? left, Themia.Payments.PaymentFailure? right) -> bool
+static Themia.Payments.PaymentMethodBand.operator !=(Themia.Payments.PaymentMethodBand? left, Themia.Payments.PaymentMethodBand? right) -> bool
+static Themia.Payments.PaymentMethodBand.operator ==(Themia.Payments.PaymentMethodBand? left, Themia.Payments.PaymentMethodBand? right) -> bool
+static Themia.Payments.RefundCreation.operator !=(Themia.Payments.RefundCreation? left, Themia.Payments.RefundCreation? right) -> bool
+static Themia.Payments.RefundCreation.operator ==(Themia.Payments.RefundCreation? left, Themia.Payments.RefundCreation? right) -> bool
+static Themia.Payments.RefundRecord.operator !=(Themia.Payments.RefundRecord? left, Themia.Payments.RefundRecord? right) -> bool
+static Themia.Payments.RefundRecord.operator ==(Themia.Payments.RefundRecord? left, Themia.Payments.RefundRecord? right) -> bool
+static Themia.Payments.RefundRequest.operator !=(Themia.Payments.RefundRequest? left, Themia.Payments.RefundRequest? right) -> bool
+static Themia.Payments.RefundRequest.operator ==(Themia.Payments.RefundRequest? left, Themia.Payments.RefundRequest? right) -> bool
+static Themia.Payments.WebhookVerification.operator !=(Themia.Payments.WebhookVerification? left, Themia.Payments.WebhookVerification? right) -> bool
+static Themia.Payments.WebhookVerification.operator ==(Themia.Payments.WebhookVerification? left, Themia.Payments.WebhookVerification? right) -> bool
+virtual Themia.Payments.NextAction.EqualityContract.get -> System.Type!
+virtual Themia.Payments.NextAction.Equals(Themia.Payments.NextAction? other) -> bool
+virtual Themia.Payments.NextAction.PrintMembers(System.Text.StringBuilder! builder) -> bool
+~override Themia.Payments.ChargeRef.Equals(object obj) -> bool
+~override Themia.Payments.ChargeRef.ToString() -> string
+~override Themia.Payments.Money.Equals(object obj) -> bool
+~override Themia.Payments.Money.ToString() -> string

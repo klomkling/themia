@@ -137,3 +137,19 @@ Themia.Audit.Redaction.AuditRedactor.AuditRedactor(Themia.Audit.Redaction.AuditR
 Themia.Audit.Redaction.AuditRedactor.Redact(string! json) -> string!
 Themia.Audit.Redaction.IAuditRedactor
 Themia.Audit.Redaction.IAuditRedactor.Redact(string! json) -> string!
+Themia.Audit.AuditEntry.<Clone>$() -> Themia.Audit.AuditEntry!
+Themia.Audit.AuditEntry.AuditEntry() -> void
+Themia.Audit.AuditEntry.Equals(Themia.Audit.AuditEntry? other) -> bool
+Themia.Audit.AuditQuery.<Clone>$() -> Themia.Audit.AuditQuery!
+Themia.Audit.AuditQuery.AuditQuery() -> void
+Themia.Audit.AuditQuery.Equals(Themia.Audit.AuditQuery? other) -> bool
+override Themia.Audit.AuditEntry.Equals(object? obj) -> bool
+override Themia.Audit.AuditEntry.GetHashCode() -> int
+override Themia.Audit.AuditEntry.ToString() -> string!
+override Themia.Audit.AuditQuery.Equals(object? obj) -> bool
+override Themia.Audit.AuditQuery.GetHashCode() -> int
+override Themia.Audit.AuditQuery.ToString() -> string!
+static Themia.Audit.AuditEntry.operator !=(Themia.Audit.AuditEntry? left, Themia.Audit.AuditEntry? right) -> bool
+static Themia.Audit.AuditEntry.operator ==(Themia.Audit.AuditEntry? left, Themia.Audit.AuditEntry? right) -> bool
+static Themia.Audit.AuditQuery.operator !=(Themia.Audit.AuditQuery? left, Themia.Audit.AuditQuery? right) -> bool
+static Themia.Audit.AuditQuery.operator ==(Themia.Audit.AuditQuery? left, Themia.Audit.AuditQuery? right) -> bool

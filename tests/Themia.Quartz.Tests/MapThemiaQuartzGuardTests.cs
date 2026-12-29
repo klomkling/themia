@@ -55,11 +55,12 @@ public sealed class MapThemiaQuartzGuardTests
         // Arrange: valid scheduler but empty VirtualPathRoot collapses to "/" — denied.
         // Use a uniquely-named scheduler to avoid colliding with the static DefaultQuartzScheduler
         // that DashboardSmokeTests binds in the same process.
-        var factory = new StdSchedulerFactory(new System.Collections.Specialized.NameValueCollection
-        {
-            ["quartz.scheduler.instanceName"] = $"GuardTestScheduler_{Guid.NewGuid():N}",
-        });
-        var scheduler = await factory.GetScheduler();
+        var scheduler = await QuartzSchedulerBuilder.Create()
+            .UseProperties(new System.Collections.Specialized.NameValueCollection
+            {
+                ["quartz.scheduler.instanceName"] = $"GuardTestScheduler_{Guid.NewGuid():N}",
+            })
+            .BuildScheduler();
         await scheduler.Start();
         try
         {
@@ -100,11 +101,12 @@ public sealed class MapThemiaQuartzGuardTests
     public async Task NonErrorDeniedStatusCode_Throws()
     {
         // A 2xx deny status would "deny" with success — must be rejected at startup.
-        var factory = new StdSchedulerFactory(new System.Collections.Specialized.NameValueCollection
-        {
-            ["quartz.scheduler.instanceName"] = $"GuardTestScheduler_{Guid.NewGuid():N}",
-        });
-        var scheduler = await factory.GetScheduler();
+        var scheduler = await QuartzSchedulerBuilder.Create()
+            .UseProperties(new System.Collections.Specialized.NameValueCollection
+            {
+                ["quartz.scheduler.instanceName"] = $"GuardTestScheduler_{Guid.NewGuid():N}",
+            })
+            .BuildScheduler();
         await scheduler.Start();
         try
         {

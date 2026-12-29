@@ -1,6 +1,5 @@
 using Quartz;
-using Quartz.Impl.Matchers;
-using Quartz.Spi;
+using Quartz.Extensibility;
 
 namespace Themia.Quartz;
 
@@ -29,16 +28,16 @@ public class ExecutionHistoryPlugin : ISchedulerPlugin, IJobListener
     public Type? StoreType { get; set; }
 
     /// <inheritdoc/>
-    public Task Initialize(string pluginName, IScheduler scheduler, CancellationToken cancellationToken = default)
+    public ValueTask Initialize(string pluginName, IScheduler scheduler, CancellationToken cancellationToken = default)
     {
         Name = pluginName;
         _scheduler = scheduler;
-        _scheduler.ListenerManager.AddJobListener(this, EverythingMatcher<JobKey>.AllJobs());
-        return Task.CompletedTask;
+        _scheduler.ListenerManager.AddJobListener(this, Matchers.AllJobs());
+        return ValueTask.CompletedTask;
     }
 
     /// <inheritdoc/>
-    public Task Start(CancellationToken cancellationToken = default)
+    public async ValueTask Start(CancellationToken cancellationToken = default)
     {
         _store = _scheduler!.Context.GetExecutionHistoryStore();
 
@@ -54,15 +53,15 @@ public class ExecutionHistoryPlugin : ISchedulerPlugin, IJobListener
 
         _store.SchedulerName = _scheduler.SchedulerName;
 
-        return _store.Purge();
+        await _store.Purge();
     }
 
     /// <inheritdoc/>
-    public Task Shutdown(CancellationToken cancellationToken = default)
-        => Task.CompletedTask;
+    public ValueTask Shutdown(CancellationToken cancellationToken = default)
+        => ValueTask.CompletedTask;
 
     /// <inheritdoc/>
-    public Task JobToBeExecuted(IJobExecutionContext context, CancellationToken cancellationToken = default)
+    public async ValueTask JobToBeExecuted(IJobExecutionContext context, CancellationToken cancellationToken = default)
     {
         var entry = new ExecutionHistoryEntry
         {
@@ -75,11 +74,11 @@ public class ExecutionHistoryPlugin : ISchedulerPlugin, IJobListener
             Job = context.JobDetail.Key.ToString(),
             Trigger = context.Trigger.Key.ToString(),
         };
-        return _store!.Save(entry);
+        await _store!.Save(entry);
     }
 
     /// <inheritdoc/>
-    public async Task JobWasExecuted(IJobExecutionContext context, JobExecutionException? jobException, CancellationToken cancellationToken = default)
+    public async ValueTask JobWasExecuted(IJobExecutionContext context, JobExecutionException? jobException, CancellationToken cancellationToken = default)
     {
         var entry = await _store!.Get(context.FireInstanceId);
         if (entry != null)
@@ -96,7 +95,7 @@ public class ExecutionHistoryPlugin : ISchedulerPlugin, IJobListener
     }
 
     /// <inheritdoc/>
-    public async Task JobExecutionVetoed(IJobExecutionContext context, CancellationToken cancellationToken = default)
+    public async ValueTask JobExecutionVetoed(IJobExecutionContext context, CancellationToken cancellationToken = default)
     {
         var entry = await _store!.Get(context.FireInstanceId);
         if (entry != null)

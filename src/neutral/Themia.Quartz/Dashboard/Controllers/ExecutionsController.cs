@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Quartz;
 using Themia.Quartz.Dashboard.Helpers;
 using System;
 using System.Collections.Generic;
@@ -11,22 +12,23 @@ namespace Themia.Quartz.Dashboard.Controllers
         [HttpGet]
         public async Task<IActionResult> Index()
         {
-            var currentlyExecutingJobs = await Scheduler.GetCurrentlyExecutingJobs();
+            var currentlyExecutingJobs = await Scheduler.QueryFireInstances(new FireInstanceQuery());
+            var now = Scheduler.TimeProvider.GetUtcNow();
 
             var list = new List<object>();
 
-            foreach (var exec in currentlyExecutingJobs)
+            foreach (var exec in currentlyExecutingJobs.Items)
             {
                 list.Add(new
                 {
                     Id = exec.FireInstanceId,
-                    JobGroup = exec.JobDetail.Key.Group,
-                    JobName = exec.JobDetail.Key.Name,
-                    TriggerGroup = exec.Trigger.Key.Group,
-                    TriggerName = exec.Trigger.Key.Name,
+                    JobGroup = exec.JobKey.Group,
+                    JobName = exec.JobKey.Name,
+                    TriggerGroup = exec.TriggerKey.Group,
+                    TriggerName = exec.TriggerKey.Name,
                     ScheduledFireTime = exec.ScheduledFireTimeUtc?.UtcDateTime.ToDefaultFormat(),
                     ActualFireTime = exec.FireTimeUtc.UtcDateTime.ToDefaultFormat(),
-                    RunTime = exec.JobRunTime.ToString("hh\\:mm\\:ss"),
+                    RunTime = (now - exec.FireTimeUtc).ToString("hh\\:mm\\:ss"),
                     EnableEdit = EnableEdit
                 });
             }
@@ -42,7 +44,7 @@ namespace Themia.Quartz.Dashboard.Controllers
         [HttpPost, JsonErrorResponse]
         public async Task<IActionResult> Interrupt([FromBody] InterruptArgs args)
         {
-            if (!await Scheduler.Interrupt(args.Id))
+            if (!await Scheduler.InterruptFireInstance(args.Id))
                 throw new InvalidOperationException("Cannot interrupt execution " + args.Id);
 
             return NoContent();

@@ -22,3 +22,11 @@ Themia.Conversations.AspNetCore.ConversationHttpOptions.UnprovenGuestRequestsPer
 Themia.Conversations.AspNetCore.ConversationHttpOptions.UnprovenGuestRequestsPerMinute.set -> void
 Themia.Conversations.AspNetCore.IConversationActorResolver
 Themia.Conversations.AspNetCore.IConversationActorResolver.ResolveAsync(Microsoft.AspNetCore.Http.HttpContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<Themia.Conversations.AspNetCore.ConversationCaller?>
+Themia.Conversations.AspNetCore.ConversationCaller.<Clone>$() -> Themia.Conversations.AspNetCore.ConversationCaller!
+Themia.Conversations.AspNetCore.ConversationCaller.Deconstruct(out string! TenantId, out Themia.Conversations.ConversationActor! Actor) -> void
+Themia.Conversations.AspNetCore.ConversationCaller.Equals(Themia.Conversations.AspNetCore.ConversationCaller? other) -> bool
+override Themia.Conversations.AspNetCore.ConversationCaller.Equals(object? obj) -> bool
+override Themia.Conversations.AspNetCore.ConversationCaller.GetHashCode() -> int
+override Themia.Conversations.AspNetCore.ConversationCaller.ToString() -> string!
+static Themia.Conversations.AspNetCore.ConversationCaller.operator !=(Themia.Conversations.AspNetCore.ConversationCaller? left, Themia.Conversations.AspNetCore.ConversationCaller? right) -> bool
+static Themia.Conversations.AspNetCore.ConversationCaller.operator ==(Themia.Conversations.AspNetCore.ConversationCaller? left, Themia.Conversations.AspNetCore.ConversationCaller? right) -> bool

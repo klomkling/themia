@@ -5,5 +5,6 @@ namespace Themia.Modules.Scheduling.IntegrationTests;
 [DisallowConcurrentExecution]
 public sealed class NoOpJob : IJob
 {
-    public Task Execute(IJobExecutionContext context) => Task.CompletedTask;
+    public ValueTask Execute(IJobExecutionContext context, CancellationToken cancellationToken = default)
+        => ValueTask.CompletedTask;
 }

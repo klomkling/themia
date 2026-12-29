@@ -147,3 +147,41 @@ Themia.Modules.Storage.Endpoints.StorageEndpoints.CompleteRequest.Key.init -> vo
 static Themia.Modules.Storage.Endpoints.StorageEndpoints.MapThemiaStorageEndpoints(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! endpoints, string! prefix = "/storage") -> Microsoft.AspNetCore.Routing.RouteGroupBuilder!
 Themia.Modules.Storage.ITenantStorage.GetDownloadUrlAsync(string! key, System.TimeSpan expiry, string! contentDisposition, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Uri!>!
 Themia.Modules.Storage.TenantStorage.GetDownloadUrlAsync(string! key, System.TimeSpan expiry, string! contentDisposition, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Uri!>!
+Themia.Modules.Storage.Endpoints.StorageEndpoints.CompleteRequest.<Clone>$() -> Themia.Modules.Storage.Endpoints.StorageEndpoints.CompleteRequest!
+Themia.Modules.Storage.Endpoints.StorageEndpoints.CompleteRequest.Deconstruct(out string! Key) -> void
+Themia.Modules.Storage.Endpoints.StorageEndpoints.CompleteRequest.Equals(Themia.Modules.Storage.Endpoints.StorageEndpoints.CompleteRequest? other) -> bool
+Themia.Modules.Storage.Endpoints.StorageEndpoints.UploadUrlRequest.<Clone>$() -> Themia.Modules.Storage.Endpoints.StorageEndpoints.UploadUrlRequest!
+Themia.Modules.Storage.Endpoints.StorageEndpoints.UploadUrlRequest.Deconstruct(out string! Key, out string! ContentType, out long SizeBytes) -> void
+Themia.Modules.Storage.Endpoints.StorageEndpoints.UploadUrlRequest.Equals(Themia.Modules.Storage.Endpoints.StorageEndpoints.UploadUrlRequest? other) -> bool
+Themia.Modules.Storage.Scanning.FileScanResult.Deconstruct(out bool IsClean, out string? Threat) -> void
+Themia.Modules.Storage.Scanning.FileScanResult.Equals(Themia.Modules.Storage.Scanning.FileScanResult other) -> bool
+Themia.Modules.Storage.StoredObject.<Clone>$() -> Themia.Modules.Storage.StoredObject!
+Themia.Modules.Storage.StoredObject.Deconstruct(out System.Guid Id, out string! Key, out long SizeBytes, out string! ContentType) -> void
+Themia.Modules.Storage.StoredObject.Equals(Themia.Modules.Storage.StoredObject? other) -> bool
+Themia.Modules.Storage.Validation.FileValidationResult.Deconstruct(out bool IsValid, out string? Error) -> void
+Themia.Modules.Storage.Validation.FileValidationResult.Equals(Themia.Modules.Storage.Validation.FileValidationResult other) -> bool
+override Themia.Modules.Storage.Endpoints.StorageEndpoints.CompleteRequest.Equals(object? obj) -> bool
+override Themia.Modules.Storage.Endpoints.StorageEndpoints.CompleteRequest.GetHashCode() -> int
+override Themia.Modules.Storage.Endpoints.StorageEndpoints.CompleteRequest.ToString() -> string!
+override Themia.Modules.Storage.Endpoints.StorageEndpoints.UploadUrlRequest.Equals(object? obj) -> bool
+override Themia.Modules.Storage.Endpoints.StorageEndpoints.UploadUrlRequest.GetHashCode() -> int
+override Themia.Modules.Storage.Endpoints.StorageEndpoints.UploadUrlRequest.ToString() -> string!
+override Themia.Modules.Storage.Scanning.FileScanResult.GetHashCode() -> int
+override Themia.Modules.Storage.StoredObject.Equals(object? obj) -> bool
+override Themia.Modules.Storage.StoredObject.GetHashCode() -> int
+override Themia.Modules.Storage.StoredObject.ToString() -> string!
+override Themia.Modules.Storage.Validation.FileValidationResult.GetHashCode() -> int
+static Themia.Modules.Storage.Endpoints.StorageEndpoints.CompleteRequest.operator !=(Themia.Modules.Storage.Endpoints.StorageEndpoints.CompleteRequest? left, Themia.Modules.Storage.Endpoints.StorageEndpoints.CompleteRequest? right) -> bool
+static Themia.Modules.Storage.Endpoints.StorageEndpoints.CompleteRequest.operator ==(Themia.Modules.Storage.Endpoints.StorageEndpoints.CompleteRequest? left, Themia.Modules.Storage.Endpoints.StorageEndpoints.CompleteRequest? right) -> bool
+static Themia.Modules.Storage.Endpoints.StorageEndpoints.UploadUrlRequest.operator !=(Themia.Modules.Storage.Endpoints.StorageEndpoints.UploadUrlRequest? left, Themia.Modules.Storage.Endpoints.StorageEndpoints.UploadUrlRequest? right) -> bool
+static Themia.Modules.Storage.Endpoints.StorageEndpoints.UploadUrlRequest.operator ==(Themia.Modules.Storage.Endpoints.StorageEndpoints.UploadUrlRequest? left, Themia.Modules.Storage.Endpoints.StorageEndpoints.UploadUrlRequest? right) -> bool
+static Themia.Modules.Storage.Scanning.FileScanResult.operator !=(Themia.Modules.Storage.Scanning.FileScanResult left, Themia.Modules.Storage.Scanning.FileScanResult right) -> bool
+static Themia.Modules.Storage.Scanning.FileScanResult.operator ==(Themia.Modules.Storage.Scanning.FileScanResult left, Themia.Modules.Storage.Scanning.FileScanResult right) -> bool
+static Themia.Modules.Storage.StoredObject.operator !=(Themia.Modules.Storage.StoredObject? left, Themia.Modules.Storage.StoredObject? right) -> bool
+static Themia.Modules.Storage.StoredObject.operator ==(Themia.Modules.Storage.StoredObject? left, Themia.Modules.Storage.StoredObject? right) -> bool
+static Themia.Modules.Storage.Validation.FileValidationResult.operator !=(Themia.Modules.Storage.Validation.FileValidationResult left, Themia.Modules.Storage.Validation.FileValidationResult right) -> bool
+static Themia.Modules.Storage.Validation.FileValidationResult.operator ==(Themia.Modules.Storage.Validation.FileValidationResult left, Themia.Modules.Storage.Validation.FileValidationResult right) -> bool
+~override Themia.Modules.Storage.Scanning.FileScanResult.Equals(object obj) -> bool
+~override Themia.Modules.Storage.Scanning.FileScanResult.ToString() -> string
+~override Themia.Modules.Storage.Validation.FileValidationResult.Equals(object obj) -> bool
+~override Themia.Modules.Storage.Validation.FileValidationResult.ToString() -> string

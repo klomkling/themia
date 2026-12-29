@@ -12,10 +12,10 @@ internal sealed class CleanupJob(
     ITenantStorage storage,
     ILogger<CleanupJob> logger) : IJob
 {
-    public async Task Execute(IJobExecutionContext context)
+    public async ValueTask Execute(IJobExecutionContext context, CancellationToken cancellationToken = default)
     {
         var now = DateTimeOffset.UtcNow;
-        var expired = await store.FindExpiredAcrossTenantsAsync(now, context.CancellationToken).ConfigureAwait(false);
+        var expired = await store.FindExpiredAcrossTenantsAsync(now, cancellationToken).ConfigureAwait(false);
 
         foreach (var group in expired.GroupBy(r => r.TenantId))
         {
@@ -26,11 +26,11 @@ internal sealed class CleanupJob(
                 {
                     if (run.StorageKey is not null)
                     {
-                        await storage.DeleteAsync(run.StorageKey, context.CancellationToken).ConfigureAwait(false);
+                        await storage.DeleteAsync(run.StorageKey, cancellationToken).ConfigureAwait(false);
                     }
 
                     run.MarkExpired();
-                    await store.UpdateAsync(run, context.CancellationToken).ConfigureAwait(false);
+                    await store.UpdateAsync(run, cancellationToken).ConfigureAwait(false);
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {

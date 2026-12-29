@@ -56,3 +56,11 @@ Themia.Pdf.PdfRenderOptions.Tagged.init -> void
 Themia.Pdf.PdfPaperFormat.A5 = 5 -> Themia.Pdf.PdfPaperFormat
 Themia.Pdf.PdfRenderOptions.Landscape.get -> bool
 Themia.Pdf.PdfRenderOptions.Landscape.init -> void
+Themia.Pdf.PdfRenderResult.<Clone>$() -> Themia.Pdf.PdfRenderResult!
+Themia.Pdf.PdfRenderResult.Deconstruct(out byte[]! Bytes, out string! RendererVersion) -> void
+Themia.Pdf.PdfRenderResult.Equals(Themia.Pdf.PdfRenderResult? other) -> bool
+override Themia.Pdf.PdfRenderResult.Equals(object? obj) -> bool
+override Themia.Pdf.PdfRenderResult.GetHashCode() -> int
+override Themia.Pdf.PdfRenderResult.ToString() -> string!
+static Themia.Pdf.PdfRenderResult.operator !=(Themia.Pdf.PdfRenderResult? left, Themia.Pdf.PdfRenderResult? right) -> bool
+static Themia.Pdf.PdfRenderResult.operator ==(Themia.Pdf.PdfRenderResult? left, Themia.Pdf.PdfRenderResult? right) -> bool

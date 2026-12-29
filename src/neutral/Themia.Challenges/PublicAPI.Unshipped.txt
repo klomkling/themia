@@ -132,3 +132,10 @@ Themia.Challenges.PurposeOptions.RequireHandle.get -> bool
 Themia.Challenges.PurposeOptions.RequireHandle.set -> void
 Themia.Challenges.ChallengeVerifyResult.ChallengeId.get -> System.Guid?
 static Themia.Challenges.ChallengeVerifyResult.Verified(Themia.Challenges.ChallengeScope! scope, System.Guid challengeId) -> Themia.Challenges.ChallengeVerifyResult!
+Themia.Challenges.ChallengeScope.<Clone>$() -> Themia.Challenges.ChallengeScope!
+Themia.Challenges.ChallengeScope.Deconstruct(out string! Key, out string! Purpose, out string? TenantId) -> void
+Themia.Challenges.ChallengeScope.Equals(Themia.Challenges.ChallengeScope? other) -> bool
+override Themia.Challenges.ChallengeScope.Equals(object? obj) -> bool
+override Themia.Challenges.ChallengeScope.GetHashCode() -> int
+static Themia.Challenges.ChallengeScope.operator !=(Themia.Challenges.ChallengeScope? left, Themia.Challenges.ChallengeScope? right) -> bool
+static Themia.Challenges.ChallengeScope.operator ==(Themia.Challenges.ChallengeScope? left, Themia.Challenges.ChallengeScope? right) -> bool

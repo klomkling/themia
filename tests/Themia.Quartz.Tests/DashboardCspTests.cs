@@ -27,13 +27,14 @@ public sealed class DashboardCspTests
 
     public sealed class NoopJob : IJob
     {
-        public Task Execute(IJobExecutionContext context) => Task.CompletedTask;
+        public ValueTask Execute(IJobExecutionContext context, CancellationToken cancellationToken = default)
+            => ValueTask.CompletedTask;
     }
 
     private static async Task SeedAsync(IScheduler scheduler)
     {
         var job = JobBuilder.Create<NoopJob>().WithIdentity(HostileName, HostileGroup).StoreDurably().Build();
-        await scheduler.AddJob(job, replace: true);
+        await scheduler.AddJob(job, AddJobOptions.Replacing);
         var trigger = TriggerBuilder.Create().WithIdentity(HostileName, HostileGroup).ForJob(job)
             .WithCronSchedule("0 0 0 * * ?").Build();
         await scheduler.ScheduleJob(trigger);
@@ -80,7 +81,7 @@ public sealed class DashboardCspTests
     public async Task CalendarEditPage_ShouldKeepHostileNameInsideTheJsonBlock_WhenNameHoldsScriptClose()
     {
         await using var scope = await DashboardSmokeTests.StartHostAsync(authorize: _ => Task.FromResult(true));
-        await scope.Scheduler.AddCalendar(HostileName, new HolidayCalendar(), replace: true, updateTriggers: false);
+        await scope.Scheduler.AddCalendar(HostileName, new HolidayCalendar(), AddCalendarOptions.Replacing);
 
         var body = await (await scope.CreateClient()
             .GetAsync($"/jobs/Calendars/Edit?name={Q(HostileName)}")).Content.ReadAsStringAsync();

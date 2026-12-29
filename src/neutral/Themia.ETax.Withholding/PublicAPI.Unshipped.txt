@@ -449,3 +449,128 @@ Themia.ETax.Withholding.WithholdingEFilingWriter
 static Themia.ETax.Withholding.WithholdingEFilingWriter.Build(Themia.ETax.Withholding.WithholdingEFilingHeader! header, System.Collections.Generic.IEnumerable<Themia.ETax.Withholding.WithholdingEFilingPayeeEntry!>! entries, int sendSequence = 0, Themia.ETax.Withholding.WithholdingEFilingOptions? options = null) -> Themia.ETax.Withholding.WithholdingEFilingResult!
 static Themia.ETax.Withholding.WithholdingEFilingWriter.Validate(Themia.ETax.Withholding.WithholdingEFilingHeader! header, System.Collections.Generic.IEnumerable<Themia.ETax.Withholding.WithholdingEFilingPayeeEntry!>! entries, int sendSequence = 0, Themia.ETax.Withholding.WithholdingEFilingOptions? options = null) -> System.Collections.Generic.IReadOnlyList<Themia.ETax.Withholding.WithholdingEFilingError!>!
 static Themia.ETax.Withholding.WithholdingEFilingWriter.BuildFileName(Themia.ETax.Withholding.WithholdingEFilingForm form, string! withholderTaxId, string! withholderBranch, int taxYearGregorian, int taxMonth, int filingSequence, int sendSequence = 0) -> string!
+Themia.ETax.Withholding.IncomeTypeEntry.<Clone>$() -> Themia.ETax.Withholding.IncomeTypeEntry!
+Themia.ETax.Withholding.IncomeTypeEntry.Equals(Themia.ETax.Withholding.IncomeTypeEntry? other) -> bool
+Themia.ETax.Withholding.IncomeTypeEntry.IncomeTypeEntry() -> void
+Themia.ETax.Withholding.IssueWithholdingCertificateRequest.<Clone>$() -> Themia.ETax.Withholding.IssueWithholdingCertificateRequest!
+Themia.ETax.Withholding.IssueWithholdingCertificateRequest.Equals(Themia.ETax.Withholding.IssueWithholdingCertificateRequest? other) -> bool
+Themia.ETax.Withholding.IssueWithholdingCertificateRequest.IssueWithholdingCertificateRequest() -> void
+Themia.ETax.Withholding.NewWithholdingCertificate.<Clone>$() -> Themia.ETax.Withholding.NewWithholdingCertificate!
+Themia.ETax.Withholding.NewWithholdingCertificate.Equals(Themia.ETax.Withholding.NewWithholdingCertificate? other) -> bool
+Themia.ETax.Withholding.NewWithholdingCertificate.NewWithholdingCertificate() -> void
+Themia.ETax.Withholding.WithholdingCertificateKey.Equals(Themia.ETax.Withholding.WithholdingCertificateKey other) -> bool
+Themia.ETax.Withholding.WithholdingCertificateRecord.<Clone>$() -> Themia.ETax.Withholding.WithholdingCertificateRecord!
+Themia.ETax.Withholding.WithholdingCertificateRecord.Equals(Themia.ETax.Withholding.WithholdingCertificateRecord? other) -> bool
+Themia.ETax.Withholding.WithholdingCertificateRecord.WithholdingCertificateRecord() -> void
+Themia.ETax.Withholding.WithholdingCertificateSnapshot.<Clone>$() -> Themia.ETax.Withholding.WithholdingCertificateSnapshot!
+Themia.ETax.Withholding.WithholdingCertificateSnapshot.Equals(Themia.ETax.Withholding.WithholdingCertificateSnapshot? other) -> bool
+Themia.ETax.Withholding.WithholdingCertificateSnapshot.WithholdingCertificateSnapshot() -> void
+Themia.ETax.Withholding.WithholdingEFilingAddress.<Clone>$() -> Themia.ETax.Withholding.WithholdingEFilingAddress!
+Themia.ETax.Withholding.WithholdingEFilingAddress.Equals(Themia.ETax.Withholding.WithholdingEFilingAddress? other) -> bool
+Themia.ETax.Withholding.WithholdingEFilingAddress.WithholdingEFilingAddress() -> void
+Themia.ETax.Withholding.WithholdingEFilingError.<Clone>$() -> Themia.ETax.Withholding.WithholdingEFilingError!
+Themia.ETax.Withholding.WithholdingEFilingError.Deconstruct(out string! Code, out string! Field, out string! Message) -> void
+Themia.ETax.Withholding.WithholdingEFilingError.Equals(Themia.ETax.Withholding.WithholdingEFilingError? other) -> bool
+Themia.ETax.Withholding.WithholdingEFilingHeader.<Clone>$() -> Themia.ETax.Withholding.WithholdingEFilingHeader!
+Themia.ETax.Withholding.WithholdingEFilingHeader.Equals(Themia.ETax.Withholding.WithholdingEFilingHeader? other) -> bool
+Themia.ETax.Withholding.WithholdingEFilingHeader.WithholdingEFilingHeader() -> void
+Themia.ETax.Withholding.WithholdingEFilingItem.<Clone>$() -> Themia.ETax.Withholding.WithholdingEFilingItem!
+Themia.ETax.Withholding.WithholdingEFilingItem.Equals(Themia.ETax.Withholding.WithholdingEFilingItem? other) -> bool
+Themia.ETax.Withholding.WithholdingEFilingItem.WithholdingEFilingItem() -> void
+Themia.ETax.Withholding.WithholdingEFilingPayeeEntry.<Clone>$() -> Themia.ETax.Withholding.WithholdingEFilingPayeeEntry!
+Themia.ETax.Withholding.WithholdingEFilingPayeeEntry.Equals(Themia.ETax.Withholding.WithholdingEFilingPayeeEntry? other) -> bool
+Themia.ETax.Withholding.WithholdingEFilingPayeeEntry.WithholdingEFilingPayeeEntry() -> void
+Themia.ETax.Withholding.WithholdingFunds.<Clone>$() -> Themia.ETax.Withholding.WithholdingFunds!
+Themia.ETax.Withholding.WithholdingFunds.Equals(Themia.ETax.Withholding.WithholdingFunds? other) -> bool
+Themia.ETax.Withholding.WithholdingFunds.WithholdingFunds() -> void
+Themia.ETax.Withholding.WithholdingIncomeRow.<Clone>$() -> Themia.ETax.Withholding.WithholdingIncomeRow!
+Themia.ETax.Withholding.WithholdingIncomeRow.Equals(Themia.ETax.Withholding.WithholdingIncomeRow? other) -> bool
+Themia.ETax.Withholding.WithholdingIncomeRow.WithholdingIncomeRow() -> void
+Themia.ETax.Withholding.WithholdingIssueResult.<Clone>$() -> Themia.ETax.Withholding.WithholdingIssueResult!
+Themia.ETax.Withholding.WithholdingIssueResult.Equals(Themia.ETax.Withholding.WithholdingIssueResult? other) -> bool
+Themia.ETax.Withholding.WithholdingIssueResult.WithholdingIssueResult() -> void
+Themia.ETax.Withholding.WithholdingTotals.<Clone>$() -> Themia.ETax.Withholding.WithholdingTotals!
+Themia.ETax.Withholding.WithholdingTotals.Equals(Themia.ETax.Withholding.WithholdingTotals? other) -> bool
+Themia.ETax.Withholding.WithholdingTotals.WithholdingTotals() -> void
+Themia.ETax.Withholding.WithholdingValidationError.Deconstruct(out Themia.ETax.Withholding.WithholdingValidationCode Code, out string! Field) -> void
+Themia.ETax.Withholding.WithholdingValidationError.Equals(Themia.ETax.Withholding.WithholdingValidationError other) -> bool
+override Themia.ETax.Withholding.IncomeTypeEntry.Equals(object? obj) -> bool
+override Themia.ETax.Withholding.IncomeTypeEntry.GetHashCode() -> int
+override Themia.ETax.Withholding.IncomeTypeEntry.ToString() -> string!
+override Themia.ETax.Withholding.IssueWithholdingCertificateRequest.Equals(object? obj) -> bool
+override Themia.ETax.Withholding.IssueWithholdingCertificateRequest.GetHashCode() -> int
+override Themia.ETax.Withholding.IssueWithholdingCertificateRequest.ToString() -> string!
+override Themia.ETax.Withholding.NewWithholdingCertificate.Equals(object? obj) -> bool
+override Themia.ETax.Withholding.NewWithholdingCertificate.GetHashCode() -> int
+override Themia.ETax.Withholding.NewWithholdingCertificate.ToString() -> string!
+override Themia.ETax.Withholding.WithholdingCertificateKey.GetHashCode() -> int
+override Themia.ETax.Withholding.WithholdingCertificateRecord.Equals(object? obj) -> bool
+override Themia.ETax.Withholding.WithholdingCertificateRecord.GetHashCode() -> int
+override Themia.ETax.Withholding.WithholdingCertificateRecord.ToString() -> string!
+override Themia.ETax.Withholding.WithholdingCertificateSnapshot.Equals(object? obj) -> bool
+override Themia.ETax.Withholding.WithholdingCertificateSnapshot.GetHashCode() -> int
+override Themia.ETax.Withholding.WithholdingCertificateSnapshot.ToString() -> string!
+override Themia.ETax.Withholding.WithholdingEFilingAddress.Equals(object? obj) -> bool
+override Themia.ETax.Withholding.WithholdingEFilingAddress.GetHashCode() -> int
+override Themia.ETax.Withholding.WithholdingEFilingAddress.ToString() -> string!
+override Themia.ETax.Withholding.WithholdingEFilingError.Equals(object? obj) -> bool
+override Themia.ETax.Withholding.WithholdingEFilingError.GetHashCode() -> int
+override Themia.ETax.Withholding.WithholdingEFilingError.ToString() -> string!
+override Themia.ETax.Withholding.WithholdingEFilingHeader.Equals(object? obj) -> bool
+override Themia.ETax.Withholding.WithholdingEFilingHeader.GetHashCode() -> int
+override Themia.ETax.Withholding.WithholdingEFilingHeader.ToString() -> string!
+override Themia.ETax.Withholding.WithholdingEFilingItem.Equals(object? obj) -> bool
+override Themia.ETax.Withholding.WithholdingEFilingItem.GetHashCode() -> int
+override Themia.ETax.Withholding.WithholdingEFilingItem.ToString() -> string!
+override Themia.ETax.Withholding.WithholdingEFilingPayeeEntry.Equals(object? obj) -> bool
+override Themia.ETax.Withholding.WithholdingEFilingPayeeEntry.GetHashCode() -> int
+override Themia.ETax.Withholding.WithholdingEFilingPayeeEntry.ToString() -> string!
+override Themia.ETax.Withholding.WithholdingFunds.Equals(object? obj) -> bool
+override Themia.ETax.Withholding.WithholdingFunds.GetHashCode() -> int
+override Themia.ETax.Withholding.WithholdingFunds.ToString() -> string!
+override Themia.ETax.Withholding.WithholdingIncomeRow.Equals(object? obj) -> bool
+override Themia.ETax.Withholding.WithholdingIncomeRow.GetHashCode() -> int
+override Themia.ETax.Withholding.WithholdingIncomeRow.ToString() -> string!
+override Themia.ETax.Withholding.WithholdingIssueResult.Equals(object? obj) -> bool
+override Themia.ETax.Withholding.WithholdingIssueResult.GetHashCode() -> int
+override Themia.ETax.Withholding.WithholdingIssueResult.ToString() -> string!
+override Themia.ETax.Withholding.WithholdingTotals.Equals(object? obj) -> bool
+override Themia.ETax.Withholding.WithholdingTotals.GetHashCode() -> int
+override Themia.ETax.Withholding.WithholdingTotals.ToString() -> string!
+override Themia.ETax.Withholding.WithholdingValidationError.GetHashCode() -> int
+static Themia.ETax.Withholding.IncomeTypeEntry.operator !=(Themia.ETax.Withholding.IncomeTypeEntry? left, Themia.ETax.Withholding.IncomeTypeEntry? right) -> bool
+static Themia.ETax.Withholding.IncomeTypeEntry.operator ==(Themia.ETax.Withholding.IncomeTypeEntry? left, Themia.ETax.Withholding.IncomeTypeEntry? right) -> bool
+static Themia.ETax.Withholding.IssueWithholdingCertificateRequest.operator !=(Themia.ETax.Withholding.IssueWithholdingCertificateRequest? left, Themia.ETax.Withholding.IssueWithholdingCertificateRequest? right) -> bool
+static Themia.ETax.Withholding.IssueWithholdingCertificateRequest.operator ==(Themia.ETax.Withholding.IssueWithholdingCertificateRequest? left, Themia.ETax.Withholding.IssueWithholdingCertificateRequest? right) -> bool
+static Themia.ETax.Withholding.NewWithholdingCertificate.operator !=(Themia.ETax.Withholding.NewWithholdingCertificate? left, Themia.ETax.Withholding.NewWithholdingCertificate? right) -> bool
+static Themia.ETax.Withholding.NewWithholdingCertificate.operator ==(Themia.ETax.Withholding.NewWithholdingCertificate? left, Themia.ETax.Withholding.NewWithholdingCertificate? right) -> bool
+static Themia.ETax.Withholding.WithholdingCertificateKey.operator !=(Themia.ETax.Withholding.WithholdingCertificateKey left, Themia.ETax.Withholding.WithholdingCertificateKey right) -> bool
+static Themia.ETax.Withholding.WithholdingCertificateKey.operator ==(Themia.ETax.Withholding.WithholdingCertificateKey left, Themia.ETax.Withholding.WithholdingCertificateKey right) -> bool
+static Themia.ETax.Withholding.WithholdingCertificateRecord.operator !=(Themia.ETax.Withholding.WithholdingCertificateRecord? left, Themia.ETax.Withholding.WithholdingCertificateRecord? right) -> bool
+static Themia.ETax.Withholding.WithholdingCertificateRecord.operator ==(Themia.ETax.Withholding.WithholdingCertificateRecord? left, Themia.ETax.Withholding.WithholdingCertificateRecord? right) -> bool
+static Themia.ETax.Withholding.WithholdingCertificateSnapshot.operator !=(Themia.ETax.Withholding.WithholdingCertificateSnapshot? left, Themia.ETax.Withholding.WithholdingCertificateSnapshot? right) -> bool
+static Themia.ETax.Withholding.WithholdingCertificateSnapshot.operator ==(Themia.ETax.Withholding.WithholdingCertificateSnapshot? left, Themia.ETax.Withholding.WithholdingCertificateSnapshot? right) -> bool
+static Themia.ETax.Withholding.WithholdingEFilingAddress.operator !=(Themia.ETax.Withholding.WithholdingEFilingAddress? left, Themia.ETax.Withholding.WithholdingEFilingAddress? right) -> bool
+static Themia.ETax.Withholding.WithholdingEFilingAddress.operator ==(Themia.ETax.Withholding.WithholdingEFilingAddress? left, Themia.ETax.Withholding.WithholdingEFilingAddress? right) -> bool
+static Themia.ETax.Withholding.WithholdingEFilingError.operator !=(Themia.ETax.Withholding.WithholdingEFilingError? left, Themia.ETax.Withholding.WithholdingEFilingError? right) -> bool
+static Themia.ETax.Withholding.WithholdingEFilingError.operator ==(Themia.ETax.Withholding.WithholdingEFilingError? left, Themia.ETax.Withholding.WithholdingEFilingError? right) -> bool
+static Themia.ETax.Withholding.WithholdingEFilingHeader.operator !=(Themia.ETax.Withholding.WithholdingEFilingHeader? left, Themia.ETax.Withholding.WithholdingEFilingHeader? right) -> bool
+static Themia.ETax.Withholding.WithholdingEFilingHeader.operator ==(Themia.ETax.Withholding.WithholdingEFilingHeader? left, Themia.ETax.Withholding.WithholdingEFilingHeader? right) -> bool
+static Themia.ETax.Withholding.WithholdingEFilingItem.operator !=(Themia.ETax.Withholding.WithholdingEFilingItem? left, Themia.ETax.Withholding.WithholdingEFilingItem? right) -> bool
+static Themia.ETax.Withholding.WithholdingEFilingItem.operator ==(Themia.ETax.Withholding.WithholdingEFilingItem? left, Themia.ETax.Withholding.WithholdingEFilingItem? right) -> bool
+static Themia.ETax.Withholding.WithholdingEFilingPayeeEntry.operator !=(Themia.ETax.Withholding.WithholdingEFilingPayeeEntry? left, Themia.ETax.Withholding.WithholdingEFilingPayeeEntry? right) -> bool
+static Themia.ETax.Withholding.WithholdingEFilingPayeeEntry.operator ==(Themia.ETax.Withholding.WithholdingEFilingPayeeEntry? left, Themia.ETax.Withholding.WithholdingEFilingPayeeEntry? right) -> bool
+static Themia.ETax.Withholding.WithholdingFunds.operator !=(Themia.ETax.Withholding.WithholdingFunds? left, Themia.ETax.Withholding.WithholdingFunds? right) -> bool
+static Themia.ETax.Withholding.WithholdingFunds.operator ==(Themia.ETax.Withholding.WithholdingFunds? left, Themia.ETax.Withholding.WithholdingFunds? right) -> bool
+static Themia.ETax.Withholding.WithholdingIncomeRow.operator !=(Themia.ETax.Withholding.WithholdingIncomeRow? left, Themia.ETax.Withholding.WithholdingIncomeRow? right) -> bool
+static Themia.ETax.Withholding.WithholdingIncomeRow.operator ==(Themia.ETax.Withholding.WithholdingIncomeRow? left, Themia.ETax.Withholding.WithholdingIncomeRow? right) -> bool
+static Themia.ETax.Withholding.WithholdingIssueResult.operator !=(Themia.ETax.Withholding.WithholdingIssueResult? left, Themia.ETax.Withholding.WithholdingIssueResult? right) -> bool
+static Themia.ETax.Withholding.WithholdingIssueResult.operator ==(Themia.ETax.Withholding.WithholdingIssueResult? left, Themia.ETax.Withholding.WithholdingIssueResult? right) -> bool
+static Themia.ETax.Withholding.WithholdingTotals.operator !=(Themia.ETax.Withholding.WithholdingTotals? left, Themia.ETax.Withholding.WithholdingTotals? right) -> bool
+static Themia.ETax.Withholding.WithholdingTotals.operator ==(Themia.ETax.Withholding.WithholdingTotals? left, Themia.ETax.Withholding.WithholdingTotals? right) -> bool
+static Themia.ETax.Withholding.WithholdingValidationError.operator !=(Themia.ETax.Withholding.WithholdingValidationError left, Themia.ETax.Withholding.WithholdingValidationError right) -> bool
+static Themia.ETax.Withholding.WithholdingValidationError.operator ==(Themia.ETax.Withholding.WithholdingValidationError left, Themia.ETax.Withholding.WithholdingValidationError right) -> bool
+~override Themia.ETax.Withholding.WithholdingCertificateKey.Equals(object obj) -> bool
+~override Themia.ETax.Withholding.WithholdingCertificateKey.ToString() -> string
+~override Themia.ETax.Withholding.WithholdingValidationError.Equals(object obj) -> bool
+~override Themia.ETax.Withholding.WithholdingValidationError.ToString() -> string

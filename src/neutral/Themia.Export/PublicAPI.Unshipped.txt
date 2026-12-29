@@ -46,3 +46,18 @@ Themia.Export.Csv.ICsvExporter
 Themia.Export.Csv.ICsvExporter.Export<T>(System.Collections.Generic.IEnumerable<T>! rows, System.Collections.Generic.IReadOnlyList<Themia.Export.ExportColumn<T>!>! columns, System.Collections.Generic.IEnumerable<Themia.Export.ReportHeader>? headers = null, string? fileName = null) -> Themia.Export.ExportResult!
 Themia.Export.DependencyInjection.ExportServiceCollectionExtensions
 static Themia.Export.DependencyInjection.ExportServiceCollectionExtensions.AddThemiaExport(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Themia.Export.ExportResult.<Clone>$() -> Themia.Export.ExportResult!
+Themia.Export.ExportResult.Deconstruct(out byte[]! Content, out string! ContentType, out string! FileName) -> void
+Themia.Export.ExportResult.Equals(Themia.Export.ExportResult? other) -> bool
+Themia.Export.ReportHeader.Deconstruct(out string! Line) -> void
+Themia.Export.ReportHeader.Equals(Themia.Export.ReportHeader other) -> bool
+override Themia.Export.ExportResult.Equals(object? obj) -> bool
+override Themia.Export.ExportResult.GetHashCode() -> int
+override Themia.Export.ExportResult.ToString() -> string!
+override Themia.Export.ReportHeader.GetHashCode() -> int
+static Themia.Export.ExportResult.operator !=(Themia.Export.ExportResult? left, Themia.Export.ExportResult? right) -> bool
+static Themia.Export.ExportResult.operator ==(Themia.Export.ExportResult? left, Themia.Export.ExportResult? right) -> bool
+static Themia.Export.ReportHeader.operator !=(Themia.Export.ReportHeader left, Themia.Export.ReportHeader right) -> bool
+static Themia.Export.ReportHeader.operator ==(Themia.Export.ReportHeader left, Themia.Export.ReportHeader right) -> bool
+~override Themia.Export.ReportHeader.Equals(object obj) -> bool
+~override Themia.Export.ReportHeader.ToString() -> string

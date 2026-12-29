@@ -285,3 +285,98 @@ Themia.Content.Migrations.ContentEffectiveDateMigration
 Themia.Content.Migrations.ContentEffectiveDateMigration.ContentEffectiveDateMigration() -> void
 override Themia.Content.Migrations.ContentEffectiveDateMigration.Up() -> void
 override Themia.Content.Migrations.ContentEffectiveDateMigration.Down() -> void
+Themia.Content.ContentCategoryEntry.<Clone>$() -> Themia.Content.ContentCategoryEntry!
+Themia.Content.ContentCategoryEntry.Deconstruct(out string! Slug, out string! Language, out string! Title, out string? Summary, out int SortOrder) -> void
+Themia.Content.ContentCategoryEntry.Equals(Themia.Content.ContentCategoryEntry? other) -> bool
+Themia.Content.ContentDateChange.Deconstruct(out System.DateOnly? Date) -> void
+Themia.Content.ContentDateChange.Equals(Themia.Content.ContentDateChange other) -> bool
+Themia.Content.ContentImportViolation.<Clone>$() -> Themia.Content.ContentImportViolation!
+Themia.Content.ContentImportViolation.Deconstruct(out string! Slug, out string! Language, out Themia.Content.ContentImportRule Rule) -> void
+Themia.Content.ContentImportViolation.Equals(Themia.Content.ContentImportViolation? other) -> bool
+Themia.Content.ContentMarkdownViolation.<Clone>$() -> Themia.Content.ContentMarkdownViolation!
+Themia.Content.ContentMarkdownViolation.Deconstruct(out Themia.Content.ContentMarkdownViolationKind Kind, out string! Detail) -> void
+Themia.Content.ContentMarkdownViolation.Equals(Themia.Content.ContentMarkdownViolation? other) -> bool
+Themia.Content.ContentPage.<Clone>$() -> Themia.Content.ContentPage!
+Themia.Content.ContentPage.Deconstruct(out string! Slug, out string! Language, out string! Title, out string! Markdown, out int CurrentVersion, out bool IsPublished, out System.DateTimeOffset CreatedAt, out System.DateTimeOffset UpdatedAt, out string? UpdatedBy) -> void
+Themia.Content.ContentPage.Equals(Themia.Content.ContentPage? other) -> bool
+Themia.Content.ContentPageImport.<Clone>$() -> Themia.Content.ContentPageImport!
+Themia.Content.ContentPageImport.Deconstruct(out string! Slug, out string! Language, out string! Title, out string! Markdown, out int CurrentVersion, out bool IsPublished, out System.DateTimeOffset CreatedAt, out System.DateTimeOffset UpdatedAt, out string? UpdatedBy, out System.Collections.Generic.IReadOnlyList<Themia.Content.ContentRevisionImport!>! Revisions) -> void
+Themia.Content.ContentPageImport.Equals(Themia.Content.ContentPageImport? other) -> bool
+Themia.Content.ContentPageRevert.<Clone>$() -> Themia.Content.ContentPageRevert!
+Themia.Content.ContentPageRevert.Deconstruct(out string! Slug, out string! Language, out int TargetVersion, out int ExpectedVersion, out string? ChangeSummary, out string? EditorId) -> void
+Themia.Content.ContentPageRevert.Equals(Themia.Content.ContentPageRevert? other) -> bool
+Themia.Content.ContentPageRevision.<Clone>$() -> Themia.Content.ContentPageRevision!
+Themia.Content.ContentPageRevision.Deconstruct(out int Version, out string! Title, out string! Markdown, out string? ChangeSummary, out System.DateTimeOffset CreatedAt, out string? CreatedBy) -> void
+Themia.Content.ContentPageRevision.Equals(Themia.Content.ContentPageRevision? other) -> bool
+Themia.Content.ContentPageSave.<Clone>$() -> Themia.Content.ContentPageSave!
+Themia.Content.ContentPageSave.Deconstruct(out string! Slug, out string! Language, out string! Title, out string! Markdown, out bool IsPublished, out int ExpectedVersion, out string? ChangeSummary, out string? EditorId) -> void
+Themia.Content.ContentPageSave.Equals(Themia.Content.ContentPageSave? other) -> bool
+Themia.Content.ContentPageSummary.<Clone>$() -> Themia.Content.ContentPageSummary!
+Themia.Content.ContentPageSummary.Deconstruct(out string! Slug, out string! Language, out string! Title, out int CurrentVersion, out bool IsPublished, out System.DateTimeOffset UpdatedAt, out string? UpdatedBy) -> void
+Themia.Content.ContentPageSummary.Equals(Themia.Content.ContentPageSummary? other) -> bool
+Themia.Content.ContentRevisionImport.<Clone>$() -> Themia.Content.ContentRevisionImport!
+Themia.Content.ContentRevisionImport.Deconstruct(out int Version, out string! Title, out string! Markdown, out string? ChangeSummary, out string? CreatedBy, out System.DateTimeOffset CreatedAt) -> void
+Themia.Content.ContentRevisionImport.Equals(Themia.Content.ContentRevisionImport? other) -> bool
+Themia.Content.ContentValidationError.<Clone>$() -> Themia.Content.ContentValidationError!
+Themia.Content.ContentValidationError.Deconstruct(out string! Field, out string! Message) -> void
+Themia.Content.ContentValidationError.Equals(Themia.Content.ContentValidationError? other) -> bool
+override Themia.Content.ContentCategoryEntry.Equals(object? obj) -> bool
+override Themia.Content.ContentCategoryEntry.GetHashCode() -> int
+override Themia.Content.ContentCategoryEntry.ToString() -> string!
+override Themia.Content.ContentDateChange.GetHashCode() -> int
+override Themia.Content.ContentImportViolation.Equals(object? obj) -> bool
+override Themia.Content.ContentImportViolation.GetHashCode() -> int
+override Themia.Content.ContentImportViolation.ToString() -> string!
+override Themia.Content.ContentMarkdownViolation.Equals(object? obj) -> bool
+override Themia.Content.ContentMarkdownViolation.GetHashCode() -> int
+override Themia.Content.ContentMarkdownViolation.ToString() -> string!
+override Themia.Content.ContentPage.Equals(object? obj) -> bool
+override Themia.Content.ContentPage.GetHashCode() -> int
+override Themia.Content.ContentPage.ToString() -> string!
+override Themia.Content.ContentPageImport.Equals(object? obj) -> bool
+override Themia.Content.ContentPageImport.GetHashCode() -> int
+override Themia.Content.ContentPageImport.ToString() -> string!
+override Themia.Content.ContentPageRevert.Equals(object? obj) -> bool
+override Themia.Content.ContentPageRevert.GetHashCode() -> int
+override Themia.Content.ContentPageRevert.ToString() -> string!
+override Themia.Content.ContentPageRevision.Equals(object? obj) -> bool
+override Themia.Content.ContentPageRevision.GetHashCode() -> int
+override Themia.Content.ContentPageRevision.ToString() -> string!
+override Themia.Content.ContentPageSave.Equals(object? obj) -> bool
+override Themia.Content.ContentPageSave.GetHashCode() -> int
+override Themia.Content.ContentPageSave.ToString() -> string!
+override Themia.Content.ContentPageSummary.Equals(object? obj) -> bool
+override Themia.Content.ContentPageSummary.GetHashCode() -> int
+override Themia.Content.ContentPageSummary.ToString() -> string!
+override Themia.Content.ContentRevisionImport.Equals(object? obj) -> bool
+override Themia.Content.ContentRevisionImport.GetHashCode() -> int
+override Themia.Content.ContentRevisionImport.ToString() -> string!
+override Themia.Content.ContentValidationError.Equals(object? obj) -> bool
+override Themia.Content.ContentValidationError.GetHashCode() -> int
+override Themia.Content.ContentValidationError.ToString() -> string!
+static Themia.Content.ContentCategoryEntry.operator !=(Themia.Content.ContentCategoryEntry? left, Themia.Content.ContentCategoryEntry? right) -> bool
+static Themia.Content.ContentCategoryEntry.operator ==(Themia.Content.ContentCategoryEntry? left, Themia.Content.ContentCategoryEntry? right) -> bool
+static Themia.Content.ContentDateChange.operator !=(Themia.Content.ContentDateChange left, Themia.Content.ContentDateChange right) -> bool
+static Themia.Content.ContentDateChange.operator ==(Themia.Content.ContentDateChange left, Themia.Content.ContentDateChange right) -> bool
+static Themia.Content.ContentImportViolation.operator !=(Themia.Content.ContentImportViolation? left, Themia.Content.ContentImportViolation? right) -> bool
+static Themia.Content.ContentImportViolation.operator ==(Themia.Content.ContentImportViolation? left, Themia.Content.ContentImportViolation? right) -> bool
+static Themia.Content.ContentMarkdownViolation.operator !=(Themia.Content.ContentMarkdownViolation? left, Themia.Content.ContentMarkdownViolation? right) -> bool
+static Themia.Content.ContentMarkdownViolation.operator ==(Themia.Content.ContentMarkdownViolation? left, Themia.Content.ContentMarkdownViolation? right) -> bool
+static Themia.Content.ContentPage.operator !=(Themia.Content.ContentPage? left, Themia.Content.ContentPage? right) -> bool
+static Themia.Content.ContentPage.operator ==(Themia.Content.ContentPage? left, Themia.Content.ContentPage? right) -> bool
+static Themia.Content.ContentPageImport.operator !=(Themia.Content.ContentPageImport? left, Themia.Content.ContentPageImport? right) -> bool
+static Themia.Content.ContentPageImport.operator ==(Themia.Content.ContentPageImport? left, Themia.Content.ContentPageImport? right) -> bool
+static Themia.Content.ContentPageRevert.operator !=(Themia.Content.ContentPageRevert? left, Themia.Content.ContentPageRevert? right) -> bool
+static Themia.Content.ContentPageRevert.operator ==(Themia.Content.ContentPageRevert? left, Themia.Content.ContentPageRevert? right) -> bool
+static Themia.Content.ContentPageRevision.operator !=(Themia.Content.ContentPageRevision? left, Themia.Content.ContentPageRevision? right) -> bool
+static Themia.Content.ContentPageRevision.operator ==(Themia.Content.ContentPageRevision? left, Themia.Content.ContentPageRevision? right) -> bool
+static Themia.Content.ContentPageSave.operator !=(Themia.Content.ContentPageSave? left, Themia.Content.ContentPageSave? right) -> bool
+static Themia.Content.ContentPageSave.operator ==(Themia.Content.ContentPageSave? left, Themia.Content.ContentPageSave? right) -> bool
+static Themia.Content.ContentPageSummary.operator !=(Themia.Content.ContentPageSummary? left, Themia.Content.ContentPageSummary? right) -> bool
+static Themia.Content.ContentPageSummary.operator ==(Themia.Content.ContentPageSummary? left, Themia.Content.ContentPageSummary? right) -> bool
+static Themia.Content.ContentRevisionImport.operator !=(Themia.Content.ContentRevisionImport? left, Themia.Content.ContentRevisionImport? right) -> bool
+static Themia.Content.ContentRevisionImport.operator ==(Themia.Content.ContentRevisionImport? left, Themia.Content.ContentRevisionImport? right) -> bool
+static Themia.Content.ContentValidationError.operator !=(Themia.Content.ContentValidationError? left, Themia.Content.ContentValidationError? right) -> bool
+static Themia.Content.ContentValidationError.operator ==(Themia.Content.ContentValidationError? left, Themia.Content.ContentValidationError? right) -> bool
+~override Themia.Content.ContentDateChange.Equals(object obj) -> bool
+~override Themia.Content.ContentDateChange.ToString() -> string

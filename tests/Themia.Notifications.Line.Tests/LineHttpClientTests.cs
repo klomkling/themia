@@ -123,11 +123,11 @@ public class LineHttpClientTests
     [InlineData("token\n")]
     [InlineData("tok en")]
     [InlineData("โทเคน")]
-    public void StartupValidation_RefusesAnUnusableToken_WhenEnabled(string token)
+    public async Task StartupValidation_RefusesAnUnusableToken_WhenEnabled(string token)
     {
         using var provider = Provider(configure: o => o.ChannelAccessToken = token);
 
-        Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IStartupValidator>().Validate());
+        await Assert.ThrowsAsync<OptionsValidationException>(() => provider.GetRequiredService<IAsyncStartupValidator>().ValidateAsync());
     }
 
     [Theory]
@@ -135,7 +135,7 @@ public class LineHttpClientTests
     [InlineData(6, 10)]
     [InlineData(2, 0)]
     [InlineData(2, 301)]
-    public void StartupValidation_RefusesOutOfRangeRetriesOrTimeout(int retries, int timeoutSeconds)
+    public async Task StartupValidation_RefusesOutOfRangeRetriesOrTimeout(int retries, int timeoutSeconds)
     {
         using var provider = Provider(configure: o =>
         {
@@ -143,11 +143,11 @@ public class LineHttpClientTests
             o.Timeout = TimeSpan.FromSeconds(timeoutSeconds);
         });
 
-        Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IStartupValidator>().Validate());
+        await Assert.ThrowsAsync<OptionsValidationException>(() => provider.GetRequiredService<IAsyncStartupValidator>().ValidateAsync());
     }
 
     [Fact]
-    public void StartupValidation_Passes_WhenDisabledWithoutAToken()
+    public async Task StartupValidation_Passes_WhenDisabledWithoutAToken()
     {
         using var provider = Provider(configure: o =>
         {
@@ -155,7 +155,7 @@ public class LineHttpClientTests
             o.ChannelAccessToken = "";
         });
 
-        provider.GetRequiredService<IStartupValidator>().Validate();
+        await provider.GetRequiredService<IAsyncStartupValidator>().ValidateAsync();
     }
 
     private static int FreeLoopbackPort()

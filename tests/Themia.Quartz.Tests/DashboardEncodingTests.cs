@@ -17,7 +17,8 @@ public sealed class DashboardEncodingTests
 
     public sealed class NoopJob : IJob
     {
-        public Task Execute(IJobExecutionContext context) => Task.CompletedTask;
+        public ValueTask Execute(IJobExecutionContext context, CancellationToken cancellationToken = default)
+            => ValueTask.CompletedTask;
     }
 
     private static string Q(string value) => Uri.EscapeDataString(value);
@@ -37,7 +38,7 @@ public sealed class DashboardEncodingTests
     {
         await using var scope = await DashboardSmokeTests.StartHostAsync(authorize: _ => Task.FromResult(true));
         var job = JobBuilder.Create<NoopJob>().WithIdentity(HostileName, HostileGroup).StoreDurably().Build();
-        await scope.Scheduler.AddJob(job, replace: true);
+        await scope.Scheduler.AddJob(job, AddJobOptions.Replacing);
         await scope.Scheduler.ScheduleJob(TriggerBuilder.Create().WithIdentity(HostileName, HostileGroup)
             .ForJob(job).WithCronSchedule("0 0 0 * * ?").Build());
 
@@ -54,7 +55,7 @@ public sealed class DashboardEncodingTests
     {
         await using var scope = await DashboardSmokeTests.StartHostAsync(authorize: _ => Task.FromResult(true));
         await scope.Scheduler.AddJob(
-            JobBuilder.Create<NoopJob>().WithIdentity(HostileName, HostileGroup).StoreDurably().Build(), replace: true);
+            JobBuilder.Create<NoopJob>().WithIdentity(HostileName, HostileGroup).StoreDurably().Build(), AddJobOptions.Replacing);
 
         var body = await (await scope.CreateClient().GetAsync("/jobs/Jobs/Index")).Content.ReadAsStringAsync();
 
@@ -65,7 +66,7 @@ public sealed class DashboardEncodingTests
     public async Task CalendarEdit_ShouldEscapeScriptClose_WhenCalendarNameHoldsMarkup()
     {
         await using var scope = await DashboardSmokeTests.StartHostAsync(authorize: _ => Task.FromResult(true));
-        await scope.Scheduler.AddCalendar(HostileName, new HolidayCalendar(), replace: true, updateTriggers: false);
+        await scope.Scheduler.AddCalendar(HostileName, new HolidayCalendar(), AddCalendarOptions.Replacing);
 
         var response = await scope.CreateClient().GetAsync($"/jobs/Calendars/Edit?name={Q(HostileName)}");
         var body = await response.Content.ReadAsStringAsync();

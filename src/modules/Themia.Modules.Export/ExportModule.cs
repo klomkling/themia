@@ -73,9 +73,9 @@ public sealed class ExportModule : ThemiaModuleBase
             .WithIdentity("export-cleanup-trigger", "export")
             .WithCronSchedule(options.CleanupCron)
             .Build();
-        if (!await scheduler.CheckExists(job.Key, cancellationToken).ConfigureAwait(false))
+        if (!await scheduler.Exists(job.Key, cancellationToken).ConfigureAwait(false))
         {
-            await scheduler.ScheduleJob(job, trigger, cancellationToken).ConfigureAwait(false);
+            await scheduler.ScheduleJob(job, trigger, default, cancellationToken).ConfigureAwait(false);
         }
 
         await ReconcileStaleRunsAsync(sp, cancellationToken).ConfigureAwait(false);

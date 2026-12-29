@@ -12,3 +12,25 @@ static Themia.Framework.Core.Abstractions.Tenancy.TenantId.From(long value) -> T
 Themia.Framework.Core.Abstractions.Entities.IVersionedEntity
 Themia.Framework.Core.Abstractions.Entities.IVersionedEntity.ConcurrencyVersion.get -> long
 Themia.Framework.Core.Abstractions.Entities.IVersionedEntity.ConcurrencyVersion.set -> void
+Themia.Framework.Core.Abstractions.Events.DomainEventBase.DomainEventBase(Themia.Framework.Core.Abstractions.Events.DomainEventBase! original) -> void
+Themia.Framework.Core.Abstractions.Tenancy.TenantId.Equals(Themia.Framework.Core.Abstractions.Tenancy.TenantId other) -> bool
+Themia.Framework.Core.Primitives.Error.<Clone>$() -> Themia.Framework.Core.Primitives.Error!
+Themia.Framework.Core.Primitives.Error.Deconstruct(out string! Code, out string? Message, out System.Exception? Exception) -> void
+Themia.Framework.Core.Primitives.Error.Equals(Themia.Framework.Core.Primitives.Error? other) -> bool
+abstract Themia.Framework.Core.Abstractions.Events.DomainEventBase.<Clone>$() -> Themia.Framework.Core.Abstractions.Events.DomainEventBase!
+override Themia.Framework.Core.Abstractions.Events.DomainEventBase.Equals(object? obj) -> bool
+override Themia.Framework.Core.Abstractions.Events.DomainEventBase.GetHashCode() -> int
+override Themia.Framework.Core.Abstractions.Events.DomainEventBase.ToString() -> string!
+override Themia.Framework.Core.Abstractions.Tenancy.TenantId.GetHashCode() -> int
+override Themia.Framework.Core.Primitives.Error.Equals(object? obj) -> bool
+override Themia.Framework.Core.Primitives.Error.GetHashCode() -> int
+static Themia.Framework.Core.Abstractions.Events.DomainEventBase.operator !=(Themia.Framework.Core.Abstractions.Events.DomainEventBase? left, Themia.Framework.Core.Abstractions.Events.DomainEventBase? right) -> bool
+static Themia.Framework.Core.Abstractions.Events.DomainEventBase.operator ==(Themia.Framework.Core.Abstractions.Events.DomainEventBase? left, Themia.Framework.Core.Abstractions.Events.DomainEventBase? right) -> bool
+static Themia.Framework.Core.Abstractions.Tenancy.TenantId.operator !=(Themia.Framework.Core.Abstractions.Tenancy.TenantId left, Themia.Framework.Core.Abstractions.Tenancy.TenantId right) -> bool
+static Themia.Framework.Core.Abstractions.Tenancy.TenantId.operator ==(Themia.Framework.Core.Abstractions.Tenancy.TenantId left, Themia.Framework.Core.Abstractions.Tenancy.TenantId right) -> bool
+static Themia.Framework.Core.Primitives.Error.operator !=(Themia.Framework.Core.Primitives.Error? left, Themia.Framework.Core.Primitives.Error? right) -> bool
+static Themia.Framework.Core.Primitives.Error.operator ==(Themia.Framework.Core.Primitives.Error? left, Themia.Framework.Core.Primitives.Error? right) -> bool
+virtual Themia.Framework.Core.Abstractions.Events.DomainEventBase.EqualityContract.get -> System.Type!
+virtual Themia.Framework.Core.Abstractions.Events.DomainEventBase.Equals(Themia.Framework.Core.Abstractions.Events.DomainEventBase? other) -> bool
+virtual Themia.Framework.Core.Abstractions.Events.DomainEventBase.PrintMembers(System.Text.StringBuilder! builder) -> bool
+~override Themia.Framework.Core.Abstractions.Tenancy.TenantId.Equals(object obj) -> bool
