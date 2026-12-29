@@ -55,12 +55,12 @@
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.16" />
     <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="10.0.16" />
     <!-- Microsoft.Extensions.* aligned at 10.0.16. -->
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
-    <PackageVersion Include="Microsoft.Extensions.Configuration" Version="10.0.16" />
-    <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.16" />
-    <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.16" />
-    <PackageVersion Include="Microsoft.Extensions.Options" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Options" Version="11.0.1" />
     <!-- Image codec for Themia.Imaging. SkiaSharp is MIT — verified on the PUBLISHED nuspec, not the
          repo's LICENSE file. SixLabors.ImageSharp is the obvious first choice and the wrong one: v4
          requires a paid licence for commercial use and fails the build (coord #0101, ezy-assets paid
@@ -69,14 +69,14 @@
     <PackageVersion Include="SkiaSharp" Version="4.151.1" />
     <PackageVersion Include="SkiaSharp.NativeAssets.Linux" Version="4.151.1" />
     <PackageVersion Include="SkiaSharp.NativeAssets.macos" Version="4.151.1" />
-    <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Logging" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Caching.Memory" Version="10.0.16" />
-    <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="11.0.1" />
     <!-- Test-only: Themia.Data.Probes.IntegrationTests needs the generic HostBuilder, which
          Hosting.Abstractions does not include. -->
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
     <!-- Messaging.Http (Tier 2): IHttpClientFactory for the themia-hmac-v1 outbox dispatcher -->
-    <PackageVersion Include="Microsoft.Extensions.Http" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Http" Version="11.0.1" />
     <!-- MultiTenancy (Tier 2): Dapper catalog store + ASP.NET Core middleware -->
     <PackageVersion Include="Dapper" Version="2.1.79" />
     <!-- Content (0.26.0): CommonMark parser for Themia.Content's write-side markdown rules. Parse only, never
@@ -156,7 +156,7 @@
     <!-- Identity (Themia.Modules.Identity): argon2id password hashing -->
     <PackageVersion Include="Konscious.Security.Cryptography.Argon2" Version="1.3.1" />
     <!-- Identity tests: controllable clock -->
-    <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="10.7.0" />
+    <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.1.0" />
     <!-- Quartz (Themia.Quartz neutral core): scheduler + SilkierQuartz vendored dashboard view engine -->
     <PackageVersion Include="Handlebars.Net" Version="2.1.6" />
     <PackageVersion Include="Quartz" Version="3.19.1" />
@@ -165,7 +165,7 @@
     <!-- Pdf (Themia.Pdf neutral core): headless Chromium renderer -->
     <PackageVersion Include="PuppeteerSharp" Version="25.1.2" />
     <!-- Aligned >= 10.0.16. -->
-    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1" />
     <!-- Export (Themia.Export.Excel): Excel backend; targets netstandard2.0/2.1, runs on net8+net10. -->
     <PackageVersion Include="ClosedXML" Version="0.105.0" />
   </ItemGroup>
