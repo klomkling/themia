@@ -10,6 +10,25 @@ with the *why* and concrete upgrade steps.
 - Each entry states: **What changed**, **Why**, and **How to upgrade** (before → after).
 - Non-breaking changes are *not* listed here — see the CHANGELOG.
 
+## 0.84.0
+
+### Quartz.NET upgraded from `3.x` to `4.10.1` (breaking)
+
+**What changed.**
+- Upgraded `Quartz`, `Quartz.Extensions.Hosting`, and `Quartz.Serialization.SystemTextJson` to **`4.10.1`** (#636).
+- `Themia.Quartz.ExecutionHistoryPlugin` lifecycle methods (`Initialize`, `Start`, `Shutdown`, `JobToBeExecuted`, `JobWasExecuted`, `JobExecutionVetoed`) now return `ValueTask` instead of `Task`.
+- `IJob.Execute` now takes `(IJobExecutionContext context, CancellationToken cancellationToken = default)` and returns `ValueTask`.
+- `IScheduler` / `ISchedulerFactory` / builder APIs migrated to Quartz 4 (`GetMetadata()`, `Status`, `Exists()`, `LookupScheduler()`, `QueryFireInstances()`, `Pause/Resume*Groups()`, `InterruptFireInstance()`, `AddJobOptions` / `AddCalendarOptions` / `ScheduleJobOptions`, `CronExpression.TryParse`, `QuartzSchedulerBuilder`, `Matchers.AllJobs()`, `JobKey.DefaultGroup` / `TriggerKey.DefaultGroup`).
+- Added idempotent, online-safe PostgreSQL migration `Quartz4SchemaUpgradeMigration` (`[Migration(202612290001)]`) in `Themia.Scheduling`, porting the 10 mandatory Quartz 4.x schema scripts (`4.0` → `4.2` → `4.3` × 3 → `4.6` × 3 → `4.7` → `4.9`) against `quartz.qrtz_*`.
+
+**Why.** Keeps Themia on the supported Quartz 4.x major line alongside `Microsoft.Extensions.*` `11.0.1`, `Serilog` `11.0.1`, and `PublicApiAnalyzers` `5.6.0` (clearing `GHSA-mr7c-36pq-2g89` and `GHSA-jhxf-6qff-p2jg`).
+
+**How to upgrade.**
+- **Jobs & plugins:** update custom `IJob` implementations from `Task Execute(IJobExecutionContext context)` to `ValueTask Execute(IJobExecutionContext context, CancellationToken cancellationToken = default)`. Update any direct callers of `ExecutionHistoryPlugin` lifecycle methods to await `ValueTask`.
+- **Scheduler APIs & tests:** replace `StdSchedulerFactory` with `QuartzSchedulerBuilder.Create().UseProperties(...).BuildScheduler()`, `CheckExists` with `Exists`, `AddJob(..., replace: true)` with `AddJob(..., AddJobOptions.Replacing)`, `AddCalendar(..., replace: true, ...)` with `AddCalendar(..., AddCalendarOptions.Replacing)`, and `CronExpression.IsValidExpression` with `CronExpression.TryParse(..., out _)`.
+- **Database rollout:** run `SchedulingSchema.Migrate` (applies `Quartz4SchemaUpgradeMigration`) before starting Quartz 4 nodes. All added columns are nullable except `preferred_node_auto BOOL NOT NULL DEFAULT false` (metadata-only in PostgreSQL 11+), so it is safe to run while Quartz 3.x nodes are still draining. `Down()` is a deliberate no-op.
+- **Note on `Microsoft.Extensions.*` `11` / `Serilog` `11`:** hosts pinning `Microsoft.Extensions.Hosting.Abstractions` at `10.x` may observe a benign `MSB3277` unification warning during transition.
+
 ## 0.83.0
 
 ### SQL Server support removed — Themia is now PostgreSQL-only (breaking)
