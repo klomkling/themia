@@ -45,21 +45,21 @@ public sealed class StorageCloudflareRegistrationTests : IDisposable
     }
 
     [Fact]
-    public void Enabled_with_a_blank_zone_fails_host_start()
+    public async Task Enabled_with_a_blank_zone_fails_host_start()
     {
         using var provider = Build(o => { Enabled(o); o.ZoneId = " "; });
 
-        var thrown = Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IStartupValidator>().Validate());
+        var thrown = await Assert.ThrowsAsync<OptionsValidationException>(() => provider.GetRequiredService<IAsyncStartupValidator>().ValidateAsync());
 
         Assert.Contains("ZoneId", thrown.Message);
     }
 
     [Fact]
-    public void Enabled_with_a_blank_token_fails_host_start_without_echoing_a_token()
+    public async Task Enabled_with_a_blank_token_fails_host_start_without_echoing_a_token()
     {
         using var provider = Build(o => { Enabled(o); o.ApiToken = string.Empty; });
 
-        var thrown = Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IStartupValidator>().Validate());
+        var thrown = await Assert.ThrowsAsync<OptionsValidationException>(() => provider.GetRequiredService<IAsyncStartupValidator>().ValidateAsync());
 
         Assert.Contains("ApiToken", thrown.Message);
     }
@@ -69,34 +69,34 @@ public sealed class StorageCloudflareRegistrationTests : IDisposable
     [InlineData("token\r\n")]
     [InlineData("tok en")]
     [InlineData("token\t")]
-    public void A_token_with_whitespace_or_control_characters_fails_host_start(string token)
+    public async Task A_token_with_whitespace_or_control_characters_fails_host_start(string token)
     {
         // A trailing newline from a secret file passed the blank check and then threw FormatException
         // ("New-line or NUL characters are not allowed in header values") on every purge.
         using var provider = Build(o => { Enabled(o); o.ApiToken = token; });
 
-        var thrown = Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IStartupValidator>().Validate());
+        var thrown = await Assert.ThrowsAsync<OptionsValidationException>(() => provider.GetRequiredService<IAsyncStartupValidator>().ValidateAsync());
 
         Assert.Contains("ApiToken", thrown.Message);
         Assert.DoesNotContain("token", thrown.Message.Replace("ApiToken", string.Empty, StringComparison.Ordinal), StringComparison.Ordinal);
     }
 
     [Fact]
-    public void A_plain_token_passes_validation()
+    public async Task A_plain_token_passes_validation()
     {
         using var provider = Build(o => { Enabled(o); o.ApiToken = "abc.DEF_123-xyz"; });
 
-        provider.GetRequiredService<IStartupValidator>().Validate();
+        await provider.GetRequiredService<IAsyncStartupValidator>().ValidateAsync();
     }
 
     [Fact]
-    public void Disabled_with_blank_settings_starts_and_so_do_the_bare_defaults()
+    public async Task Disabled_with_blank_settings_starts_and_so_do_the_bare_defaults()
     {
         using var disabled = Build(o => { o.Enabled = false; o.ZoneId = string.Empty; o.ApiToken = string.Empty; });
         using var defaults = Build(_ => { });
 
-        disabled.GetRequiredService<IStartupValidator>().Validate();
-        defaults.GetRequiredService<IStartupValidator>().Validate();
+        await disabled.GetRequiredService<IAsyncStartupValidator>().ValidateAsync();
+        await defaults.GetRequiredService<IAsyncStartupValidator>().ValidateAsync();
     }
 
     [Fact]

@@ -39,7 +39,7 @@ public static class ExportModuleServiceCollectionExtensions
             .Validate(o => o.Retention > TimeSpan.Zero, "ExportModuleOptions.Retention must be positive.")
             .Validate(o => o.LinkTtl > TimeSpan.Zero, "ExportModuleOptions.LinkTtl must be positive.")
             .Validate(o => o.StaleRunGracePeriod > TimeSpan.Zero, "ExportModuleOptions.StaleRunGracePeriod must be positive.")
-            .Validate(o => !string.IsNullOrWhiteSpace(o.CleanupCron) && CronExpression.IsValidExpression(o.CleanupCron),
+            .Validate(o => !string.IsNullOrWhiteSpace(o.CleanupCron) && CronExpression.TryParse(o.CleanupCron, out _),
                 "ExportModuleOptions.CleanupCron must be a valid Quartz cron expression.")
             .Validate(o => !string.IsNullOrWhiteSpace(o.ConnectionStringName),
                 "ExportModuleOptions.ConnectionStringName must be set.")

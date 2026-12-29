@@ -68,3 +68,27 @@ Themia.WebAuthn.WebAuthnService.CompleteRegistrationAsync(Fido2NetLib.Authentica
 Themia.WebAuthn.WebAuthnService.WebAuthnService(Fido2NetLib.IFido2! fido2, Themia.WebAuthn.IWebAuthnChallengeStore! challenges, Microsoft.Extensions.Options.IOptions<Themia.WebAuthn.WebAuthnOptions!>! options) -> void
 static Themia.WebAuthn.ServiceCollectionExtensions.AddThemiaWebAuthn<TChallengeStore>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Themia.WebAuthn.WebAuthnOptions!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Themia.WebAuthn.SignCounterPolicy.IsAcceptable(uint storedSignCount, uint presentedSignCount) -> bool
+Themia.WebAuthn.StoredWebAuthnCredential.<Clone>$() -> Themia.WebAuthn.StoredWebAuthnCredential!
+Themia.WebAuthn.StoredWebAuthnCredential.Deconstruct(out byte[]! CredentialId, out byte[]! PublicKey, out uint SignCount, out byte[]! UserHandle) -> void
+Themia.WebAuthn.StoredWebAuthnCredential.Equals(Themia.WebAuthn.StoredWebAuthnCredential? other) -> bool
+Themia.WebAuthn.WebAuthnAuthentication.<Clone>$() -> Themia.WebAuthn.WebAuthnAuthentication!
+Themia.WebAuthn.WebAuthnAuthentication.Deconstruct(out Themia.WebAuthn.WebAuthnOutcome Outcome, out uint SignCount, out byte[]? UserHandle) -> void
+Themia.WebAuthn.WebAuthnAuthentication.Equals(Themia.WebAuthn.WebAuthnAuthentication? other) -> bool
+Themia.WebAuthn.WebAuthnRegistration.<Clone>$() -> Themia.WebAuthn.WebAuthnRegistration!
+Themia.WebAuthn.WebAuthnRegistration.Deconstruct(out Themia.WebAuthn.WebAuthnOutcome Outcome, out byte[]? CredentialId, out byte[]? PublicKey, out uint SignCount, out System.Guid AaGuid, out bool IsBackedUp) -> void
+Themia.WebAuthn.WebAuthnRegistration.Equals(Themia.WebAuthn.WebAuthnRegistration? other) -> bool
+override Themia.WebAuthn.StoredWebAuthnCredential.Equals(object? obj) -> bool
+override Themia.WebAuthn.StoredWebAuthnCredential.GetHashCode() -> int
+override Themia.WebAuthn.StoredWebAuthnCredential.ToString() -> string!
+override Themia.WebAuthn.WebAuthnAuthentication.Equals(object? obj) -> bool
+override Themia.WebAuthn.WebAuthnAuthentication.GetHashCode() -> int
+override Themia.WebAuthn.WebAuthnAuthentication.ToString() -> string!
+override Themia.WebAuthn.WebAuthnRegistration.Equals(object? obj) -> bool
+override Themia.WebAuthn.WebAuthnRegistration.GetHashCode() -> int
+override Themia.WebAuthn.WebAuthnRegistration.ToString() -> string!
+static Themia.WebAuthn.StoredWebAuthnCredential.operator !=(Themia.WebAuthn.StoredWebAuthnCredential? left, Themia.WebAuthn.StoredWebAuthnCredential? right) -> bool
+static Themia.WebAuthn.StoredWebAuthnCredential.operator ==(Themia.WebAuthn.StoredWebAuthnCredential? left, Themia.WebAuthn.StoredWebAuthnCredential? right) -> bool
+static Themia.WebAuthn.WebAuthnAuthentication.operator !=(Themia.WebAuthn.WebAuthnAuthentication? left, Themia.WebAuthn.WebAuthnAuthentication? right) -> bool
+static Themia.WebAuthn.WebAuthnAuthentication.operator ==(Themia.WebAuthn.WebAuthnAuthentication? left, Themia.WebAuthn.WebAuthnAuthentication? right) -> bool
+static Themia.WebAuthn.WebAuthnRegistration.operator !=(Themia.WebAuthn.WebAuthnRegistration? left, Themia.WebAuthn.WebAuthnRegistration? right) -> bool
+static Themia.WebAuthn.WebAuthnRegistration.operator ==(Themia.WebAuthn.WebAuthnRegistration? left, Themia.WebAuthn.WebAuthnRegistration? right) -> bool

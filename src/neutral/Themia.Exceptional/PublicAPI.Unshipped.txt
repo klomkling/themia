@@ -280,3 +280,4 @@ Themia.Exceptional.Migrations.AddExceptionAlertStateMaintenanceIndex
 Themia.Exceptional.Migrations.AddExceptionAlertStateMaintenanceIndex.AddExceptionAlertStateMaintenanceIndex() -> void
 override Themia.Exceptional.Migrations.AddExceptionAlertStateMaintenanceIndex.Down() -> void
 override Themia.Exceptional.Migrations.AddExceptionAlertStateMaintenanceIndex.Up() -> void
+virtual Themia.Exceptional.RequestContextRedactor.Invoke(string! key, string! value) -> string?

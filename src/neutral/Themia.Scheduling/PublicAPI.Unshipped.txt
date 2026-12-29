@@ -38,3 +38,7 @@ Themia.Scheduling.DapperExecutionHistoryStore.IncrementTotalJobsExecuted() -> Sy
 Themia.Scheduling.DapperExecutionHistoryStore.IncrementTotalJobsFailed() -> System.Threading.Tasks.Task!
 Themia.Scheduling.SchedulingOptions.UsePersistentExecutionHistory.get -> bool
 Themia.Scheduling.SchedulingOptions.UsePersistentExecutionHistory.set -> void
+Themia.Modules.Scheduling.Migrations.Quartz4SchemaUpgradeMigration
+Themia.Modules.Scheduling.Migrations.Quartz4SchemaUpgradeMigration.Quartz4SchemaUpgradeMigration() -> void
+override Themia.Modules.Scheduling.Migrations.Quartz4SchemaUpgradeMigration.Up() -> void
+override Themia.Modules.Scheduling.Migrations.Quartz4SchemaUpgradeMigration.Down() -> void

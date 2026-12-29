@@ -808,3 +808,255 @@ Themia.Modules.Identity.Abstractions.Authentication.IExternalUserNamePolicy.Adju
 Themia.Modules.Identity.Abstractions.IUserLifecycleHooks.OnBeforeRenameAsync(System.Guid userId, string! userName, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Themia.Modules.Identity.Abstractions.UserMutationDecision>
 Themia.Modules.Identity.Abstractions.IUserService.RenameAsync(System.Guid userId, string! userName, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.Modules.Identity.Abstractions.UserMutationResult>!
 Themia.Modules.Identity.Abstractions.UserMutation.UserName = 1024 -> Themia.Modules.Identity.Abstractions.UserMutation
+Themia.Modules.Identity.Abstractions.AnonymiseResult.Equals(Themia.Modules.Identity.Abstractions.AnonymiseResult other) -> bool
+Themia.Modules.Identity.Abstractions.Authentication.AccessToken.Deconstruct(out string! Token, out System.DateTimeOffset ExpiresAt) -> void
+Themia.Modules.Identity.Abstractions.Authentication.AccessToken.Equals(Themia.Modules.Identity.Abstractions.Authentication.AccessToken other) -> bool
+Themia.Modules.Identity.Abstractions.Authentication.AuthResponse.<Clone>$() -> Themia.Modules.Identity.Abstractions.Authentication.AuthResponse!
+Themia.Modules.Identity.Abstractions.Authentication.AuthResponse.Deconstruct(out string! AccessToken, out int ExpiresIn, out string! RefreshToken) -> void
+Themia.Modules.Identity.Abstractions.Authentication.AuthResponse.Equals(Themia.Modules.Identity.Abstractions.Authentication.AuthResponse? other) -> bool
+Themia.Modules.Identity.Abstractions.Authentication.AuthTokens.Deconstruct(out string! AccessToken, out int ExpiresInSeconds, out string! RefreshToken) -> void
+Themia.Modules.Identity.Abstractions.Authentication.AuthTokens.Equals(Themia.Modules.Identity.Abstractions.Authentication.AuthTokens other) -> bool
+Themia.Modules.Identity.Abstractions.Authentication.ExternalAuthRequest.Deconstruct(out string! Code, out string! RedirectUri, out string? CodeVerifier, out string? Nonce) -> void
+Themia.Modules.Identity.Abstractions.Authentication.ExternalAuthRequest.Equals(Themia.Modules.Identity.Abstractions.Authentication.ExternalAuthRequest other) -> bool
+Themia.Modules.Identity.Abstractions.Authentication.ExternalAuthResult.Equals(Themia.Modules.Identity.Abstractions.Authentication.ExternalAuthResult other) -> bool
+Themia.Modules.Identity.Abstractions.Authentication.ExternalIdentity.Deconstruct(out string! Provider, out string! Subject, out string? Email, out bool EmailVerified, out string? DisplayName) -> void
+Themia.Modules.Identity.Abstractions.Authentication.ExternalIdentity.Equals(Themia.Modules.Identity.Abstractions.Authentication.ExternalIdentity other) -> bool
+Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginFlowResult.Equals(Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginFlowResult other) -> bool
+Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginInfo.<Clone>$() -> Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginInfo!
+Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginInfo.Deconstruct(out string! Provider, out string! Subject, out System.DateTimeOffset LinkedAt) -> void
+Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginInfo.Equals(Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginInfo? other) -> bool
+Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginLinkResult.Deconstruct(out Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginLinkOutcome Outcome, out string? Reason) -> void
+Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginLinkResult.Equals(Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginLinkResult other) -> bool
+Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginResult.Deconstruct(out Themia.Modules.Identity.Abstractions.Entities.User! User, out bool WasCreated, out bool WasLinked) -> void
+Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginResult.Equals(Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginResult other) -> bool
+Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginUnlinkResult.Deconstruct(out Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginUnlinkOutcome Outcome, out string? Reason) -> void
+Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginUnlinkResult.Equals(Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginUnlinkResult other) -> bool
+Themia.Modules.Identity.Abstractions.Authentication.ExternalSecondFactorProof.<Clone>$() -> Themia.Modules.Identity.Abstractions.Authentication.ExternalSecondFactorProof!
+Themia.Modules.Identity.Abstractions.Authentication.ExternalSecondFactorProof.Deconstruct(out System.Collections.Generic.IReadOnlyList<string!>! Amr, out System.DateTimeOffset AuthenticatedAt) -> void
+Themia.Modules.Identity.Abstractions.Authentication.ExternalSecondFactorProof.Equals(Themia.Modules.Identity.Abstractions.Authentication.ExternalSecondFactorProof? other) -> bool
+Themia.Modules.Identity.Abstractions.Authentication.IssueResult.Equals(Themia.Modules.Identity.Abstractions.Authentication.IssueResult other) -> bool
+Themia.Modules.Identity.Abstractions.Authentication.LoginResult.Equals(Themia.Modules.Identity.Abstractions.Authentication.LoginResult other) -> bool
+Themia.Modules.Identity.Abstractions.Authentication.PendingSecondFactor.Deconstruct(out System.Guid UserId, out Themia.Modules.Identity.Abstractions.Authentication.SecondFactorStage Stage, out string! Ticket, out System.DateTimeOffset ExpiresAt) -> void
+Themia.Modules.Identity.Abstractions.Authentication.PendingSecondFactor.Equals(Themia.Modules.Identity.Abstractions.Authentication.PendingSecondFactor other) -> bool
+Themia.Modules.Identity.Abstractions.Authentication.RefreshIssue.Deconstruct(out string! RawToken, out System.DateTimeOffset ExpiresAt, out System.Guid FamilyId) -> void
+Themia.Modules.Identity.Abstractions.Authentication.RefreshIssue.Equals(Themia.Modules.Identity.Abstractions.Authentication.RefreshIssue other) -> bool
+Themia.Modules.Identity.Abstractions.Authentication.RefreshRotationResult.Equals(Themia.Modules.Identity.Abstractions.Authentication.RefreshRotationResult other) -> bool
+Themia.Modules.Identity.Abstractions.Authentication.RefreshTokenOwner.<Clone>$() -> Themia.Modules.Identity.Abstractions.Authentication.RefreshTokenOwner!
+Themia.Modules.Identity.Abstractions.Authentication.RefreshTokenOwner.Deconstruct(out System.Guid UserId, out Themia.Framework.Core.Abstractions.Tenancy.TenantId? TenantId, out bool TenantKnown) -> void
+Themia.Modules.Identity.Abstractions.Authentication.RefreshTokenOwner.Equals(Themia.Modules.Identity.Abstractions.Authentication.RefreshTokenOwner? other) -> bool
+Themia.Modules.Identity.Abstractions.Authentication.RefreshValidationResult.Equals(Themia.Modules.Identity.Abstractions.Authentication.RefreshValidationResult other) -> bool
+Themia.Modules.Identity.Abstractions.Authentication.RevokeAllRequest.<Clone>$() -> Themia.Modules.Identity.Abstractions.Authentication.RevokeAllRequest!
+Themia.Modules.Identity.Abstractions.Authentication.RevokeAllRequest.Equals(Themia.Modules.Identity.Abstractions.Authentication.RevokeAllRequest? other) -> bool
+Themia.Modules.Identity.Abstractions.Authentication.RevokeAllRequest.RevokeAllRequest() -> void
+Themia.Modules.Identity.Abstractions.Authentication.RevokeAllResult.<Clone>$() -> Themia.Modules.Identity.Abstractions.Authentication.RevokeAllResult!
+Themia.Modules.Identity.Abstractions.Authentication.RevokeAllResult.Deconstruct(out int SessionsRevoked, out int StampsRotated) -> void
+Themia.Modules.Identity.Abstractions.Authentication.RevokeAllResult.Equals(Themia.Modules.Identity.Abstractions.Authentication.RevokeAllResult? other) -> bool
+Themia.Modules.Identity.Abstractions.Authentication.SecondFactorCompletionResult.Equals(Themia.Modules.Identity.Abstractions.Authentication.SecondFactorCompletionResult other) -> bool
+Themia.Modules.Identity.Abstractions.Authentication.SecondFactorContext.Deconstruct(out System.Guid UserId, out Themia.Framework.Core.Abstractions.Tenancy.TenantId? TenantId, out Themia.Modules.Identity.Abstractions.Authentication.SecondFactorMethod Method, out string? Provider) -> void
+Themia.Modules.Identity.Abstractions.Authentication.SecondFactorContext.Equals(Themia.Modules.Identity.Abstractions.Authentication.SecondFactorContext other) -> bool
+Themia.Modules.Identity.Abstractions.Authentication.SecondFactorTicketData.<Clone>$() -> Themia.Modules.Identity.Abstractions.Authentication.SecondFactorTicketData!
+Themia.Modules.Identity.Abstractions.Authentication.SecondFactorTicketData.Deconstruct(out System.Guid UserId, out Themia.Framework.Core.Abstractions.Tenancy.TenantId? TenantId, out Themia.Modules.Identity.Abstractions.Authentication.SecondFactorMethod Method, out string? Provider, out bool WasCreated, out bool WasLinked, out string! SecurityStamp, out Themia.Modules.Identity.Abstractions.Authentication.SecondFactorStage Stage) -> void
+Themia.Modules.Identity.Abstractions.Authentication.SecondFactorTicketData.Equals(Themia.Modules.Identity.Abstractions.Authentication.SecondFactorTicketData? other) -> bool
+Themia.Modules.Identity.Abstractions.Authentication.SessionProofSnapshot.<Clone>$() -> Themia.Modules.Identity.Abstractions.Authentication.SessionProofSnapshot!
+Themia.Modules.Identity.Abstractions.Authentication.SessionProofSnapshot.Deconstruct(out string! Amr, out Themia.Modules.Identity.Abstractions.Entities.SessionProofStrength Strength, out System.DateTimeOffset AuthenticatedAt, out Themia.Modules.Identity.Abstractions.Entities.SessionRestriction Restriction) -> void
+Themia.Modules.Identity.Abstractions.Authentication.SessionProofSnapshot.Equals(Themia.Modules.Identity.Abstractions.Authentication.SessionProofSnapshot? other) -> bool
+Themia.Modules.Identity.Abstractions.Authentication.SessionRequest.<Clone>$() -> Themia.Modules.Identity.Abstractions.Authentication.SessionRequest!
+Themia.Modules.Identity.Abstractions.Authentication.SessionRequest.Deconstruct(out Themia.Framework.Core.Abstractions.Tenancy.TenantId? ExpectedTenant, out string! Channel, out System.Collections.Generic.IReadOnlyCollection<System.Security.Claims.Claim!>? AppClaims, out Themia.Modules.Identity.Abstractions.Authentication.SessionProofSnapshot? Proof) -> void
+Themia.Modules.Identity.Abstractions.Authentication.SessionRequest.Equals(Themia.Modules.Identity.Abstractions.Authentication.SessionRequest? other) -> bool
+Themia.Modules.Identity.Abstractions.OtpDelivery.<Clone>$() -> Themia.Modules.Identity.Abstractions.OtpDelivery!
+Themia.Modules.Identity.Abstractions.OtpDelivery.Deconstruct(out string! PhoneNumber, out string! Code, out System.DateTimeOffset ExpiresAt, out System.Guid ChallengeId) -> void
+Themia.Modules.Identity.Abstractions.OtpDelivery.Equals(Themia.Modules.Identity.Abstractions.OtpDelivery? other) -> bool
+Themia.Modules.Identity.Abstractions.OtpIssueResult.Deconstruct(out Themia.Modules.Identity.Abstractions.OtpIssueOutcome Outcome, out System.Guid ChallengeId, out System.DateTimeOffset ExpiresAt, out string? Code) -> void
+Themia.Modules.Identity.Abstractions.OtpIssueResult.Equals(Themia.Modules.Identity.Abstractions.OtpIssueResult other) -> bool
+Themia.Modules.Identity.Abstractions.OtpRecipient.<Clone>$() -> Themia.Modules.Identity.Abstractions.OtpRecipient!
+Themia.Modules.Identity.Abstractions.OtpRecipient.Deconstruct(out System.Guid UserId, out Themia.Framework.Core.Abstractions.Tenancy.TenantId? TenantId, out string! PhoneNumber) -> void
+Themia.Modules.Identity.Abstractions.OtpRecipient.Equals(Themia.Modules.Identity.Abstractions.OtpRecipient? other) -> bool
+Themia.Modules.Identity.Abstractions.OtpStartResult.Deconstruct(out Themia.Modules.Identity.Abstractions.OtpStartOutcome Outcome, out System.Guid ChallengeId, out System.DateTimeOffset ExpiresAt) -> void
+Themia.Modules.Identity.Abstractions.OtpStartResult.Equals(Themia.Modules.Identity.Abstractions.OtpStartResult other) -> bool
+Themia.Modules.Identity.Abstractions.OtpVerifyResult.Deconstruct(out Themia.Modules.Identity.Abstractions.OtpVerifyOutcome Outcome, out System.Guid? UserId, out string? NormalizedPhoneNumber) -> void
+Themia.Modules.Identity.Abstractions.OtpVerifyResult.Equals(Themia.Modules.Identity.Abstractions.OtpVerifyResult other) -> bool
+Themia.Modules.Identity.Abstractions.TokenValidationResult.Deconstruct(out Themia.Modules.Identity.Abstractions.TokenValidationOutcome Outcome, out System.Guid? UserId) -> void
+Themia.Modules.Identity.Abstractions.TokenValidationResult.Equals(Themia.Modules.Identity.Abstractions.TokenValidationResult other) -> bool
+Themia.Modules.Identity.Abstractions.UserCreationResult.Equals(Themia.Modules.Identity.Abstractions.UserCreationResult other) -> bool
+Themia.Modules.Identity.Abstractions.UserMutationDecision.Equals(Themia.Modules.Identity.Abstractions.UserMutationDecision other) -> bool
+Themia.Modules.Identity.Abstractions.UserMutationResult.Equals(Themia.Modules.Identity.Abstractions.UserMutationResult other) -> bool
+override Themia.Modules.Identity.Abstractions.AnonymiseResult.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.Authentication.AccessToken.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.Authentication.AuthResponse.Equals(object? obj) -> bool
+override Themia.Modules.Identity.Abstractions.Authentication.AuthResponse.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.Authentication.AuthResponse.ToString() -> string!
+override Themia.Modules.Identity.Abstractions.Authentication.AuthTokens.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.Authentication.ExternalAuthRequest.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.Authentication.ExternalAuthResult.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.Authentication.ExternalIdentity.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginFlowResult.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginInfo.Equals(object? obj) -> bool
+override Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginInfo.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginInfo.ToString() -> string!
+override Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginLinkResult.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginResult.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginUnlinkResult.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.Authentication.ExternalSecondFactorProof.Equals(object? obj) -> bool
+override Themia.Modules.Identity.Abstractions.Authentication.ExternalSecondFactorProof.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.Authentication.ExternalSecondFactorProof.ToString() -> string!
+override Themia.Modules.Identity.Abstractions.Authentication.IssueResult.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.Authentication.LoginResult.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.Authentication.PendingSecondFactor.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.Authentication.RefreshIssue.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.Authentication.RefreshRotationResult.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.Authentication.RefreshTokenOwner.Equals(object? obj) -> bool
+override Themia.Modules.Identity.Abstractions.Authentication.RefreshTokenOwner.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.Authentication.RefreshTokenOwner.ToString() -> string!
+override Themia.Modules.Identity.Abstractions.Authentication.RefreshValidationResult.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.Authentication.RevokeAllRequest.Equals(object? obj) -> bool
+override Themia.Modules.Identity.Abstractions.Authentication.RevokeAllRequest.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.Authentication.RevokeAllRequest.ToString() -> string!
+override Themia.Modules.Identity.Abstractions.Authentication.RevokeAllResult.Equals(object? obj) -> bool
+override Themia.Modules.Identity.Abstractions.Authentication.RevokeAllResult.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.Authentication.RevokeAllResult.ToString() -> string!
+override Themia.Modules.Identity.Abstractions.Authentication.SecondFactorCompletionResult.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.Authentication.SecondFactorContext.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.Authentication.SecondFactorTicketData.Equals(object? obj) -> bool
+override Themia.Modules.Identity.Abstractions.Authentication.SecondFactorTicketData.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.Authentication.SecondFactorTicketData.ToString() -> string!
+override Themia.Modules.Identity.Abstractions.Authentication.SessionProofSnapshot.Equals(object? obj) -> bool
+override Themia.Modules.Identity.Abstractions.Authentication.SessionProofSnapshot.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.Authentication.SessionProofSnapshot.ToString() -> string!
+override Themia.Modules.Identity.Abstractions.Authentication.SessionRequest.Equals(object? obj) -> bool
+override Themia.Modules.Identity.Abstractions.Authentication.SessionRequest.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.Authentication.SessionRequest.ToString() -> string!
+override Themia.Modules.Identity.Abstractions.OtpDelivery.Equals(object? obj) -> bool
+override Themia.Modules.Identity.Abstractions.OtpDelivery.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.OtpDelivery.ToString() -> string!
+override Themia.Modules.Identity.Abstractions.OtpIssueResult.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.OtpRecipient.Equals(object? obj) -> bool
+override Themia.Modules.Identity.Abstractions.OtpRecipient.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.OtpRecipient.ToString() -> string!
+override Themia.Modules.Identity.Abstractions.OtpStartResult.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.OtpVerifyResult.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.TokenValidationResult.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.UserCreationResult.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.UserMutationDecision.GetHashCode() -> int
+override Themia.Modules.Identity.Abstractions.UserMutationResult.GetHashCode() -> int
+static Themia.Modules.Identity.Abstractions.AnonymiseResult.operator !=(Themia.Modules.Identity.Abstractions.AnonymiseResult left, Themia.Modules.Identity.Abstractions.AnonymiseResult right) -> bool
+static Themia.Modules.Identity.Abstractions.AnonymiseResult.operator ==(Themia.Modules.Identity.Abstractions.AnonymiseResult left, Themia.Modules.Identity.Abstractions.AnonymiseResult right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.AccessToken.operator !=(Themia.Modules.Identity.Abstractions.Authentication.AccessToken left, Themia.Modules.Identity.Abstractions.Authentication.AccessToken right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.AccessToken.operator ==(Themia.Modules.Identity.Abstractions.Authentication.AccessToken left, Themia.Modules.Identity.Abstractions.Authentication.AccessToken right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.AuthResponse.operator !=(Themia.Modules.Identity.Abstractions.Authentication.AuthResponse? left, Themia.Modules.Identity.Abstractions.Authentication.AuthResponse? right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.AuthResponse.operator ==(Themia.Modules.Identity.Abstractions.Authentication.AuthResponse? left, Themia.Modules.Identity.Abstractions.Authentication.AuthResponse? right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.AuthTokens.operator !=(Themia.Modules.Identity.Abstractions.Authentication.AuthTokens left, Themia.Modules.Identity.Abstractions.Authentication.AuthTokens right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.AuthTokens.operator ==(Themia.Modules.Identity.Abstractions.Authentication.AuthTokens left, Themia.Modules.Identity.Abstractions.Authentication.AuthTokens right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.ExternalAuthRequest.operator !=(Themia.Modules.Identity.Abstractions.Authentication.ExternalAuthRequest left, Themia.Modules.Identity.Abstractions.Authentication.ExternalAuthRequest right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.ExternalAuthRequest.operator ==(Themia.Modules.Identity.Abstractions.Authentication.ExternalAuthRequest left, Themia.Modules.Identity.Abstractions.Authentication.ExternalAuthRequest right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.ExternalAuthResult.operator !=(Themia.Modules.Identity.Abstractions.Authentication.ExternalAuthResult left, Themia.Modules.Identity.Abstractions.Authentication.ExternalAuthResult right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.ExternalAuthResult.operator ==(Themia.Modules.Identity.Abstractions.Authentication.ExternalAuthResult left, Themia.Modules.Identity.Abstractions.Authentication.ExternalAuthResult right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.ExternalIdentity.operator !=(Themia.Modules.Identity.Abstractions.Authentication.ExternalIdentity left, Themia.Modules.Identity.Abstractions.Authentication.ExternalIdentity right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.ExternalIdentity.operator ==(Themia.Modules.Identity.Abstractions.Authentication.ExternalIdentity left, Themia.Modules.Identity.Abstractions.Authentication.ExternalIdentity right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginFlowResult.operator !=(Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginFlowResult left, Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginFlowResult right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginFlowResult.operator ==(Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginFlowResult left, Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginFlowResult right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginInfo.operator !=(Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginInfo? left, Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginInfo? right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginInfo.operator ==(Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginInfo? left, Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginInfo? right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginLinkResult.operator !=(Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginLinkResult left, Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginLinkResult right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginLinkResult.operator ==(Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginLinkResult left, Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginLinkResult right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginResult.operator !=(Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginResult left, Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginResult right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginResult.operator ==(Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginResult left, Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginResult right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginUnlinkResult.operator !=(Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginUnlinkResult left, Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginUnlinkResult right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginUnlinkResult.operator ==(Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginUnlinkResult left, Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginUnlinkResult right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.ExternalSecondFactorProof.operator !=(Themia.Modules.Identity.Abstractions.Authentication.ExternalSecondFactorProof? left, Themia.Modules.Identity.Abstractions.Authentication.ExternalSecondFactorProof? right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.ExternalSecondFactorProof.operator ==(Themia.Modules.Identity.Abstractions.Authentication.ExternalSecondFactorProof? left, Themia.Modules.Identity.Abstractions.Authentication.ExternalSecondFactorProof? right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.IssueResult.operator !=(Themia.Modules.Identity.Abstractions.Authentication.IssueResult left, Themia.Modules.Identity.Abstractions.Authentication.IssueResult right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.IssueResult.operator ==(Themia.Modules.Identity.Abstractions.Authentication.IssueResult left, Themia.Modules.Identity.Abstractions.Authentication.IssueResult right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.LoginResult.operator !=(Themia.Modules.Identity.Abstractions.Authentication.LoginResult left, Themia.Modules.Identity.Abstractions.Authentication.LoginResult right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.LoginResult.operator ==(Themia.Modules.Identity.Abstractions.Authentication.LoginResult left, Themia.Modules.Identity.Abstractions.Authentication.LoginResult right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.PendingSecondFactor.operator !=(Themia.Modules.Identity.Abstractions.Authentication.PendingSecondFactor left, Themia.Modules.Identity.Abstractions.Authentication.PendingSecondFactor right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.PendingSecondFactor.operator ==(Themia.Modules.Identity.Abstractions.Authentication.PendingSecondFactor left, Themia.Modules.Identity.Abstractions.Authentication.PendingSecondFactor right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.RefreshIssue.operator !=(Themia.Modules.Identity.Abstractions.Authentication.RefreshIssue left, Themia.Modules.Identity.Abstractions.Authentication.RefreshIssue right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.RefreshIssue.operator ==(Themia.Modules.Identity.Abstractions.Authentication.RefreshIssue left, Themia.Modules.Identity.Abstractions.Authentication.RefreshIssue right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.RefreshRotationResult.operator !=(Themia.Modules.Identity.Abstractions.Authentication.RefreshRotationResult left, Themia.Modules.Identity.Abstractions.Authentication.RefreshRotationResult right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.RefreshRotationResult.operator ==(Themia.Modules.Identity.Abstractions.Authentication.RefreshRotationResult left, Themia.Modules.Identity.Abstractions.Authentication.RefreshRotationResult right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.RefreshTokenOwner.operator !=(Themia.Modules.Identity.Abstractions.Authentication.RefreshTokenOwner? left, Themia.Modules.Identity.Abstractions.Authentication.RefreshTokenOwner? right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.RefreshTokenOwner.operator ==(Themia.Modules.Identity.Abstractions.Authentication.RefreshTokenOwner? left, Themia.Modules.Identity.Abstractions.Authentication.RefreshTokenOwner? right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.RefreshValidationResult.operator !=(Themia.Modules.Identity.Abstractions.Authentication.RefreshValidationResult left, Themia.Modules.Identity.Abstractions.Authentication.RefreshValidationResult right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.RefreshValidationResult.operator ==(Themia.Modules.Identity.Abstractions.Authentication.RefreshValidationResult left, Themia.Modules.Identity.Abstractions.Authentication.RefreshValidationResult right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.RevokeAllRequest.operator !=(Themia.Modules.Identity.Abstractions.Authentication.RevokeAllRequest? left, Themia.Modules.Identity.Abstractions.Authentication.RevokeAllRequest? right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.RevokeAllRequest.operator ==(Themia.Modules.Identity.Abstractions.Authentication.RevokeAllRequest? left, Themia.Modules.Identity.Abstractions.Authentication.RevokeAllRequest? right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.RevokeAllResult.operator !=(Themia.Modules.Identity.Abstractions.Authentication.RevokeAllResult? left, Themia.Modules.Identity.Abstractions.Authentication.RevokeAllResult? right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.RevokeAllResult.operator ==(Themia.Modules.Identity.Abstractions.Authentication.RevokeAllResult? left, Themia.Modules.Identity.Abstractions.Authentication.RevokeAllResult? right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.SecondFactorCompletionResult.operator !=(Themia.Modules.Identity.Abstractions.Authentication.SecondFactorCompletionResult left, Themia.Modules.Identity.Abstractions.Authentication.SecondFactorCompletionResult right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.SecondFactorCompletionResult.operator ==(Themia.Modules.Identity.Abstractions.Authentication.SecondFactorCompletionResult left, Themia.Modules.Identity.Abstractions.Authentication.SecondFactorCompletionResult right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.SecondFactorContext.operator !=(Themia.Modules.Identity.Abstractions.Authentication.SecondFactorContext left, Themia.Modules.Identity.Abstractions.Authentication.SecondFactorContext right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.SecondFactorContext.operator ==(Themia.Modules.Identity.Abstractions.Authentication.SecondFactorContext left, Themia.Modules.Identity.Abstractions.Authentication.SecondFactorContext right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.SecondFactorTicketData.operator !=(Themia.Modules.Identity.Abstractions.Authentication.SecondFactorTicketData? left, Themia.Modules.Identity.Abstractions.Authentication.SecondFactorTicketData? right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.SecondFactorTicketData.operator ==(Themia.Modules.Identity.Abstractions.Authentication.SecondFactorTicketData? left, Themia.Modules.Identity.Abstractions.Authentication.SecondFactorTicketData? right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.SessionProofSnapshot.operator !=(Themia.Modules.Identity.Abstractions.Authentication.SessionProofSnapshot? left, Themia.Modules.Identity.Abstractions.Authentication.SessionProofSnapshot? right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.SessionProofSnapshot.operator ==(Themia.Modules.Identity.Abstractions.Authentication.SessionProofSnapshot? left, Themia.Modules.Identity.Abstractions.Authentication.SessionProofSnapshot? right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.SessionRequest.operator !=(Themia.Modules.Identity.Abstractions.Authentication.SessionRequest? left, Themia.Modules.Identity.Abstractions.Authentication.SessionRequest? right) -> bool
+static Themia.Modules.Identity.Abstractions.Authentication.SessionRequest.operator ==(Themia.Modules.Identity.Abstractions.Authentication.SessionRequest? left, Themia.Modules.Identity.Abstractions.Authentication.SessionRequest? right) -> bool
+static Themia.Modules.Identity.Abstractions.OtpDelivery.operator !=(Themia.Modules.Identity.Abstractions.OtpDelivery? left, Themia.Modules.Identity.Abstractions.OtpDelivery? right) -> bool
+static Themia.Modules.Identity.Abstractions.OtpDelivery.operator ==(Themia.Modules.Identity.Abstractions.OtpDelivery? left, Themia.Modules.Identity.Abstractions.OtpDelivery? right) -> bool
+static Themia.Modules.Identity.Abstractions.OtpIssueResult.operator !=(Themia.Modules.Identity.Abstractions.OtpIssueResult left, Themia.Modules.Identity.Abstractions.OtpIssueResult right) -> bool
+static Themia.Modules.Identity.Abstractions.OtpIssueResult.operator ==(Themia.Modules.Identity.Abstractions.OtpIssueResult left, Themia.Modules.Identity.Abstractions.OtpIssueResult right) -> bool
+static Themia.Modules.Identity.Abstractions.OtpRecipient.operator !=(Themia.Modules.Identity.Abstractions.OtpRecipient? left, Themia.Modules.Identity.Abstractions.OtpRecipient? right) -> bool
+static Themia.Modules.Identity.Abstractions.OtpRecipient.operator ==(Themia.Modules.Identity.Abstractions.OtpRecipient? left, Themia.Modules.Identity.Abstractions.OtpRecipient? right) -> bool
+static Themia.Modules.Identity.Abstractions.OtpStartResult.operator !=(Themia.Modules.Identity.Abstractions.OtpStartResult left, Themia.Modules.Identity.Abstractions.OtpStartResult right) -> bool
+static Themia.Modules.Identity.Abstractions.OtpStartResult.operator ==(Themia.Modules.Identity.Abstractions.OtpStartResult left, Themia.Modules.Identity.Abstractions.OtpStartResult right) -> bool
+static Themia.Modules.Identity.Abstractions.OtpVerifyResult.operator !=(Themia.Modules.Identity.Abstractions.OtpVerifyResult left, Themia.Modules.Identity.Abstractions.OtpVerifyResult right) -> bool
+static Themia.Modules.Identity.Abstractions.OtpVerifyResult.operator ==(Themia.Modules.Identity.Abstractions.OtpVerifyResult left, Themia.Modules.Identity.Abstractions.OtpVerifyResult right) -> bool
+static Themia.Modules.Identity.Abstractions.TokenValidationResult.operator !=(Themia.Modules.Identity.Abstractions.TokenValidationResult left, Themia.Modules.Identity.Abstractions.TokenValidationResult right) -> bool
+static Themia.Modules.Identity.Abstractions.TokenValidationResult.operator ==(Themia.Modules.Identity.Abstractions.TokenValidationResult left, Themia.Modules.Identity.Abstractions.TokenValidationResult right) -> bool
+static Themia.Modules.Identity.Abstractions.UserCreationResult.operator !=(Themia.Modules.Identity.Abstractions.UserCreationResult left, Themia.Modules.Identity.Abstractions.UserCreationResult right) -> bool
+static Themia.Modules.Identity.Abstractions.UserCreationResult.operator ==(Themia.Modules.Identity.Abstractions.UserCreationResult left, Themia.Modules.Identity.Abstractions.UserCreationResult right) -> bool
+static Themia.Modules.Identity.Abstractions.UserMutationDecision.operator !=(Themia.Modules.Identity.Abstractions.UserMutationDecision left, Themia.Modules.Identity.Abstractions.UserMutationDecision right) -> bool
+static Themia.Modules.Identity.Abstractions.UserMutationDecision.operator ==(Themia.Modules.Identity.Abstractions.UserMutationDecision left, Themia.Modules.Identity.Abstractions.UserMutationDecision right) -> bool
+static Themia.Modules.Identity.Abstractions.UserMutationResult.operator !=(Themia.Modules.Identity.Abstractions.UserMutationResult left, Themia.Modules.Identity.Abstractions.UserMutationResult right) -> bool
+static Themia.Modules.Identity.Abstractions.UserMutationResult.operator ==(Themia.Modules.Identity.Abstractions.UserMutationResult left, Themia.Modules.Identity.Abstractions.UserMutationResult right) -> bool
+~override Themia.Modules.Identity.Abstractions.AnonymiseResult.Equals(object obj) -> bool
+~override Themia.Modules.Identity.Abstractions.AnonymiseResult.ToString() -> string
+~override Themia.Modules.Identity.Abstractions.Authentication.AccessToken.Equals(object obj) -> bool
+~override Themia.Modules.Identity.Abstractions.Authentication.AccessToken.ToString() -> string
+~override Themia.Modules.Identity.Abstractions.Authentication.AuthTokens.Equals(object obj) -> bool
+~override Themia.Modules.Identity.Abstractions.Authentication.AuthTokens.ToString() -> string
+~override Themia.Modules.Identity.Abstractions.Authentication.ExternalAuthRequest.Equals(object obj) -> bool
+~override Themia.Modules.Identity.Abstractions.Authentication.ExternalAuthRequest.ToString() -> string
+~override Themia.Modules.Identity.Abstractions.Authentication.ExternalAuthResult.Equals(object obj) -> bool
+~override Themia.Modules.Identity.Abstractions.Authentication.ExternalAuthResult.ToString() -> string
+~override Themia.Modules.Identity.Abstractions.Authentication.ExternalIdentity.Equals(object obj) -> bool
+~override Themia.Modules.Identity.Abstractions.Authentication.ExternalIdentity.ToString() -> string
+~override Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginFlowResult.Equals(object obj) -> bool
+~override Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginFlowResult.ToString() -> string
+~override Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginLinkResult.Equals(object obj) -> bool
+~override Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginLinkResult.ToString() -> string
+~override Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginResult.Equals(object obj) -> bool
+~override Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginResult.ToString() -> string
+~override Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginUnlinkResult.Equals(object obj) -> bool
+~override Themia.Modules.Identity.Abstractions.Authentication.ExternalLoginUnlinkResult.ToString() -> string
+~override Themia.Modules.Identity.Abstractions.Authentication.IssueResult.Equals(object obj) -> bool
+~override Themia.Modules.Identity.Abstractions.Authentication.IssueResult.ToString() -> string
+~override Themia.Modules.Identity.Abstractions.Authentication.LoginResult.Equals(object obj) -> bool
+~override Themia.Modules.Identity.Abstractions.Authentication.LoginResult.ToString() -> string
+~override Themia.Modules.Identity.Abstractions.Authentication.PendingSecondFactor.Equals(object obj) -> bool
+~override Themia.Modules.Identity.Abstractions.Authentication.PendingSecondFactor.ToString() -> string
+~override Themia.Modules.Identity.Abstractions.Authentication.RefreshIssue.Equals(object obj) -> bool
+~override Themia.Modules.Identity.Abstractions.Authentication.RefreshIssue.ToString() -> string
+~override Themia.Modules.Identity.Abstractions.Authentication.RefreshRotationResult.Equals(object obj) -> bool
+~override Themia.Modules.Identity.Abstractions.Authentication.RefreshRotationResult.ToString() -> string
+~override Themia.Modules.Identity.Abstractions.Authentication.RefreshValidationResult.Equals(object obj) -> bool
+~override Themia.Modules.Identity.Abstractions.Authentication.RefreshValidationResult.ToString() -> string
+~override Themia.Modules.Identity.Abstractions.Authentication.SecondFactorCompletionResult.Equals(object obj) -> bool
+~override Themia.Modules.Identity.Abstractions.Authentication.SecondFactorCompletionResult.ToString() -> string
+~override Themia.Modules.Identity.Abstractions.Authentication.SecondFactorContext.Equals(object obj) -> bool
+~override Themia.Modules.Identity.Abstractions.Authentication.SecondFactorContext.ToString() -> string
+~override Themia.Modules.Identity.Abstractions.OtpIssueResult.Equals(object obj) -> bool
+~override Themia.Modules.Identity.Abstractions.OtpIssueResult.ToString() -> string
+~override Themia.Modules.Identity.Abstractions.OtpStartResult.Equals(object obj) -> bool
+~override Themia.Modules.Identity.Abstractions.OtpStartResult.ToString() -> string
+~override Themia.Modules.Identity.Abstractions.OtpVerifyResult.Equals(object obj) -> bool
+~override Themia.Modules.Identity.Abstractions.OtpVerifyResult.ToString() -> string
+~override Themia.Modules.Identity.Abstractions.TokenValidationResult.Equals(object obj) -> bool
+~override Themia.Modules.Identity.Abstractions.TokenValidationResult.ToString() -> string
+~override Themia.Modules.Identity.Abstractions.UserCreationResult.Equals(object obj) -> bool
+~override Themia.Modules.Identity.Abstractions.UserCreationResult.ToString() -> string
+~override Themia.Modules.Identity.Abstractions.UserMutationDecision.Equals(object obj) -> bool
+~override Themia.Modules.Identity.Abstractions.UserMutationDecision.ToString() -> string
+~override Themia.Modules.Identity.Abstractions.UserMutationResult.Equals(object obj) -> bool
+~override Themia.Modules.Identity.Abstractions.UserMutationResult.ToString() -> string

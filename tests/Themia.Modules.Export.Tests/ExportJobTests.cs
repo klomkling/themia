@@ -133,7 +133,7 @@ public sealed class ExportJobTests : IClassFixture<ExportDbFixture>
 
         var job = fixture.BuildExportJob(new FakeTenantStorage(), new FakeDispatcher(), new CancellingDefinition());
 
-        await Assert.ThrowsAsync<OperationCanceledException>(() => job.Execute(FakeJobContext.WithRunId(id)));
+        await Assert.ThrowsAsync<OperationCanceledException>(() => job.Execute(FakeJobContext.WithRunId(id)).AsTask());
 
         await using var read = fixture.NewContext();
         using (BackgroundTenantScope.Begin(new TenantId("acme")))
@@ -378,6 +378,7 @@ internal sealed class FakeJobContext : IJobExecutionContext
 
     public JobDataMap MergedJobDataMap { get; }
     public CancellationToken CancellationToken => cancellationToken;
+    public int RetryAttempt => 0;
 
     // Members not used by ExportJob — throw so any accidental access is surfaced immediately.
     public IScheduler Scheduler => throw new NotImplementedException();

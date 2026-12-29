@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using Quartz;
-using Quartz.Impl.Matchers;
 using Themia.Quartz;
 using Themia.Quartz.Dashboard.Helpers;
 using Themia.Quartz.Dashboard.Models;
@@ -39,8 +38,8 @@ namespace Themia.Quartz.Dashboard.Controllers
                         History = Histogram.Empty,
                         StartTime = t.StartTimeUtc.UtcDateTime.ToDefaultFormat(),
                         EndTime = t.StartTimeUtc.Year == 9999 ? "" : t.FinalFireTimeUtc?.UtcDateTime.ToDefaultFormat(),
-                        LastFireTime = t.GetPreviousFireTimeUtc()?.UtcDateTime.ToDefaultFormat(),
-                        NextFireTime = t.GetNextFireTimeUtc()?.UtcDateTime.ToDefaultFormat(),
+                        LastFireTime = t.PreviousFireTimeUtc?.UtcDateTime.ToDefaultFormat(),
+                        NextFireTime = t.NextFireTimeUtc?.UtcDateTime.ToDefaultFormat(),
                         ClrType = t.GetType().Name,
                         Description = t.Description,
                         EnableEdit = EnableEdit
@@ -118,7 +117,7 @@ namespace Themia.Quartz.Dashboard.Controllers
             model.Description = trigger.Description;
             model.Priority = trigger.Priority;
 
-            model.MisfireInstruction = trigger.MisfireInstruction;
+            model.MisfireInstruction = trigger.MisfireInstructionCode;
 
             switch (model.Type)
             {
@@ -169,7 +168,7 @@ namespace Themia.Quartz.Dashboard.Controllers
                 builder.EndAt(triggerModel.GetEndTimeUtc());
 
                 if (!string.IsNullOrEmpty(triggerModel.CalendarName))
-                    builder.ModifiedByCalendar(triggerModel.CalendarName);
+                    builder.WithCalendarName(triggerModel.CalendarName);
 
                 if (triggerModel.Type == TriggerType.Cron)
                     triggerModel.Cron.Apply(builder, triggerModel);

@@ -22,10 +22,10 @@ public sealed class DashboardEncodingFollowupTests
         public static readonly SemaphoreSlim Started = new(0);
         public static readonly SemaphoreSlim Release = new(0);
 
-        public async Task Execute(IJobExecutionContext context)
+        public async ValueTask Execute(IJobExecutionContext context, CancellationToken cancellationToken = default)
         {
             Started.Release();
-            await Release.WaitAsync();
+            await Release.WaitAsync(cancellationToken);
         }
     }
 
@@ -74,7 +74,7 @@ public sealed class DashboardEncodingFollowupTests
     {
         await using var scope = await DashboardSmokeTests.StartHostAsync(authorize: _ => Task.FromResult(true));
         var job = JobBuilder.Create<BlockingJob>().WithIdentity(HostileName, HostileGroup).StoreDurably().Build();
-        await scope.Scheduler.AddJob(job, replace: true);
+        await scope.Scheduler.AddJob(job, AddJobOptions.Replacing);
         await scope.Scheduler.TriggerJob(job.Key);
         try
         {
@@ -94,7 +94,7 @@ public sealed class DashboardEncodingFollowupTests
     public async Task CalendarsIndex_ShouldEncodeNames_WhenCalendarNameHoldsMarkup()
     {
         await using var scope = await DashboardSmokeTests.StartHostAsync(authorize: _ => Task.FromResult(true));
-        await scope.Scheduler.AddCalendar(HostileName, new HolidayCalendar(), replace: true, updateTriggers: false);
+        await scope.Scheduler.AddCalendar(HostileName, new HolidayCalendar(), AddCalendarOptions.Replacing);
 
         var body = await GetAsync(scope, "/jobs/Calendars/Index");
 
@@ -107,7 +107,7 @@ public sealed class DashboardEncodingFollowupTests
     {
         await using var scope = await DashboardSmokeTests.StartHostAsync(authorize: _ => Task.FromResult(true));
         var job = JobBuilder.Create<DashboardEncodingTests.NoopJob>().WithIdentity("job", HostileName).StoreDurably().Build();
-        await scope.Scheduler.AddJob(job, replace: true);
+        await scope.Scheduler.AddJob(job, AddJobOptions.Replacing);
 
         var body = await GetAsync(scope, "/jobs/Scheduler/Index");
 
@@ -120,7 +120,7 @@ public sealed class DashboardEncodingFollowupTests
     {
         await using var scope = await DashboardSmokeTests.StartHostAsync(authorize: _ => Task.FromResult(true));
         var job = JobBuilder.Create<DashboardEncodingTests.NoopJob>().WithIdentity(QuotedName, QuotedName).StoreDurably().Build();
-        await scope.Scheduler.AddJob(job, replace: true);
+        await scope.Scheduler.AddJob(job, AddJobOptions.Replacing);
 
         var body = await GetAsync(scope, $"/jobs/Jobs/Trigger?name={Q(QuotedName)}&group={Q(QuotedName)}");
 

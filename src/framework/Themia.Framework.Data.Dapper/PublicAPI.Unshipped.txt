@@ -56,3 +56,11 @@ static Themia.Framework.Data.Dapper.Mapping.DapperMappingRegistration.RequireDap
 Themia.Framework.Data.Dapper.Connections.DapperAmbientConnectionAccessor
 Themia.Framework.Data.Dapper.Connections.DapperAmbientConnectionAccessor.DapperAmbientConnectionAccessor(Themia.Framework.Data.Dapper.Connection.IDapperConnectionContext! connection) -> void
 Themia.Framework.Data.Dapper.Connections.DapperAmbientConnectionAccessor.TryGetAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<(System.Data.Common.DbConnection! Connection, System.Data.Common.DbTransaction! Transaction)?>!
+Themia.Framework.Data.Dapper.Sql.CompiledSql.<Clone>$() -> Themia.Framework.Data.Dapper.Sql.CompiledSql!
+Themia.Framework.Data.Dapper.Sql.CompiledSql.Deconstruct(out string! Sql, out System.Collections.Generic.IReadOnlyDictionary<string!, object?>! Parameters) -> void
+Themia.Framework.Data.Dapper.Sql.CompiledSql.Equals(Themia.Framework.Data.Dapper.Sql.CompiledSql? other) -> bool
+override Themia.Framework.Data.Dapper.Sql.CompiledSql.Equals(object? obj) -> bool
+override Themia.Framework.Data.Dapper.Sql.CompiledSql.GetHashCode() -> int
+override Themia.Framework.Data.Dapper.Sql.CompiledSql.ToString() -> string!
+static Themia.Framework.Data.Dapper.Sql.CompiledSql.operator !=(Themia.Framework.Data.Dapper.Sql.CompiledSql? left, Themia.Framework.Data.Dapper.Sql.CompiledSql? right) -> bool
+static Themia.Framework.Data.Dapper.Sql.CompiledSql.operator ==(Themia.Framework.Data.Dapper.Sql.CompiledSql? left, Themia.Framework.Data.Dapper.Sql.CompiledSql? right) -> bool

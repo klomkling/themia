@@ -85,3 +85,35 @@ Themia.ETax.Data.TaxDocumentTableMap.IssueDateColumn.get -> string!
 Themia.ETax.Data.TaxDocumentTableMap.IssueDateColumn.init -> void
 Themia.ETax.Data.TaxDocumentTableMap.SourceEventIdColumn.get -> string!
 Themia.ETax.Data.TaxDocumentTableMap.SourceEventIdColumn.init -> void
+Themia.ETax.Data.RetentionPurgePlan.<Clone>$() -> Themia.ETax.Data.RetentionPurgePlan!
+Themia.ETax.Data.RetentionPurgePlan.Deconstruct(out System.Collections.Generic.IReadOnlyList<System.Guid>! RowIds, out System.Collections.Generic.IReadOnlyList<Themia.ETax.Data.RetentionPurgeSkip!>! Skipped) -> void
+Themia.ETax.Data.RetentionPurgePlan.Equals(Themia.ETax.Data.RetentionPurgePlan? other) -> bool
+Themia.ETax.Data.RetentionPurgeRequest.<Clone>$() -> Themia.ETax.Data.RetentionPurgeRequest!
+Themia.ETax.Data.RetentionPurgeRequest.Equals(Themia.ETax.Data.RetentionPurgeRequest? other) -> bool
+Themia.ETax.Data.RetentionPurgeRequest.RetentionPurgeRequest() -> void
+Themia.ETax.Data.RetentionPurgeSkip.<Clone>$() -> Themia.ETax.Data.RetentionPurgeSkip!
+Themia.ETax.Data.RetentionPurgeSkip.Deconstruct(out string! SourceEventId, out Themia.ETax.Data.RetentionPurgeSkipReason Reason) -> void
+Themia.ETax.Data.RetentionPurgeSkip.Equals(Themia.ETax.Data.RetentionPurgeSkip? other) -> bool
+Themia.ETax.Data.TaxDocumentTableMap.<Clone>$() -> Themia.ETax.Data.TaxDocumentTableMap!
+Themia.ETax.Data.TaxDocumentTableMap.Equals(Themia.ETax.Data.TaxDocumentTableMap? other) -> bool
+Themia.ETax.Data.TaxDocumentTableMap.TaxDocumentTableMap() -> void
+override Themia.ETax.Data.RetentionPurgePlan.Equals(object? obj) -> bool
+override Themia.ETax.Data.RetentionPurgePlan.GetHashCode() -> int
+override Themia.ETax.Data.RetentionPurgePlan.ToString() -> string!
+override Themia.ETax.Data.RetentionPurgeRequest.Equals(object? obj) -> bool
+override Themia.ETax.Data.RetentionPurgeRequest.GetHashCode() -> int
+override Themia.ETax.Data.RetentionPurgeRequest.ToString() -> string!
+override Themia.ETax.Data.RetentionPurgeSkip.Equals(object? obj) -> bool
+override Themia.ETax.Data.RetentionPurgeSkip.GetHashCode() -> int
+override Themia.ETax.Data.RetentionPurgeSkip.ToString() -> string!
+override Themia.ETax.Data.TaxDocumentTableMap.Equals(object? obj) -> bool
+override Themia.ETax.Data.TaxDocumentTableMap.GetHashCode() -> int
+override Themia.ETax.Data.TaxDocumentTableMap.ToString() -> string!
+static Themia.ETax.Data.RetentionPurgePlan.operator !=(Themia.ETax.Data.RetentionPurgePlan? left, Themia.ETax.Data.RetentionPurgePlan? right) -> bool
+static Themia.ETax.Data.RetentionPurgePlan.operator ==(Themia.ETax.Data.RetentionPurgePlan? left, Themia.ETax.Data.RetentionPurgePlan? right) -> bool
+static Themia.ETax.Data.RetentionPurgeRequest.operator !=(Themia.ETax.Data.RetentionPurgeRequest? left, Themia.ETax.Data.RetentionPurgeRequest? right) -> bool
+static Themia.ETax.Data.RetentionPurgeRequest.operator ==(Themia.ETax.Data.RetentionPurgeRequest? left, Themia.ETax.Data.RetentionPurgeRequest? right) -> bool
+static Themia.ETax.Data.RetentionPurgeSkip.operator !=(Themia.ETax.Data.RetentionPurgeSkip? left, Themia.ETax.Data.RetentionPurgeSkip? right) -> bool
+static Themia.ETax.Data.RetentionPurgeSkip.operator ==(Themia.ETax.Data.RetentionPurgeSkip? left, Themia.ETax.Data.RetentionPurgeSkip? right) -> bool
+static Themia.ETax.Data.TaxDocumentTableMap.operator !=(Themia.ETax.Data.TaxDocumentTableMap? left, Themia.ETax.Data.TaxDocumentTableMap? right) -> bool
+static Themia.ETax.Data.TaxDocumentTableMap.operator ==(Themia.ETax.Data.TaxDocumentTableMap? left, Themia.ETax.Data.TaxDocumentTableMap? right) -> bool

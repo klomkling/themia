@@ -88,7 +88,10 @@ namespace Themia.Quartz.Dashboard.Models
                 {
                     var cal = new AnnualCalendar() { TimeZone = model.ResolveTimeZone(), Description = model.Description };
                     foreach (var d in model.Days)
-                        cal.SetDayExcluded(DateTime.ParseExact(d, "MMMM d", CultureInfo.InvariantCulture), true);
+                    {
+                        var dt = DateTime.ParseExact(d, "MMMM d", CultureInfo.InvariantCulture);
+                        cal.AddExcludedDay(new MonthDay(dt.Month, dt.Day));
+                    }
                     return cal;
                 },
                 Validator = (model, errors) =>
@@ -112,7 +115,7 @@ namespace Themia.Quartz.Dashboard.Models
                         errors.Add(ValidationError.EmptyField(nameof(model.CronExpression)));
                     else
                     {
-                        if (global::Quartz.CronExpression.IsValidExpression(model.CronExpression) == false)
+                        if (global::Quartz.CronExpression.TryParse(model.CronExpression, out _) == false)
                             errors.Add(new ValidationError() { Field = nameof(model.CronExpression), Reason = "Invalid format." });
                     }
 
@@ -122,7 +125,9 @@ namespace Themia.Quartz.Dashboard.Models
             {
                 Builder = model =>
                 {
-                    return new DailyCalendar(model.StartingTime, model.EndingTime)
+                    return new DailyCalendar(
+                        TimeOnly.FromTimeSpan(TimeSpan.Parse(model.StartingTime, CultureInfo.InvariantCulture)),
+                        TimeOnly.FromTimeSpan(TimeSpan.Parse(model.EndingTime, CultureInfo.InvariantCulture)))
                     {
                         TimeZone = model.ResolveTimeZone(),
                         InvertTimeRange = model.InvertTimeRange,
@@ -154,7 +159,7 @@ namespace Themia.Quartz.Dashboard.Models
                 {
                     var cal = new HolidayCalendar() { TimeZone = model.ResolveTimeZone(), Description = model.Description };
                     foreach (var d in model.Dates)
-                        cal.AddExcludedDate(DateTime.ParseExact(d, DateTimeSettings.DefaultDateFormat, CultureInfo.InvariantCulture));
+                        cal.AddExcludedDay(DateOnly.FromDateTime(DateTime.ParseExact(d, DateTimeSettings.DefaultDateFormat, CultureInfo.InvariantCulture)));
                     return cal;
                 },
                 Validator = (model, errors) =>
@@ -172,7 +177,12 @@ namespace Themia.Quartz.Dashboard.Models
                 {
                     var cal = new MonthlyCalendar() { TimeZone = model.ResolveTimeZone(), Description = model.Description };
                     for (var i = 0; i < model.DaysExcluded.Length; i++)
-                        cal.SetDayExcluded(i + 1, model.DaysExcluded[i]);
+                    {
+                        if (model.DaysExcluded[i])
+                            cal.AddExcludedDay(i + 1);
+                        else
+                            cal.RemoveExcludedDay(i + 1);
+                    }
                     return cal;
                 },
                 Validator = (model, errors) =>
@@ -187,7 +197,12 @@ namespace Themia.Quartz.Dashboard.Models
                 {
                     var cal = new WeeklyCalendar() { TimeZone = model.ResolveTimeZone(), Description = model.Description };
                     for (var i = 0; i < model.DaysExcluded.Length; i++)
-                        cal.SetDayExcluded((DayOfWeek)i, model.DaysExcluded[i]);
+                    {
+                        if (model.DaysExcluded[i])
+                            cal.AddExcludedDay((DayOfWeek)i);
+                        else
+                            cal.RemoveExcludedDay((DayOfWeek)i);
+                    }
                     return cal;
                 },
                 Validator = (model, errors) =>
@@ -219,7 +234,7 @@ namespace Themia.Quartz.Dashboard.Models
                     Type = "annual",
                     Description = cal.Description,
                     TimeZone = cal.TimeZone.Id,
-                    Days = cal.DaysExcluded.Select(x => x.ToString("MMMM d", CultureInfo.InvariantCulture)).ToList(),
+                    Days = cal.DaysExcluded.Select(x => new DateTime(2000, x.Month, x.Day).ToString("MMMM d", CultureInfo.InvariantCulture)).ToList(),
                 };
             },
             [typeof(CronCalendar)] = calendar =>
@@ -241,8 +256,8 @@ namespace Themia.Quartz.Dashboard.Models
                     Type = "daily",
                     Description = cal.Description,
                     TimeZone = cal.TimeZone.Id,
-                    StartingTime = cal.RangeStartingTime,
-                    EndingTime = cal.RangeEndingTime,
+                    StartingTime = cal.TimeRange.Start.ToString("HH:mm:ss", CultureInfo.InvariantCulture),
+                    EndingTime = cal.TimeRange.End.ToString("HH:mm:ss", CultureInfo.InvariantCulture),
                 };
             },
             [typeof(HolidayCalendar)] = calendar =>
@@ -253,7 +268,7 @@ namespace Themia.Quartz.Dashboard.Models
                     Type = "holiday",
                     Description = cal.Description,
                     TimeZone = cal.TimeZone.Id,
-                    Dates = cal.ExcludedDates.Select(x => x.ToString(DateTimeSettings.DefaultDateFormat, CultureInfo.InvariantCulture)).ToList()
+                    Dates = cal.DaysExcluded.Select(x => x.ToString(DateTimeSettings.DefaultDateFormat, CultureInfo.InvariantCulture)).ToList()
                 };
             },
             [typeof(MonthlyCalendar)] = calendar =>
@@ -264,7 +279,7 @@ namespace Themia.Quartz.Dashboard.Models
                     Type = "monthly",
                     Description = cal.Description,
                     TimeZone = cal.TimeZone.Id,
-                    DaysExcluded = cal.DaysExcluded
+                    DaysExcluded = Enumerable.Range(1, 31).Select(d => cal.DaysExcluded.Contains(d)).ToArray()
                 };
             },
             [typeof(WeeklyCalendar)] = calendar =>
@@ -275,7 +290,7 @@ namespace Themia.Quartz.Dashboard.Models
                     Type = "weekly",
                     Description = cal.Description,
                     TimeZone = cal.TimeZone.Id,
-                    DaysExcluded = cal.DaysExcluded
+                    DaysExcluded = Enumerable.Range(0, 7).Select(d => cal.DaysExcluded.Contains((DayOfWeek)d)).ToArray()
                 };
             },
             [typeof(BaseCalendar)] = calendar =>

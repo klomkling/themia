@@ -481,3 +481,166 @@ static Themia.ETax.TaxDocumentTypstData.BuyerLines(Themia.ETax.TaxDocumentSnapsh
 Themia.ETax.ILegacyTaxDocumentPdfRenderer
 Themia.ETax.ITaxDocumentTemplateCatalog.StoredVersionFor(string! configuredVersion, Themia.ETax.TaxDocumentKind kind, Themia.ETax.TaxDocumentForm form) -> string!
 static Themia.ETax.TaxDocumentTypstData.ForTaxAbbreviatedV1(Themia.ETax.TaxDocumentSnapshot! snapshot, Themia.ETax.TaxDocumentMarker marker = Themia.ETax.TaxDocumentMarker.Original) -> Themia.ETax.TaxDocumentTypstData!
+Themia.ETax.IssueTaxDocumentRequest.<Clone>$() -> Themia.ETax.IssueTaxDocumentRequest!
+Themia.ETax.IssueTaxDocumentRequest.Equals(Themia.ETax.IssueTaxDocumentRequest? other) -> bool
+Themia.ETax.IssueTaxDocumentRequest.IssueTaxDocumentRequest() -> void
+Themia.ETax.NewTaxDocument.<Clone>$() -> Themia.ETax.NewTaxDocument!
+Themia.ETax.NewTaxDocument.Equals(Themia.ETax.NewTaxDocument? other) -> bool
+Themia.ETax.NewTaxDocument.NewTaxDocument() -> void
+Themia.ETax.TaxDocumentDiscount.<Clone>$() -> Themia.ETax.TaxDocumentDiscount!
+Themia.ETax.TaxDocumentDiscount.Equals(Themia.ETax.TaxDocumentDiscount? other) -> bool
+Themia.ETax.TaxDocumentDiscount.TaxDocumentDiscount() -> void
+Themia.ETax.TaxDocumentEmail.<Clone>$() -> Themia.ETax.TaxDocumentEmail!
+Themia.ETax.TaxDocumentEmail.Equals(Themia.ETax.TaxDocumentEmail? other) -> bool
+Themia.ETax.TaxDocumentEmail.TaxDocumentEmail() -> void
+Themia.ETax.TaxDocumentFailure.<Clone>$() -> Themia.ETax.TaxDocumentFailure!
+Themia.ETax.TaxDocumentFailure.Deconstruct(out System.Guid DocumentId, out Themia.ETax.TaxDocumentKind Kind, out string! ErrorCode, out int Attempts) -> void
+Themia.ETax.TaxDocumentFailure.Equals(Themia.ETax.TaxDocumentFailure? other) -> bool
+Themia.ETax.TaxDocumentIssueResult.<Clone>$() -> Themia.ETax.TaxDocumentIssueResult!
+Themia.ETax.TaxDocumentIssueResult.Equals(Themia.ETax.TaxDocumentIssueResult? other) -> bool
+Themia.ETax.TaxDocumentIssueResult.TaxDocumentIssueResult() -> void
+Themia.ETax.TaxDocumentKey.Equals(Themia.ETax.TaxDocumentKey other) -> bool
+Themia.ETax.TaxDocumentLine.<Clone>$() -> Themia.ETax.TaxDocumentLine!
+Themia.ETax.TaxDocumentLine.Equals(Themia.ETax.TaxDocumentLine? other) -> bool
+Themia.ETax.TaxDocumentLine.TaxDocumentLine() -> void
+Themia.ETax.TaxDocumentRecord.<Clone>$() -> Themia.ETax.TaxDocumentRecord!
+Themia.ETax.TaxDocumentRecord.Equals(Themia.ETax.TaxDocumentRecord? other) -> bool
+Themia.ETax.TaxDocumentRecord.TaxDocumentRecord() -> void
+Themia.ETax.TaxDocumentRender.<Clone>$() -> Themia.ETax.TaxDocumentRender!
+Themia.ETax.TaxDocumentRender.Deconstruct(out byte[]! Pdf, out string! PdfSha256, out string! RendererVersion) -> void
+Themia.ETax.TaxDocumentRender.Equals(Themia.ETax.TaxDocumentRender? other) -> bool
+Themia.ETax.TaxDocumentRenderEvidence.Deconstruct(out string! PdfSha256, out string! RendererVersion) -> void
+Themia.ETax.TaxDocumentRenderEvidence.Equals(Themia.ETax.TaxDocumentRenderEvidence other) -> bool
+Themia.ETax.TaxDocumentReplacement.<Clone>$() -> Themia.ETax.TaxDocumentReplacement!
+Themia.ETax.TaxDocumentReplacement.Equals(Themia.ETax.TaxDocumentReplacement? other) -> bool
+Themia.ETax.TaxDocumentReplacement.TaxDocumentReplacement() -> void
+Themia.ETax.TaxDocumentSendResult.<Clone>$() -> Themia.ETax.TaxDocumentSendResult!
+Themia.ETax.TaxDocumentSendResult.Deconstruct(out Themia.ETax.TaxDocumentSendOutcome Outcome, out string? ErrorCode) -> void
+Themia.ETax.TaxDocumentSendResult.Equals(Themia.ETax.TaxDocumentSendResult? other) -> bool
+Themia.ETax.TaxDocumentSnapshot.<Clone>$() -> Themia.ETax.TaxDocumentSnapshot!
+Themia.ETax.TaxDocumentSnapshot.Equals(Themia.ETax.TaxDocumentSnapshot? other) -> bool
+Themia.ETax.TaxDocumentSnapshot.TaxDocumentSnapshot() -> void
+Themia.ETax.TaxDocumentTotals.<Clone>$() -> Themia.ETax.TaxDocumentTotals!
+Themia.ETax.TaxDocumentTotals.Equals(Themia.ETax.TaxDocumentTotals? other) -> bool
+Themia.ETax.TaxDocumentTotals.TaxDocumentTotals() -> void
+Themia.ETax.TaxDocumentTypstData.<Clone>$() -> Themia.ETax.TaxDocumentTypstData!
+Themia.ETax.TaxDocumentTypstData.Deconstruct(out string! DataJson, out System.DateTimeOffset CreationTimestampUtc) -> void
+Themia.ETax.TaxDocumentTypstData.Equals(Themia.ETax.TaxDocumentTypstData? other) -> bool
+Themia.ETax.TaxDocumentValidationError.Deconstruct(out Themia.ETax.TaxDocumentValidationCode Code, out string! Field) -> void
+Themia.ETax.TaxDocumentValidationError.Equals(Themia.ETax.TaxDocumentValidationError other) -> bool
+Themia.ETax.TaxNoteReference.<Clone>$() -> Themia.ETax.TaxNoteReference!
+Themia.ETax.TaxNoteReference.Equals(Themia.ETax.TaxNoteReference? other) -> bool
+Themia.ETax.TaxNoteReference.TaxNoteReference() -> void
+Themia.ETax.TaxParty.<Clone>$() -> Themia.ETax.TaxParty!
+Themia.ETax.TaxParty.Equals(Themia.ETax.TaxParty? other) -> bool
+Themia.ETax.TaxParty.TaxParty() -> void
+Themia.ETax.TaxPayment.<Clone>$() -> Themia.ETax.TaxPayment!
+Themia.ETax.TaxPayment.Equals(Themia.ETax.TaxPayment? other) -> bool
+Themia.ETax.TaxPayment.TaxPayment() -> void
+Themia.ETax.VatAmounts.Deconstruct(out long ExVatSatang, out long VatSatang) -> void
+Themia.ETax.VatAmounts.Equals(Themia.ETax.VatAmounts other) -> bool
+override Themia.ETax.IssueTaxDocumentRequest.Equals(object? obj) -> bool
+override Themia.ETax.IssueTaxDocumentRequest.GetHashCode() -> int
+override Themia.ETax.IssueTaxDocumentRequest.ToString() -> string!
+override Themia.ETax.NewTaxDocument.Equals(object? obj) -> bool
+override Themia.ETax.NewTaxDocument.GetHashCode() -> int
+override Themia.ETax.NewTaxDocument.ToString() -> string!
+override Themia.ETax.TaxDocumentDiscount.Equals(object? obj) -> bool
+override Themia.ETax.TaxDocumentDiscount.GetHashCode() -> int
+override Themia.ETax.TaxDocumentDiscount.ToString() -> string!
+override Themia.ETax.TaxDocumentEmail.Equals(object? obj) -> bool
+override Themia.ETax.TaxDocumentEmail.GetHashCode() -> int
+override Themia.ETax.TaxDocumentEmail.ToString() -> string!
+override Themia.ETax.TaxDocumentFailure.Equals(object? obj) -> bool
+override Themia.ETax.TaxDocumentFailure.GetHashCode() -> int
+override Themia.ETax.TaxDocumentFailure.ToString() -> string!
+override Themia.ETax.TaxDocumentIssueResult.Equals(object? obj) -> bool
+override Themia.ETax.TaxDocumentIssueResult.GetHashCode() -> int
+override Themia.ETax.TaxDocumentIssueResult.ToString() -> string!
+override Themia.ETax.TaxDocumentKey.GetHashCode() -> int
+override Themia.ETax.TaxDocumentLine.Equals(object? obj) -> bool
+override Themia.ETax.TaxDocumentLine.GetHashCode() -> int
+override Themia.ETax.TaxDocumentLine.ToString() -> string!
+override Themia.ETax.TaxDocumentRecord.Equals(object? obj) -> bool
+override Themia.ETax.TaxDocumentRecord.GetHashCode() -> int
+override Themia.ETax.TaxDocumentRecord.ToString() -> string!
+override Themia.ETax.TaxDocumentRender.Equals(object? obj) -> bool
+override Themia.ETax.TaxDocumentRender.GetHashCode() -> int
+override Themia.ETax.TaxDocumentRender.ToString() -> string!
+override Themia.ETax.TaxDocumentRenderEvidence.GetHashCode() -> int
+override Themia.ETax.TaxDocumentReplacement.Equals(object? obj) -> bool
+override Themia.ETax.TaxDocumentReplacement.GetHashCode() -> int
+override Themia.ETax.TaxDocumentReplacement.ToString() -> string!
+override Themia.ETax.TaxDocumentSendResult.Equals(object? obj) -> bool
+override Themia.ETax.TaxDocumentSendResult.GetHashCode() -> int
+override Themia.ETax.TaxDocumentSendResult.ToString() -> string!
+override Themia.ETax.TaxDocumentSnapshot.Equals(object? obj) -> bool
+override Themia.ETax.TaxDocumentSnapshot.GetHashCode() -> int
+override Themia.ETax.TaxDocumentSnapshot.ToString() -> string!
+override Themia.ETax.TaxDocumentTotals.Equals(object? obj) -> bool
+override Themia.ETax.TaxDocumentTotals.GetHashCode() -> int
+override Themia.ETax.TaxDocumentTotals.ToString() -> string!
+override Themia.ETax.TaxDocumentTypstData.Equals(object? obj) -> bool
+override Themia.ETax.TaxDocumentTypstData.GetHashCode() -> int
+override Themia.ETax.TaxDocumentTypstData.ToString() -> string!
+override Themia.ETax.TaxDocumentValidationError.GetHashCode() -> int
+override Themia.ETax.TaxNoteReference.Equals(object? obj) -> bool
+override Themia.ETax.TaxNoteReference.GetHashCode() -> int
+override Themia.ETax.TaxNoteReference.ToString() -> string!
+override Themia.ETax.TaxParty.Equals(object? obj) -> bool
+override Themia.ETax.TaxParty.GetHashCode() -> int
+override Themia.ETax.TaxParty.ToString() -> string!
+override Themia.ETax.TaxPayment.Equals(object? obj) -> bool
+override Themia.ETax.TaxPayment.GetHashCode() -> int
+override Themia.ETax.TaxPayment.ToString() -> string!
+override Themia.ETax.VatAmounts.GetHashCode() -> int
+static Themia.ETax.IssueTaxDocumentRequest.operator !=(Themia.ETax.IssueTaxDocumentRequest? left, Themia.ETax.IssueTaxDocumentRequest? right) -> bool
+static Themia.ETax.IssueTaxDocumentRequest.operator ==(Themia.ETax.IssueTaxDocumentRequest? left, Themia.ETax.IssueTaxDocumentRequest? right) -> bool
+static Themia.ETax.NewTaxDocument.operator !=(Themia.ETax.NewTaxDocument? left, Themia.ETax.NewTaxDocument? right) -> bool
+static Themia.ETax.NewTaxDocument.operator ==(Themia.ETax.NewTaxDocument? left, Themia.ETax.NewTaxDocument? right) -> bool
+static Themia.ETax.TaxDocumentDiscount.operator !=(Themia.ETax.TaxDocumentDiscount? left, Themia.ETax.TaxDocumentDiscount? right) -> bool
+static Themia.ETax.TaxDocumentDiscount.operator ==(Themia.ETax.TaxDocumentDiscount? left, Themia.ETax.TaxDocumentDiscount? right) -> bool
+static Themia.ETax.TaxDocumentEmail.operator !=(Themia.ETax.TaxDocumentEmail? left, Themia.ETax.TaxDocumentEmail? right) -> bool
+static Themia.ETax.TaxDocumentEmail.operator ==(Themia.ETax.TaxDocumentEmail? left, Themia.ETax.TaxDocumentEmail? right) -> bool
+static Themia.ETax.TaxDocumentFailure.operator !=(Themia.ETax.TaxDocumentFailure? left, Themia.ETax.TaxDocumentFailure? right) -> bool
+static Themia.ETax.TaxDocumentFailure.operator ==(Themia.ETax.TaxDocumentFailure? left, Themia.ETax.TaxDocumentFailure? right) -> bool
+static Themia.ETax.TaxDocumentIssueResult.operator !=(Themia.ETax.TaxDocumentIssueResult? left, Themia.ETax.TaxDocumentIssueResult? right) -> bool
+static Themia.ETax.TaxDocumentIssueResult.operator ==(Themia.ETax.TaxDocumentIssueResult? left, Themia.ETax.TaxDocumentIssueResult? right) -> bool
+static Themia.ETax.TaxDocumentKey.operator !=(Themia.ETax.TaxDocumentKey left, Themia.ETax.TaxDocumentKey right) -> bool
+static Themia.ETax.TaxDocumentKey.operator ==(Themia.ETax.TaxDocumentKey left, Themia.ETax.TaxDocumentKey right) -> bool
+static Themia.ETax.TaxDocumentLine.operator !=(Themia.ETax.TaxDocumentLine? left, Themia.ETax.TaxDocumentLine? right) -> bool
+static Themia.ETax.TaxDocumentLine.operator ==(Themia.ETax.TaxDocumentLine? left, Themia.ETax.TaxDocumentLine? right) -> bool
+static Themia.ETax.TaxDocumentRecord.operator !=(Themia.ETax.TaxDocumentRecord? left, Themia.ETax.TaxDocumentRecord? right) -> bool
+static Themia.ETax.TaxDocumentRecord.operator ==(Themia.ETax.TaxDocumentRecord? left, Themia.ETax.TaxDocumentRecord? right) -> bool
+static Themia.ETax.TaxDocumentRender.operator !=(Themia.ETax.TaxDocumentRender? left, Themia.ETax.TaxDocumentRender? right) -> bool
+static Themia.ETax.TaxDocumentRender.operator ==(Themia.ETax.TaxDocumentRender? left, Themia.ETax.TaxDocumentRender? right) -> bool
+static Themia.ETax.TaxDocumentRenderEvidence.operator !=(Themia.ETax.TaxDocumentRenderEvidence left, Themia.ETax.TaxDocumentRenderEvidence right) -> bool
+static Themia.ETax.TaxDocumentRenderEvidence.operator ==(Themia.ETax.TaxDocumentRenderEvidence left, Themia.ETax.TaxDocumentRenderEvidence right) -> bool
+static Themia.ETax.TaxDocumentReplacement.operator !=(Themia.ETax.TaxDocumentReplacement? left, Themia.ETax.TaxDocumentReplacement? right) -> bool
+static Themia.ETax.TaxDocumentReplacement.operator ==(Themia.ETax.TaxDocumentReplacement? left, Themia.ETax.TaxDocumentReplacement? right) -> bool
+static Themia.ETax.TaxDocumentSendResult.operator !=(Themia.ETax.TaxDocumentSendResult? left, Themia.ETax.TaxDocumentSendResult? right) -> bool
+static Themia.ETax.TaxDocumentSendResult.operator ==(Themia.ETax.TaxDocumentSendResult? left, Themia.ETax.TaxDocumentSendResult? right) -> bool
+static Themia.ETax.TaxDocumentSnapshot.operator !=(Themia.ETax.TaxDocumentSnapshot? left, Themia.ETax.TaxDocumentSnapshot? right) -> bool
+static Themia.ETax.TaxDocumentSnapshot.operator ==(Themia.ETax.TaxDocumentSnapshot? left, Themia.ETax.TaxDocumentSnapshot? right) -> bool
+static Themia.ETax.TaxDocumentTotals.operator !=(Themia.ETax.TaxDocumentTotals? left, Themia.ETax.TaxDocumentTotals? right) -> bool
+static Themia.ETax.TaxDocumentTotals.operator ==(Themia.ETax.TaxDocumentTotals? left, Themia.ETax.TaxDocumentTotals? right) -> bool
+static Themia.ETax.TaxDocumentTypstData.operator !=(Themia.ETax.TaxDocumentTypstData? left, Themia.ETax.TaxDocumentTypstData? right) -> bool
+static Themia.ETax.TaxDocumentTypstData.operator ==(Themia.ETax.TaxDocumentTypstData? left, Themia.ETax.TaxDocumentTypstData? right) -> bool
+static Themia.ETax.TaxDocumentValidationError.operator !=(Themia.ETax.TaxDocumentValidationError left, Themia.ETax.TaxDocumentValidationError right) -> bool
+static Themia.ETax.TaxDocumentValidationError.operator ==(Themia.ETax.TaxDocumentValidationError left, Themia.ETax.TaxDocumentValidationError right) -> bool
+static Themia.ETax.TaxNoteReference.operator !=(Themia.ETax.TaxNoteReference? left, Themia.ETax.TaxNoteReference? right) -> bool
+static Themia.ETax.TaxNoteReference.operator ==(Themia.ETax.TaxNoteReference? left, Themia.ETax.TaxNoteReference? right) -> bool
+static Themia.ETax.TaxParty.operator !=(Themia.ETax.TaxParty? left, Themia.ETax.TaxParty? right) -> bool
+static Themia.ETax.TaxParty.operator ==(Themia.ETax.TaxParty? left, Themia.ETax.TaxParty? right) -> bool
+static Themia.ETax.TaxPayment.operator !=(Themia.ETax.TaxPayment? left, Themia.ETax.TaxPayment? right) -> bool
+static Themia.ETax.TaxPayment.operator ==(Themia.ETax.TaxPayment? left, Themia.ETax.TaxPayment? right) -> bool
+static Themia.ETax.VatAmounts.operator !=(Themia.ETax.VatAmounts left, Themia.ETax.VatAmounts right) -> bool
+static Themia.ETax.VatAmounts.operator ==(Themia.ETax.VatAmounts left, Themia.ETax.VatAmounts right) -> bool
+~override Themia.ETax.TaxDocumentKey.Equals(object obj) -> bool
+~override Themia.ETax.TaxDocumentKey.ToString() -> string
+~override Themia.ETax.TaxDocumentRenderEvidence.Equals(object obj) -> bool
+~override Themia.ETax.TaxDocumentRenderEvidence.ToString() -> string
+~override Themia.ETax.TaxDocumentValidationError.Equals(object obj) -> bool
+~override Themia.ETax.TaxDocumentValidationError.ToString() -> string
+~override Themia.ETax.VatAmounts.Equals(object obj) -> bool
+~override Themia.ETax.VatAmounts.ToString() -> string

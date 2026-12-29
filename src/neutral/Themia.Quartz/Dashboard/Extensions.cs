@@ -128,12 +128,17 @@ namespace Themia.Quartz.Dashboard
 
         public static string[] GroupArray(this IEnumerable<string> seq)
         {
-            return seq.Concat(new[] { SchedulerConstants.DefaultGroup }).Distinct().OrderBy(x => x).ToArray();
+            return seq.Concat(new[] { JobKey.DefaultGroup }).Distinct().OrderBy(x => x).ToArray();
         }
 
         public static string[] GroupArray(this IEnumerable<JobKey> seq)
         {
             return seq.Select(x => x.Group).GroupArray();
+        }
+
+        public static string RemoveAssemblyDetails(this JobType jobType)
+        {
+            return jobType.TryResolve(out var resolved) ? resolved.RemoveAssemblyDetails() : jobType.FullName;
         }
 
         public static string RemoveAssemblyDetails(this Type type)
@@ -275,7 +280,7 @@ namespace Themia.Quartz.Dashboard
                 var triggers = await scheduler.GetTriggersOfJob(jobKey);
 
                 // set new job to all triggers
-                triggers = triggers.Select(t =>
+                var updatedTriggers = triggers.Select(t =>
                 {
                     var b = t.GetTriggerBuilder().ForJob(newJob.Key);
                     if (t.StartTimeUtc < DateTimeOffset.UtcNow) b.StartNow();
@@ -286,7 +291,7 @@ namespace Themia.Quartz.Dashboard
                 await scheduler.DeleteJob(jobKey);
 
                 // save new job with triggers
-                await scheduler.ScheduleJob(newJob, triggers, replace: true);
+                await scheduler.ScheduleJob(newJob, updatedTriggers, ScheduleJobOptions.Replacing);
             });
         }
 
@@ -408,17 +413,12 @@ namespace Themia.Quartz.Dashboard
         }
 
 
-        public static string ToShortFormat(this TimeOfDay timeOfDay)
+        public static string ToShortFormat(this TimeOnly timeOfDay)
         {
             return timeOfDay.ToTimeSpan().ToString("g", CultureInfo.InvariantCulture);
         }
 
-        public static TimeSpan ToTimeSpan(this TimeOfDay timeOfDay)
-        {
-            return TimeSpan.FromSeconds(timeOfDay.Second + timeOfDay.Minute * 60 + timeOfDay.Hour * 3600);
-        }
-
-        public static TriggerBuilder ForJob(this TriggerBuilder builder, string jobKey)
+        public static TriggerBuilder<IJob> ForJob(this TriggerBuilder<IJob> builder, string jobKey)
         {
             // Split on the first '.' only ("group.name"); tolerate a delimiter-less key (default group)
             // instead of throwing IndexOutOfRange.
@@ -428,9 +428,9 @@ namespace Themia.Quartz.Dashboard
                 : builder.ForJob(new JobKey(parts[0]));
         }
 
-        public static TimeOfDay ToTimeOfDay(this TimeSpan timeSpan)
+        public static TimeOnly ToTimeOfDay(this TimeSpan timeSpan)
         {
-            return new TimeOfDay(timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds);
+            return TimeOnly.FromTimeSpan(timeSpan);
         }
 
         public static IEnumerable<TElement> TryGet<TKey, TElement>(this ILookup<TKey, TElement> lookup, TKey key)

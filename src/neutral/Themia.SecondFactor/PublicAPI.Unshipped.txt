@@ -370,3 +370,155 @@ static Themia.SecondFactor.DependencyInjection.SecondFactorServiceCollectionExte
 static Themia.SecondFactor.AmrClaims.IsKnown(string! value) -> bool
 Themia.SecondFactor.ISecondFactorFreshness
 Themia.SecondFactor.ISecondFactorFreshness.IsFreshStrong(Themia.SecondFactor.MfaProof? proof) -> bool
+Themia.SecondFactor.FederatedAssertion.<Clone>$() -> Themia.SecondFactor.FederatedAssertion!
+Themia.SecondFactor.FederatedAssertion.Deconstruct(out string! Issuer, out System.Collections.Generic.IReadOnlyCollection<string!>! Amr, out System.DateTimeOffset? AuthTime) -> void
+Themia.SecondFactor.FederatedAssertion.Equals(Themia.SecondFactor.FederatedAssertion? other) -> bool
+Themia.SecondFactor.MfaAuditEntry.<Clone>$() -> Themia.SecondFactor.MfaAuditEntry!
+Themia.SecondFactor.MfaAuditEntry.Deconstruct(out string? TenantId, out string! TargetUserId, out string! Actor, out string! Action, out Themia.SecondFactor.MfaMethodKind? MethodKind, out string? Reason) -> void
+Themia.SecondFactor.MfaAuditEntry.Equals(Themia.SecondFactor.MfaAuditEntry? other) -> bool
+Themia.SecondFactor.MfaCeremony.<Clone>$() -> Themia.SecondFactor.MfaCeremony!
+Themia.SecondFactor.MfaCeremony.Deconstruct(out string! OptionsJson, out string? UserId) -> void
+Themia.SecondFactor.MfaCeremony.Equals(Themia.SecondFactor.MfaCeremony? other) -> bool
+Themia.SecondFactor.MfaContact.<Clone>$() -> Themia.SecondFactor.MfaContact!
+Themia.SecondFactor.MfaContact.Deconstruct(out string! AccountLabel, out string? Email, out string? Phone) -> void
+Themia.SecondFactor.MfaContact.Equals(Themia.SecondFactor.MfaContact? other) -> bool
+Themia.SecondFactor.MfaLockState.<Clone>$() -> Themia.SecondFactor.MfaLockState!
+Themia.SecondFactor.MfaLockState.Deconstruct(out int FailedAttempts, out System.DateTimeOffset? LockedUntil) -> void
+Themia.SecondFactor.MfaLockState.Equals(Themia.SecondFactor.MfaLockState? other) -> bool
+Themia.SecondFactor.MfaMethod.<Clone>$() -> Themia.SecondFactor.MfaMethod!
+Themia.SecondFactor.MfaMethod.Deconstruct(out System.Guid Id, out Themia.SecondFactor.MfaMethodKind Kind, out string! Label, out System.DateTimeOffset EnrolledAt, out System.DateTimeOffset? DisabledAt) -> void
+Themia.SecondFactor.MfaMethod.Equals(Themia.SecondFactor.MfaMethod? other) -> bool
+Themia.SecondFactor.MfaPrimary.<Clone>$() -> Themia.SecondFactor.MfaPrimary!
+Themia.SecondFactor.MfaPrimary.Deconstruct(out Themia.SecondFactor.MfaPrimaryKind Kind, out string? Provider) -> void
+Themia.SecondFactor.MfaPrimary.Equals(Themia.SecondFactor.MfaPrimary? other) -> bool
+Themia.SecondFactor.MfaProof.<Clone>$() -> Themia.SecondFactor.MfaProof!
+Themia.SecondFactor.MfaProof.Deconstruct(out Themia.SecondFactor.MfaStrength Strength, out System.DateTimeOffset AuthenticatedAt, out bool RecoveryCodeOnly) -> void
+Themia.SecondFactor.MfaProof.Equals(Themia.SecondFactor.MfaProof? other) -> bool
+Themia.SecondFactor.MfaRequirement.<Clone>$() -> Themia.SecondFactor.MfaRequirement!
+Themia.SecondFactor.MfaRequirement.Equals(Themia.SecondFactor.MfaRequirement? other) -> bool
+Themia.SecondFactor.MfaRequirement.MfaRequirement() -> void
+Themia.SecondFactor.MfaSubject.<Clone>$() -> Themia.SecondFactor.MfaSubject!
+Themia.SecondFactor.MfaSubject.Deconstruct(out string! UserId, out string? TenantId, out System.Collections.Generic.IReadOnlySet<string!>! Roles) -> void
+Themia.SecondFactor.MfaSubject.Equals(Themia.SecondFactor.MfaSubject? other) -> bool
+Themia.SecondFactor.NewMfaMethod.<Clone>$() -> Themia.SecondFactor.NewMfaMethod!
+Themia.SecondFactor.NewMfaMethod.Equals(Themia.SecondFactor.NewMfaMethod? other) -> bool
+Themia.SecondFactor.NewMfaMethod.NewMfaMethod() -> void
+Themia.SecondFactor.OtpChallengeResult.<Clone>$() -> Themia.SecondFactor.OtpChallengeResult!
+Themia.SecondFactor.OtpChallengeResult.Deconstruct(out Themia.SecondFactor.SecondFactorOutcome Outcome) -> void
+Themia.SecondFactor.OtpChallengeResult.Equals(Themia.SecondFactor.OtpChallengeResult? other) -> bool
+Themia.SecondFactor.PasskeyCeremony.<Clone>$() -> Themia.SecondFactor.PasskeyCeremony!
+Themia.SecondFactor.PasskeyCeremony.Deconstruct(out string! OptionsJson) -> void
+Themia.SecondFactor.PasskeyCeremony.Equals(Themia.SecondFactor.PasskeyCeremony? other) -> bool
+Themia.SecondFactor.RecoveryCodesResult.<Clone>$() -> Themia.SecondFactor.RecoveryCodesResult!
+Themia.SecondFactor.RecoveryCodesResult.Deconstruct(out Themia.SecondFactor.SecondFactorOutcome Outcome, out System.Collections.Generic.IReadOnlyList<string!>! Codes) -> void
+Themia.SecondFactor.RecoveryCodesResult.Equals(Themia.SecondFactor.RecoveryCodesResult? other) -> bool
+Themia.SecondFactor.SecondFactorResult.<Clone>$() -> Themia.SecondFactor.SecondFactorResult!
+Themia.SecondFactor.SecondFactorResult.Equals(Themia.SecondFactor.SecondFactorResult? other) -> bool
+Themia.SecondFactor.SecondFactorResult.SecondFactorResult() -> void
+Themia.SecondFactor.SecondFactorValue<T>.Deconstruct(out Themia.SecondFactor.SecondFactorOutcome Outcome, out T? Value) -> void
+Themia.SecondFactor.StoredPasskey.<Clone>$() -> Themia.SecondFactor.StoredPasskey!
+Themia.SecondFactor.StoredPasskey.Deconstruct(out System.Guid MethodId, out string? TenantId, out string! UserId, out byte[]! CredentialId, out byte[]! PublicKey, out byte[]! UserHandle, out long SignCount) -> void
+Themia.SecondFactor.StoredPasskey.Equals(Themia.SecondFactor.StoredPasskey? other) -> bool
+Themia.SecondFactor.StoredTotp.<Clone>$() -> Themia.SecondFactor.StoredTotp!
+Themia.SecondFactor.StoredTotp.Deconstruct(out System.Guid MethodId, out string! SecretProtected, out string! ProtectionScheme, out long LastUsedStep) -> void
+Themia.SecondFactor.StoredTotp.Equals(Themia.SecondFactor.StoredTotp? other) -> bool
+Themia.SecondFactor.TotpEnrolment.<Clone>$() -> Themia.SecondFactor.TotpEnrolment!
+Themia.SecondFactor.TotpEnrolment.Deconstruct(out string! EnrolmentId, out string! Secret, out System.Uri! OtpAuthUri, out string! QrSvg) -> void
+Themia.SecondFactor.TotpEnrolment.Equals(Themia.SecondFactor.TotpEnrolment? other) -> bool
+override Themia.SecondFactor.FederatedAssertion.Equals(object? obj) -> bool
+override Themia.SecondFactor.FederatedAssertion.GetHashCode() -> int
+override Themia.SecondFactor.FederatedAssertion.ToString() -> string!
+override Themia.SecondFactor.MfaAuditEntry.Equals(object? obj) -> bool
+override Themia.SecondFactor.MfaAuditEntry.GetHashCode() -> int
+override Themia.SecondFactor.MfaAuditEntry.ToString() -> string!
+override Themia.SecondFactor.MfaCeremony.Equals(object? obj) -> bool
+override Themia.SecondFactor.MfaCeremony.GetHashCode() -> int
+override Themia.SecondFactor.MfaCeremony.ToString() -> string!
+override Themia.SecondFactor.MfaContact.Equals(object? obj) -> bool
+override Themia.SecondFactor.MfaContact.GetHashCode() -> int
+override Themia.SecondFactor.MfaContact.ToString() -> string!
+override Themia.SecondFactor.MfaLockState.Equals(object? obj) -> bool
+override Themia.SecondFactor.MfaLockState.GetHashCode() -> int
+override Themia.SecondFactor.MfaLockState.ToString() -> string!
+override Themia.SecondFactor.MfaMethod.Equals(object? obj) -> bool
+override Themia.SecondFactor.MfaMethod.GetHashCode() -> int
+override Themia.SecondFactor.MfaMethod.ToString() -> string!
+override Themia.SecondFactor.MfaPrimary.Equals(object? obj) -> bool
+override Themia.SecondFactor.MfaPrimary.GetHashCode() -> int
+override Themia.SecondFactor.MfaPrimary.ToString() -> string!
+override Themia.SecondFactor.MfaProof.Equals(object? obj) -> bool
+override Themia.SecondFactor.MfaProof.GetHashCode() -> int
+override Themia.SecondFactor.MfaProof.ToString() -> string!
+override Themia.SecondFactor.MfaRequirement.Equals(object? obj) -> bool
+override Themia.SecondFactor.MfaRequirement.GetHashCode() -> int
+override Themia.SecondFactor.MfaRequirement.ToString() -> string!
+override Themia.SecondFactor.MfaSubject.Equals(object? obj) -> bool
+override Themia.SecondFactor.MfaSubject.GetHashCode() -> int
+override Themia.SecondFactor.MfaSubject.ToString() -> string!
+override Themia.SecondFactor.NewMfaMethod.Equals(object? obj) -> bool
+override Themia.SecondFactor.NewMfaMethod.GetHashCode() -> int
+override Themia.SecondFactor.NewMfaMethod.ToString() -> string!
+override Themia.SecondFactor.OtpChallengeResult.Equals(object? obj) -> bool
+override Themia.SecondFactor.OtpChallengeResult.GetHashCode() -> int
+override Themia.SecondFactor.OtpChallengeResult.ToString() -> string!
+override Themia.SecondFactor.PasskeyCeremony.Equals(object? obj) -> bool
+override Themia.SecondFactor.PasskeyCeremony.GetHashCode() -> int
+override Themia.SecondFactor.PasskeyCeremony.ToString() -> string!
+override Themia.SecondFactor.RecoveryCodesResult.Equals(object? obj) -> bool
+override Themia.SecondFactor.RecoveryCodesResult.GetHashCode() -> int
+override Themia.SecondFactor.RecoveryCodesResult.ToString() -> string!
+override Themia.SecondFactor.SecondFactorResult.Equals(object? obj) -> bool
+override Themia.SecondFactor.SecondFactorResult.GetHashCode() -> int
+override Themia.SecondFactor.SecondFactorResult.ToString() -> string!
+override Themia.SecondFactor.SecondFactorValue<T>.Equals(object? obj) -> bool
+override Themia.SecondFactor.SecondFactorValue<T>.GetHashCode() -> int
+override Themia.SecondFactor.SecondFactorValue<T>.ToString() -> string!
+override Themia.SecondFactor.StoredPasskey.Equals(object? obj) -> bool
+override Themia.SecondFactor.StoredPasskey.GetHashCode() -> int
+override Themia.SecondFactor.StoredPasskey.ToString() -> string!
+override Themia.SecondFactor.StoredTotp.Equals(object? obj) -> bool
+override Themia.SecondFactor.StoredTotp.GetHashCode() -> int
+override Themia.SecondFactor.StoredTotp.ToString() -> string!
+override Themia.SecondFactor.TotpEnrolment.Equals(object? obj) -> bool
+override Themia.SecondFactor.TotpEnrolment.GetHashCode() -> int
+override Themia.SecondFactor.TotpEnrolment.ToString() -> string!
+static Themia.SecondFactor.FederatedAssertion.operator !=(Themia.SecondFactor.FederatedAssertion? left, Themia.SecondFactor.FederatedAssertion? right) -> bool
+static Themia.SecondFactor.FederatedAssertion.operator ==(Themia.SecondFactor.FederatedAssertion? left, Themia.SecondFactor.FederatedAssertion? right) -> bool
+static Themia.SecondFactor.MfaAuditEntry.operator !=(Themia.SecondFactor.MfaAuditEntry? left, Themia.SecondFactor.MfaAuditEntry? right) -> bool
+static Themia.SecondFactor.MfaAuditEntry.operator ==(Themia.SecondFactor.MfaAuditEntry? left, Themia.SecondFactor.MfaAuditEntry? right) -> bool
+static Themia.SecondFactor.MfaCeremony.operator !=(Themia.SecondFactor.MfaCeremony? left, Themia.SecondFactor.MfaCeremony? right) -> bool
+static Themia.SecondFactor.MfaCeremony.operator ==(Themia.SecondFactor.MfaCeremony? left, Themia.SecondFactor.MfaCeremony? right) -> bool
+static Themia.SecondFactor.MfaContact.operator !=(Themia.SecondFactor.MfaContact? left, Themia.SecondFactor.MfaContact? right) -> bool
+static Themia.SecondFactor.MfaContact.operator ==(Themia.SecondFactor.MfaContact? left, Themia.SecondFactor.MfaContact? right) -> bool
+static Themia.SecondFactor.MfaLockState.operator !=(Themia.SecondFactor.MfaLockState? left, Themia.SecondFactor.MfaLockState? right) -> bool
+static Themia.SecondFactor.MfaLockState.operator ==(Themia.SecondFactor.MfaLockState? left, Themia.SecondFactor.MfaLockState? right) -> bool
+static Themia.SecondFactor.MfaMethod.operator !=(Themia.SecondFactor.MfaMethod? left, Themia.SecondFactor.MfaMethod? right) -> bool
+static Themia.SecondFactor.MfaMethod.operator ==(Themia.SecondFactor.MfaMethod? left, Themia.SecondFactor.MfaMethod? right) -> bool
+static Themia.SecondFactor.MfaPrimary.operator !=(Themia.SecondFactor.MfaPrimary? left, Themia.SecondFactor.MfaPrimary? right) -> bool
+static Themia.SecondFactor.MfaPrimary.operator ==(Themia.SecondFactor.MfaPrimary? left, Themia.SecondFactor.MfaPrimary? right) -> bool
+static Themia.SecondFactor.MfaProof.operator !=(Themia.SecondFactor.MfaProof? left, Themia.SecondFactor.MfaProof? right) -> bool
+static Themia.SecondFactor.MfaProof.operator ==(Themia.SecondFactor.MfaProof? left, Themia.SecondFactor.MfaProof? right) -> bool
+static Themia.SecondFactor.MfaRequirement.operator !=(Themia.SecondFactor.MfaRequirement? left, Themia.SecondFactor.MfaRequirement? right) -> bool
+static Themia.SecondFactor.MfaRequirement.operator ==(Themia.SecondFactor.MfaRequirement? left, Themia.SecondFactor.MfaRequirement? right) -> bool
+static Themia.SecondFactor.MfaSubject.operator !=(Themia.SecondFactor.MfaSubject? left, Themia.SecondFactor.MfaSubject? right) -> bool
+static Themia.SecondFactor.MfaSubject.operator ==(Themia.SecondFactor.MfaSubject? left, Themia.SecondFactor.MfaSubject? right) -> bool
+static Themia.SecondFactor.NewMfaMethod.operator !=(Themia.SecondFactor.NewMfaMethod? left, Themia.SecondFactor.NewMfaMethod? right) -> bool
+static Themia.SecondFactor.NewMfaMethod.operator ==(Themia.SecondFactor.NewMfaMethod? left, Themia.SecondFactor.NewMfaMethod? right) -> bool
+static Themia.SecondFactor.OtpChallengeResult.operator !=(Themia.SecondFactor.OtpChallengeResult? left, Themia.SecondFactor.OtpChallengeResult? right) -> bool
+static Themia.SecondFactor.OtpChallengeResult.operator ==(Themia.SecondFactor.OtpChallengeResult? left, Themia.SecondFactor.OtpChallengeResult? right) -> bool
+static Themia.SecondFactor.PasskeyCeremony.operator !=(Themia.SecondFactor.PasskeyCeremony? left, Themia.SecondFactor.PasskeyCeremony? right) -> bool
+static Themia.SecondFactor.PasskeyCeremony.operator ==(Themia.SecondFactor.PasskeyCeremony? left, Themia.SecondFactor.PasskeyCeremony? right) -> bool
+static Themia.SecondFactor.RecoveryCodesResult.operator !=(Themia.SecondFactor.RecoveryCodesResult? left, Themia.SecondFactor.RecoveryCodesResult? right) -> bool
+static Themia.SecondFactor.RecoveryCodesResult.operator ==(Themia.SecondFactor.RecoveryCodesResult? left, Themia.SecondFactor.RecoveryCodesResult? right) -> bool
+static Themia.SecondFactor.SecondFactorResult.operator !=(Themia.SecondFactor.SecondFactorResult? left, Themia.SecondFactor.SecondFactorResult? right) -> bool
+static Themia.SecondFactor.SecondFactorResult.operator ==(Themia.SecondFactor.SecondFactorResult? left, Themia.SecondFactor.SecondFactorResult? right) -> bool
+static Themia.SecondFactor.StoredPasskey.operator !=(Themia.SecondFactor.StoredPasskey? left, Themia.SecondFactor.StoredPasskey? right) -> bool
+static Themia.SecondFactor.StoredPasskey.operator ==(Themia.SecondFactor.StoredPasskey? left, Themia.SecondFactor.StoredPasskey? right) -> bool
+static Themia.SecondFactor.StoredTotp.operator !=(Themia.SecondFactor.StoredTotp? left, Themia.SecondFactor.StoredTotp? right) -> bool
+static Themia.SecondFactor.StoredTotp.operator ==(Themia.SecondFactor.StoredTotp? left, Themia.SecondFactor.StoredTotp? right) -> bool
+static Themia.SecondFactor.TotpEnrolment.operator !=(Themia.SecondFactor.TotpEnrolment? left, Themia.SecondFactor.TotpEnrolment? right) -> bool
+static Themia.SecondFactor.TotpEnrolment.operator ==(Themia.SecondFactor.TotpEnrolment? left, Themia.SecondFactor.TotpEnrolment? right) -> bool
+~Themia.SecondFactor.SecondFactorValue<T>.<Clone>$() -> Themia.SecondFactor.SecondFactorValue<T>!
+~Themia.SecondFactor.SecondFactorValue<T>.Equals(Themia.SecondFactor.SecondFactorValue<T>? other) -> bool
+~static Themia.SecondFactor.SecondFactorValue<T>.operator !=(Themia.SecondFactor.SecondFactorValue<T>? left, Themia.SecondFactor.SecondFactorValue<T>? right) -> bool
+~static Themia.SecondFactor.SecondFactorValue<T>.operator ==(Themia.SecondFactor.SecondFactorValue<T>? left, Themia.SecondFactor.SecondFactorValue<T>? right) -> bool

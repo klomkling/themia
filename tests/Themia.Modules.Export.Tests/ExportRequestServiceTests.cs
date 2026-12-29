@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Quartz;
-using Quartz.Impl.Matchers;
 using Themia.Framework.Core.Abstractions.Tenancy;
 using Themia.Modules.Export.Definitions;
 using Themia.Modules.Export.Requests;
@@ -131,12 +130,12 @@ public sealed class ExportRequestServiceTests : IClassFixture<ExportDbFixture>
 /// create-then-schedule compensation test).</summary>
 internal sealed class ThrowingSchedulerFactory : ISchedulerFactory
 {
-    public Task<IScheduler> GetScheduler(CancellationToken cancellationToken = default)
+    public ValueTask<IScheduler> GetScheduler(CancellationToken cancellationToken = default)
         => throw new InvalidOperationException("Scheduler unavailable.");
 
-    public Task<IScheduler?> GetScheduler(string schedName, CancellationToken cancellationToken = default)
+    public ValueTask<IScheduler?> LookupScheduler(string schedName, CancellationToken cancellationToken = default)
         => throw new InvalidOperationException("Scheduler unavailable.");
 
-    public Task<IReadOnlyList<IScheduler>> GetAllSchedulers(CancellationToken cancellationToken = default)
+    public ValueTask<List<IScheduler>> GetAllSchedulers(CancellationToken cancellationToken = default)
         => throw new InvalidOperationException("Scheduler unavailable.");
 }

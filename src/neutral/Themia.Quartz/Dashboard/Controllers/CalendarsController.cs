@@ -116,7 +116,7 @@ namespace Themia.Quartz.Dashboard.Controllers
                 }
                 else
                 {
-                    await Scheduler.AddCalendar(name, root, replace: true, updateTriggers: true);
+                    await Scheduler.AddCalendar(name, root, AddCalendarOptions.ReplacingAndUpdatingTriggers);
                 }
             }
 

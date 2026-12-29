@@ -32,14 +32,14 @@ Themia.Quartz.ExecutionHistoryEntry.Vetoed.get -> bool
 Themia.Quartz.ExecutionHistoryEntry.Vetoed.set -> void
 Themia.Quartz.ExecutionHistoryPlugin
 Themia.Quartz.ExecutionHistoryPlugin.ExecutionHistoryPlugin() -> void
-Themia.Quartz.ExecutionHistoryPlugin.Initialize(string! pluginName, Quartz.IScheduler! scheduler, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
-Themia.Quartz.ExecutionHistoryPlugin.JobExecutionVetoed(Quartz.IJobExecutionContext! context, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
-Themia.Quartz.ExecutionHistoryPlugin.JobToBeExecuted(Quartz.IJobExecutionContext! context, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
-Themia.Quartz.ExecutionHistoryPlugin.JobWasExecuted(Quartz.IJobExecutionContext! context, Quartz.JobExecutionException? jobException, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Themia.Quartz.ExecutionHistoryPlugin.Initialize(string! pluginName, Quartz.IScheduler! scheduler, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+Themia.Quartz.ExecutionHistoryPlugin.JobExecutionVetoed(Quartz.IJobExecutionContext! context, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+Themia.Quartz.ExecutionHistoryPlugin.JobToBeExecuted(Quartz.IJobExecutionContext! context, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+Themia.Quartz.ExecutionHistoryPlugin.JobWasExecuted(Quartz.IJobExecutionContext! context, Quartz.JobExecutionException? jobException, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
 Themia.Quartz.ExecutionHistoryPlugin.Name.get -> string!
 Themia.Quartz.ExecutionHistoryPlugin.Name.set -> void
-Themia.Quartz.ExecutionHistoryPlugin.Shutdown(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
-Themia.Quartz.ExecutionHistoryPlugin.Start(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Themia.Quartz.ExecutionHistoryPlugin.Shutdown(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+Themia.Quartz.ExecutionHistoryPlugin.Start(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
 Themia.Quartz.ExecutionHistoryPlugin.StoreType.get -> System.Type?
 Themia.Quartz.ExecutionHistoryPlugin.StoreType.set -> void
 Themia.Quartz.IExecutionHistoryStore

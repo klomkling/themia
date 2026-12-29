@@ -26,3 +26,11 @@ Themia.Modules.Identity.SecondFactor.ISecondFactorSubjectResolver.GetSecuritySta
 static Themia.Modules.Identity.SecondFactor.DependencyInjection.IdentitySecondFactorServiceCollectionExtensions.AddThemiaIdentitySecondFactorAdmin(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 Themia.Modules.Identity.SecondFactor.SessionProofs
 static Themia.Modules.Identity.SecondFactor.SessionProofs.From(Themia.SecondFactor.SecondFactorResult! verified, Themia.Modules.Identity.Abstractions.Entities.SessionRestriction restriction) -> Themia.Modules.Identity.Abstractions.Authentication.SessionProofSnapshot!
+Themia.Modules.Identity.SecondFactor.SecondFactorBridgeResult.<Clone>$() -> Themia.Modules.Identity.SecondFactor.SecondFactorBridgeResult!
+Themia.Modules.Identity.SecondFactor.SecondFactorBridgeResult.Deconstruct(out Themia.SecondFactor.SecondFactorResult? Verification, out Themia.Modules.Identity.Abstractions.Authentication.SecondFactorCompletionResult? Completion) -> void
+Themia.Modules.Identity.SecondFactor.SecondFactorBridgeResult.Equals(Themia.Modules.Identity.SecondFactor.SecondFactorBridgeResult? other) -> bool
+override Themia.Modules.Identity.SecondFactor.SecondFactorBridgeResult.Equals(object? obj) -> bool
+override Themia.Modules.Identity.SecondFactor.SecondFactorBridgeResult.GetHashCode() -> int
+override Themia.Modules.Identity.SecondFactor.SecondFactorBridgeResult.ToString() -> string!
+static Themia.Modules.Identity.SecondFactor.SecondFactorBridgeResult.operator !=(Themia.Modules.Identity.SecondFactor.SecondFactorBridgeResult? left, Themia.Modules.Identity.SecondFactor.SecondFactorBridgeResult? right) -> bool
+static Themia.Modules.Identity.SecondFactor.SecondFactorBridgeResult.operator ==(Themia.Modules.Identity.SecondFactor.SecondFactorBridgeResult? left, Themia.Modules.Identity.SecondFactor.SecondFactorBridgeResult? right) -> bool

@@ -1,1 +1,73 @@
 #nullable enable
+Themia.Services.Abstractions.AuditEvent.<Clone>$() -> Themia.Services.Abstractions.AuditEvent!
+Themia.Services.Abstractions.AuditEvent.Deconstruct(out string! EventType, out string! ActorId, out string! ActorName, out string! EntityId, out string! EntityType, out System.DateTimeOffset OccurredAtUtc, out System.Collections.Generic.IReadOnlyDictionary<string!, string!>? Metadata) -> void
+Themia.Services.Abstractions.AuditEvent.Equals(Themia.Services.Abstractions.AuditEvent? other) -> bool
+Themia.Services.Abstractions.EmailMessage.<Clone>$() -> Themia.Services.Abstractions.EmailMessage!
+Themia.Services.Abstractions.EmailMessage.Deconstruct(out string! To, out string! Subject, out string! Body, out bool IsHtml, out string? From, out System.Collections.Generic.IReadOnlyDictionary<string!, string!>? Headers) -> void
+Themia.Services.Abstractions.EmailMessage.Equals(Themia.Services.Abstractions.EmailMessage? other) -> bool
+Themia.Services.Abstractions.PushNotification.<Clone>$() -> Themia.Services.Abstractions.PushNotification!
+Themia.Services.Abstractions.PushNotification.Deconstruct(out string! Target, out string! Title, out string! Body, out System.Collections.Generic.IReadOnlyDictionary<string!, string!>? Data) -> void
+Themia.Services.Abstractions.PushNotification.Equals(Themia.Services.Abstractions.PushNotification? other) -> bool
+Themia.Services.Abstractions.ReportExportRequest.<Clone>$() -> Themia.Services.Abstractions.ReportExportRequest!
+Themia.Services.Abstractions.ReportExportRequest.Deconstruct(out string! TemplateName, out System.Collections.Generic.IReadOnlyDictionary<string!, string!>? Parameters, out string! Format) -> void
+Themia.Services.Abstractions.ReportExportRequest.Equals(Themia.Services.Abstractions.ReportExportRequest? other) -> bool
+Themia.Services.Abstractions.ReportExportResult.<Clone>$() -> Themia.Services.Abstractions.ReportExportResult!
+Themia.Services.Abstractions.ReportExportResult.Deconstruct(out string! ContentType, out byte[]! Content, out string! FileName) -> void
+Themia.Services.Abstractions.ReportExportResult.Equals(Themia.Services.Abstractions.ReportExportResult? other) -> bool
+Themia.Services.Abstractions.SmsMessage.<Clone>$() -> Themia.Services.Abstractions.SmsMessage!
+Themia.Services.Abstractions.SmsMessage.Deconstruct(out string! To, out string! Body, out string? From, out string? CountryCode) -> void
+Themia.Services.Abstractions.SmsMessage.Equals(Themia.Services.Abstractions.SmsMessage? other) -> bool
+Themia.Services.Abstractions.StorageUploadResult.<Clone>$() -> Themia.Services.Abstractions.StorageUploadResult!
+Themia.Services.Abstractions.StorageUploadResult.Deconstruct(out string! Location, out string! ContentType, out long SizeBytes) -> void
+Themia.Services.Abstractions.StorageUploadResult.Equals(Themia.Services.Abstractions.StorageUploadResult? other) -> bool
+Themia.Services.Abstractions.TokenDescriptor.<Clone>$() -> Themia.Services.Abstractions.TokenDescriptor!
+Themia.Services.Abstractions.TokenDescriptor.Deconstruct(out string! Subject, out System.Collections.Generic.IReadOnlyDictionary<string!, string!>! Claims, out System.DateTimeOffset ExpiresAtUtc, out string? Audience, out string? Issuer) -> void
+Themia.Services.Abstractions.TokenDescriptor.Equals(Themia.Services.Abstractions.TokenDescriptor? other) -> bool
+Themia.Services.Abstractions.TokenValidationResult.<Clone>$() -> Themia.Services.Abstractions.TokenValidationResult!
+Themia.Services.Abstractions.TokenValidationResult.Deconstruct(out bool IsValid, out System.Collections.Generic.IReadOnlyDictionary<string!, string!>? Claims, out string? Reason) -> void
+Themia.Services.Abstractions.TokenValidationResult.Equals(Themia.Services.Abstractions.TokenValidationResult? other) -> bool
+override Themia.Services.Abstractions.AuditEvent.Equals(object? obj) -> bool
+override Themia.Services.Abstractions.AuditEvent.GetHashCode() -> int
+override Themia.Services.Abstractions.AuditEvent.ToString() -> string!
+override Themia.Services.Abstractions.EmailMessage.Equals(object? obj) -> bool
+override Themia.Services.Abstractions.EmailMessage.GetHashCode() -> int
+override Themia.Services.Abstractions.EmailMessage.ToString() -> string!
+override Themia.Services.Abstractions.PushNotification.Equals(object? obj) -> bool
+override Themia.Services.Abstractions.PushNotification.GetHashCode() -> int
+override Themia.Services.Abstractions.PushNotification.ToString() -> string!
+override Themia.Services.Abstractions.ReportExportRequest.Equals(object? obj) -> bool
+override Themia.Services.Abstractions.ReportExportRequest.GetHashCode() -> int
+override Themia.Services.Abstractions.ReportExportRequest.ToString() -> string!
+override Themia.Services.Abstractions.ReportExportResult.Equals(object? obj) -> bool
+override Themia.Services.Abstractions.ReportExportResult.GetHashCode() -> int
+override Themia.Services.Abstractions.ReportExportResult.ToString() -> string!
+override Themia.Services.Abstractions.SmsMessage.Equals(object? obj) -> bool
+override Themia.Services.Abstractions.SmsMessage.GetHashCode() -> int
+override Themia.Services.Abstractions.SmsMessage.ToString() -> string!
+override Themia.Services.Abstractions.StorageUploadResult.Equals(object? obj) -> bool
+override Themia.Services.Abstractions.StorageUploadResult.GetHashCode() -> int
+override Themia.Services.Abstractions.StorageUploadResult.ToString() -> string!
+override Themia.Services.Abstractions.TokenDescriptor.Equals(object? obj) -> bool
+override Themia.Services.Abstractions.TokenDescriptor.GetHashCode() -> int
+override Themia.Services.Abstractions.TokenDescriptor.ToString() -> string!
+override Themia.Services.Abstractions.TokenValidationResult.Equals(object? obj) -> bool
+override Themia.Services.Abstractions.TokenValidationResult.GetHashCode() -> int
+override Themia.Services.Abstractions.TokenValidationResult.ToString() -> string!
+static Themia.Services.Abstractions.AuditEvent.operator !=(Themia.Services.Abstractions.AuditEvent? left, Themia.Services.Abstractions.AuditEvent? right) -> bool
+static Themia.Services.Abstractions.AuditEvent.operator ==(Themia.Services.Abstractions.AuditEvent? left, Themia.Services.Abstractions.AuditEvent? right) -> bool
+static Themia.Services.Abstractions.EmailMessage.operator !=(Themia.Services.Abstractions.EmailMessage? left, Themia.Services.Abstractions.EmailMessage? right) -> bool
+static Themia.Services.Abstractions.EmailMessage.operator ==(Themia.Services.Abstractions.EmailMessage? left, Themia.Services.Abstractions.EmailMessage? right) -> bool
+static Themia.Services.Abstractions.PushNotification.operator !=(Themia.Services.Abstractions.PushNotification? left, Themia.Services.Abstractions.PushNotification? right) -> bool
+static Themia.Services.Abstractions.PushNotification.operator ==(Themia.Services.Abstractions.PushNotification? left, Themia.Services.Abstractions.PushNotification? right) -> bool
+static Themia.Services.Abstractions.ReportExportRequest.operator !=(Themia.Services.Abstractions.ReportExportRequest? left, Themia.Services.Abstractions.ReportExportRequest? right) -> bool
+static Themia.Services.Abstractions.ReportExportRequest.operator ==(Themia.Services.Abstractions.ReportExportRequest? left, Themia.Services.Abstractions.ReportExportRequest? right) -> bool
+static Themia.Services.Abstractions.ReportExportResult.operator !=(Themia.Services.Abstractions.ReportExportResult? left, Themia.Services.Abstractions.ReportExportResult? right) -> bool
+static Themia.Services.Abstractions.ReportExportResult.operator ==(Themia.Services.Abstractions.ReportExportResult? left, Themia.Services.Abstractions.ReportExportResult? right) -> bool
+static Themia.Services.Abstractions.SmsMessage.operator !=(Themia.Services.Abstractions.SmsMessage? left, Themia.Services.Abstractions.SmsMessage? right) -> bool
+static Themia.Services.Abstractions.SmsMessage.operator ==(Themia.Services.Abstractions.SmsMessage? left, Themia.Services.Abstractions.SmsMessage? right) -> bool
+static Themia.Services.Abstractions.StorageUploadResult.operator !=(Themia.Services.Abstractions.StorageUploadResult? left, Themia.Services.Abstractions.StorageUploadResult? right) -> bool
+static Themia.Services.Abstractions.StorageUploadResult.operator ==(Themia.Services.Abstractions.StorageUploadResult? left, Themia.Services.Abstractions.StorageUploadResult? right) -> bool
+static Themia.Services.Abstractions.TokenDescriptor.operator !=(Themia.Services.Abstractions.TokenDescriptor? left, Themia.Services.Abstractions.TokenDescriptor? right) -> bool
+static Themia.Services.Abstractions.TokenDescriptor.operator ==(Themia.Services.Abstractions.TokenDescriptor? left, Themia.Services.Abstractions.TokenDescriptor? right) -> bool
+static Themia.Services.Abstractions.TokenValidationResult.operator !=(Themia.Services.Abstractions.TokenValidationResult? left, Themia.Services.Abstractions.TokenValidationResult? right) -> bool
+static Themia.Services.Abstractions.TokenValidationResult.operator ==(Themia.Services.Abstractions.TokenValidationResult? left, Themia.Services.Abstractions.TokenValidationResult? right) -> bool

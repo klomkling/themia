@@ -93,3 +93,10 @@ Themia.Notifications.NotificationMessage.Attachments.init -> void
 Themia.Notifications.Providers.SmtpEmailOptions.AllowedAttachmentContentTypes.get -> System.Collections.Generic.ISet<string!>!
 Themia.Notifications.Providers.SmtpEmailOptions.MaxAttachmentBytes.get -> long
 Themia.Notifications.Providers.SmtpEmailOptions.MaxAttachmentBytes.set -> void
+Themia.Notifications.EmailAttachment.<Clone>$() -> Themia.Notifications.EmailAttachment!
+Themia.Notifications.EmailAttachment.Equals(Themia.Notifications.EmailAttachment? other) -> bool
+override Themia.Notifications.EmailAttachment.Equals(object? obj) -> bool
+override Themia.Notifications.EmailAttachment.GetHashCode() -> int
+override Themia.Notifications.EmailAttachment.ToString() -> string!
+static Themia.Notifications.EmailAttachment.operator !=(Themia.Notifications.EmailAttachment? left, Themia.Notifications.EmailAttachment? right) -> bool
+static Themia.Notifications.EmailAttachment.operator ==(Themia.Notifications.EmailAttachment? left, Themia.Notifications.EmailAttachment? right) -> bool

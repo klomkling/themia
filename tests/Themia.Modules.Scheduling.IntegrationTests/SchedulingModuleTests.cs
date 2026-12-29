@@ -5,7 +5,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Quartz;
-using Quartz.Logging;
 using Testcontainers.PostgreSql;
 using Themia.Framework.Data.EFCore.Abstractions;
 using Themia.Modules.Scheduling;
@@ -55,7 +54,7 @@ public abstract class SchedulingModuleTestsBase
         var store = scope.ServiceProvider.GetRequiredService<IExecutionHistoryStore>();
         Assert.IsType<EfExecutionHistoryStore>(store);
 
-        var entry = new ExecutionHistoryEntry
+        var entry = new Themia.Quartz.ExecutionHistoryEntry
         {
             FireInstanceId = "module-fire-1",
             SchedulerName = "module-test",
@@ -99,7 +98,7 @@ public abstract class SchedulingModuleTestsBase
         Assert.True(await HistoryIndexExistsAsync(context));
 
         var store = scope.ServiceProvider.GetRequiredService<IExecutionHistoryStore>();
-        await store.Save(new ExecutionHistoryEntry
+        await store.Save(new Themia.Quartz.ExecutionHistoryEntry
         {
             FireInstanceId = "cutover-1",
             SchedulerName = "module-test",
@@ -154,11 +153,6 @@ public abstract class SchedulingModuleTestsBase
         var p1 = BuildModuleServices();
         await new SchedulingModule(new SchedulingModuleOptions { SchedulerName = "module-test" }).InitializeAsync(p1);
 
-        // Quartz's logging is a process-global static (LogContext). Two real processes each own it; in this
-        // single-process test the two providers share it, so point it at the live provider before resolving
-        // the scheduler — otherwise p2 would log through p1's disposed ILoggerFactory after p1.DisposeAsync().
-        LogContext.SetCurrentLogProvider(p1.GetRequiredService<ILoggerFactory>());
-
         var factory1 = p1.GetRequiredService<ISchedulerFactory>();
         var scheduler1 = await factory1.GetScheduler();
         await scheduler1.Start();
@@ -176,12 +170,11 @@ public abstract class SchedulingModuleTestsBase
 
         // Second "process": a fresh service provider over the SAME container DB; the job must still be there.
         var p2 = BuildModuleServices();
-        LogContext.SetCurrentLogProvider(p2.GetRequiredService<ILoggerFactory>());
         var factory2 = p2.GetRequiredService<ISchedulerFactory>();
         var scheduler2 = await factory2.GetScheduler();
         await scheduler2.Start();
 
-        Assert.True(await scheduler2.CheckExists(jobKey));
+        Assert.True(await scheduler2.Exists(jobKey));
         var loaded = await scheduler2.GetTrigger(new TriggerKey("persisted-trigger", "persisted-group"));
         Assert.NotNull(loaded);
 
@@ -194,10 +187,6 @@ public abstract class SchedulingModuleTestsBase
     {
         var provider = BuildModuleServices();
         await new SchedulingModule(new SchedulingModuleOptions { SchedulerName = "module-test" }).InitializeAsync(provider);
-
-        // Mirror the restart test: Quartz's LogContext is a process-global static; point it at this provider's
-        // live ILoggerFactory so the scheduler doesn't log through a disposed factory (ObjectDisposedException).
-        LogContext.SetCurrentLogProvider(provider.GetRequiredService<ILoggerFactory>());
 
         var factory = provider.GetRequiredService<ISchedulerFactory>();
         var scheduler = await factory.GetScheduler();

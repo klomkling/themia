@@ -91,3 +91,43 @@ Themia.AI.TranslationResult.Outcome.init -> void
 Themia.AI.TranslationResult.Text.get -> string?
 Themia.AI.TranslationResult.Text.init -> void
 Themia.AI.TranslationResult.TranslationResult(Themia.AI.TranslationOutcome Outcome, string? Text) -> void
+Themia.AI.AiCompletion.<Clone>$() -> Themia.AI.AiCompletion!
+Themia.AI.AiCompletion.Deconstruct(out Themia.AI.AiOutcome Outcome, out string? Text, out Themia.AI.AiUsage? Usage, out string? Model, out string? ProviderStatus) -> void
+Themia.AI.AiCompletion.Equals(Themia.AI.AiCompletion? other) -> bool
+Themia.AI.AiPrompt.<Clone>$() -> Themia.AI.AiPrompt!
+Themia.AI.AiPrompt.AiPrompt() -> void
+Themia.AI.AiPrompt.Equals(Themia.AI.AiPrompt? other) -> bool
+Themia.AI.AiUsage.<Clone>$() -> Themia.AI.AiUsage!
+Themia.AI.AiUsage.Deconstruct(out int InputTokens, out int OutputTokens) -> void
+Themia.AI.AiUsage.Equals(Themia.AI.AiUsage? other) -> bool
+Themia.AI.MaskedText.<Clone>$() -> Themia.AI.MaskedText!
+Themia.AI.MaskedText.Deconstruct(out string! Text, out System.Collections.Generic.IReadOnlyDictionary<string!, string!>! Tokens) -> void
+Themia.AI.MaskedText.Equals(Themia.AI.MaskedText? other) -> bool
+Themia.AI.TranslationResult.<Clone>$() -> Themia.AI.TranslationResult!
+Themia.AI.TranslationResult.Deconstruct(out Themia.AI.TranslationOutcome Outcome, out string? Text) -> void
+Themia.AI.TranslationResult.Equals(Themia.AI.TranslationResult? other) -> bool
+override Themia.AI.AiCompletion.Equals(object? obj) -> bool
+override Themia.AI.AiCompletion.GetHashCode() -> int
+override Themia.AI.AiCompletion.ToString() -> string!
+override Themia.AI.AiPrompt.Equals(object? obj) -> bool
+override Themia.AI.AiPrompt.GetHashCode() -> int
+override Themia.AI.AiPrompt.ToString() -> string!
+override Themia.AI.AiUsage.Equals(object? obj) -> bool
+override Themia.AI.AiUsage.GetHashCode() -> int
+override Themia.AI.AiUsage.ToString() -> string!
+override Themia.AI.MaskedText.Equals(object? obj) -> bool
+override Themia.AI.MaskedText.GetHashCode() -> int
+override Themia.AI.MaskedText.ToString() -> string!
+override Themia.AI.TranslationResult.Equals(object? obj) -> bool
+override Themia.AI.TranslationResult.GetHashCode() -> int
+override Themia.AI.TranslationResult.ToString() -> string!
+static Themia.AI.AiCompletion.operator !=(Themia.AI.AiCompletion? left, Themia.AI.AiCompletion? right) -> bool
+static Themia.AI.AiCompletion.operator ==(Themia.AI.AiCompletion? left, Themia.AI.AiCompletion? right) -> bool
+static Themia.AI.AiPrompt.operator !=(Themia.AI.AiPrompt? left, Themia.AI.AiPrompt? right) -> bool
+static Themia.AI.AiPrompt.operator ==(Themia.AI.AiPrompt? left, Themia.AI.AiPrompt? right) -> bool
+static Themia.AI.AiUsage.operator !=(Themia.AI.AiUsage? left, Themia.AI.AiUsage? right) -> bool
+static Themia.AI.AiUsage.operator ==(Themia.AI.AiUsage? left, Themia.AI.AiUsage? right) -> bool
+static Themia.AI.MaskedText.operator !=(Themia.AI.MaskedText? left, Themia.AI.MaskedText? right) -> bool
+static Themia.AI.MaskedText.operator ==(Themia.AI.MaskedText? left, Themia.AI.MaskedText? right) -> bool
+static Themia.AI.TranslationResult.operator !=(Themia.AI.TranslationResult? left, Themia.AI.TranslationResult? right) -> bool
+static Themia.AI.TranslationResult.operator ==(Themia.AI.TranslationResult? left, Themia.AI.TranslationResult? right) -> bool

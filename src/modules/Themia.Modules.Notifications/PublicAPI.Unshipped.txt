@@ -209,3 +209,19 @@ Themia.Modules.Notifications.Stores.INotificationPreferenceStore.UpsertAsync(The
 Themia.Modules.Notifications.Stores.ITenantProviderConfigStore
 Themia.Modules.Notifications.Stores.ITenantProviderConfigStore.FindAsync(Themia.Notifications.NotificationChannel channel, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.Modules.Notifications.Entities.TenantProviderConfig?>!
 Themia.Modules.Notifications.Stores.ITenantProviderConfigStore.UpsertAsync(Themia.Modules.Notifications.Entities.TenantProviderConfig! config, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Themia.Modules.Notifications.Dispatch.ResolvedPreferences.<Clone>$() -> Themia.Modules.Notifications.Dispatch.ResolvedPreferences!
+Themia.Modules.Notifications.Dispatch.ResolvedPreferences.Deconstruct(out System.Collections.Generic.IReadOnlyList<Themia.Notifications.NotificationChannel>! EnabledChannels, out string? Locale) -> void
+Themia.Modules.Notifications.Dispatch.ResolvedPreferences.Equals(Themia.Modules.Notifications.Dispatch.ResolvedPreferences? other) -> bool
+Themia.Modules.Notifications.Outbox.ClaimedOutboxRow.<Clone>$() -> Themia.Modules.Notifications.Outbox.ClaimedOutboxRow!
+Themia.Modules.Notifications.Outbox.ClaimedOutboxRow.Deconstruct(out System.Guid Id, out string? TenantId, out Themia.Notifications.NotificationChannel Channel, out string! Recipient, out string? Subject, out string! Body, out int Attempts, out string? DeliveryOptions) -> void
+Themia.Modules.Notifications.Outbox.ClaimedOutboxRow.Equals(Themia.Modules.Notifications.Outbox.ClaimedOutboxRow? other) -> bool
+override Themia.Modules.Notifications.Dispatch.ResolvedPreferences.Equals(object? obj) -> bool
+override Themia.Modules.Notifications.Dispatch.ResolvedPreferences.GetHashCode() -> int
+override Themia.Modules.Notifications.Dispatch.ResolvedPreferences.ToString() -> string!
+override Themia.Modules.Notifications.Outbox.ClaimedOutboxRow.Equals(object? obj) -> bool
+override Themia.Modules.Notifications.Outbox.ClaimedOutboxRow.GetHashCode() -> int
+override Themia.Modules.Notifications.Outbox.ClaimedOutboxRow.ToString() -> string!
+static Themia.Modules.Notifications.Dispatch.ResolvedPreferences.operator !=(Themia.Modules.Notifications.Dispatch.ResolvedPreferences? left, Themia.Modules.Notifications.Dispatch.ResolvedPreferences? right) -> bool
+static Themia.Modules.Notifications.Dispatch.ResolvedPreferences.operator ==(Themia.Modules.Notifications.Dispatch.ResolvedPreferences? left, Themia.Modules.Notifications.Dispatch.ResolvedPreferences? right) -> bool
+static Themia.Modules.Notifications.Outbox.ClaimedOutboxRow.operator !=(Themia.Modules.Notifications.Outbox.ClaimedOutboxRow? left, Themia.Modules.Notifications.Outbox.ClaimedOutboxRow? right) -> bool
+static Themia.Modules.Notifications.Outbox.ClaimedOutboxRow.operator ==(Themia.Modules.Notifications.Outbox.ClaimedOutboxRow? left, Themia.Modules.Notifications.Outbox.ClaimedOutboxRow? right) -> bool

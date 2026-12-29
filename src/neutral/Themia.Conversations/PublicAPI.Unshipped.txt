@@ -600,3 +600,282 @@ Themia.Conversations.PersonMessagesResult.NextCursor.init -> void
 Themia.Conversations.PersonMessagesResult.Outcome.get -> Themia.Conversations.PersonMessagesOutcome
 Themia.Conversations.PersonMessagesResult.Outcome.init -> void
 Themia.Conversations.PersonMessagesResult.PersonMessagesResult(Themia.Conversations.PersonMessagesOutcome Outcome, System.Collections.Generic.IReadOnlyList<Themia.Conversations.PersonMessage!>! Messages, string? NextCursor) -> void
+Themia.Conversations.AttachmentInfo.<Clone>$() -> Themia.Conversations.AttachmentInfo!
+Themia.Conversations.AttachmentInfo.Deconstruct(out System.Guid Id, out string! FileName, out string! ContentType, out long Size) -> void
+Themia.Conversations.AttachmentInfo.Equals(Themia.Conversations.AttachmentInfo? other) -> bool
+Themia.Conversations.AttachmentUpload.<Clone>$() -> Themia.Conversations.AttachmentUpload!
+Themia.Conversations.AttachmentUpload.Deconstruct(out string! FileName, out string! ContentType, out System.IO.Stream! Content) -> void
+Themia.Conversations.AttachmentUpload.Equals(Themia.Conversations.AttachmentUpload? other) -> bool
+Themia.Conversations.CloseResult.<Clone>$() -> Themia.Conversations.CloseResult!
+Themia.Conversations.CloseResult.Deconstruct(out Themia.Conversations.CloseOutcome Outcome) -> void
+Themia.Conversations.CloseResult.Equals(Themia.Conversations.CloseResult? other) -> bool
+Themia.Conversations.ConversationActor.<Clone>$() -> Themia.Conversations.ConversationActor!
+Themia.Conversations.ConversationActor.Deconstruct(out Themia.Conversations.ConversationActorKind Kind, out string? UserRef, out string? Scope, out Themia.Conversations.GuestSessionKey? GuestSession) -> void
+Themia.Conversations.ConversationActor.Equals(Themia.Conversations.ConversationActor? other) -> bool
+Themia.Conversations.ConversationEvent.<Clone>$() -> Themia.Conversations.ConversationEvent!
+Themia.Conversations.ConversationEvent.Deconstruct(out System.Guid Id, out string! TenantId, out System.Guid ConversationId, out Themia.Conversations.ConversationEventKind Kind, out System.Guid MessageId, out long Seq, out System.Collections.Generic.IReadOnlyList<System.Guid>! RecipientParticipantIds) -> void
+Themia.Conversations.ConversationEvent.Equals(Themia.Conversations.ConversationEvent? other) -> bool
+Themia.Conversations.ConversationLifecycleEvent.<Clone>$() -> Themia.Conversations.ConversationLifecycleEvent!
+Themia.Conversations.ConversationLifecycleEvent.Deconstruct(out System.Guid Id, out string! TenantId, out System.Guid ConversationId, out Themia.Conversations.ConversationLifecycleKind Kind, out System.Guid? ParticipantId, out long Count) -> void
+Themia.Conversations.ConversationLifecycleEvent.Equals(Themia.Conversations.ConversationLifecycleEvent? other) -> bool
+Themia.Conversations.ConversationMessage.<Clone>$() -> Themia.Conversations.ConversationMessage!
+Themia.Conversations.ConversationMessage.Deconstruct(out System.Guid Id, out long Seq, out System.Guid ParticipantId, out Themia.Conversations.MessageKind Kind, out string? Body, out System.DateTimeOffset CreatedAt, out bool IsRedacted, out string? SenderLabel) -> void
+Themia.Conversations.ConversationMessage.Equals(Themia.Conversations.ConversationMessage? other) -> bool
+Themia.Conversations.ConversationNotification.<Clone>$() -> Themia.Conversations.ConversationNotification!
+Themia.Conversations.ConversationNotification.Deconstruct(out System.Guid BatchId, out string! TenantId, out System.Guid ConversationId, out System.Guid ParticipantId, out int UnreadCount, out long LastSeq) -> void
+Themia.Conversations.ConversationNotification.Equals(Themia.Conversations.ConversationNotification? other) -> bool
+Themia.Conversations.ConversationPurgeResult.<Clone>$() -> Themia.Conversations.ConversationPurgeResult!
+Themia.Conversations.ConversationPurgeResult.Deconstruct(out Themia.Conversations.ConversationPurgeOutcome Outcome, out int MessagesDeleted, out int AttachmentsDeleted) -> void
+Themia.Conversations.ConversationPurgeResult.Equals(Themia.Conversations.ConversationPurgeResult? other) -> bool
+Themia.Conversations.ConversationSubject.<Clone>$() -> Themia.Conversations.ConversationSubject!
+Themia.Conversations.ConversationSubject.Deconstruct(out string! SubjectType, out string! SubjectId) -> void
+Themia.Conversations.ConversationSubject.Equals(Themia.Conversations.ConversationSubject? other) -> bool
+Themia.Conversations.ConversationTarget.<Clone>$() -> Themia.Conversations.ConversationTarget!
+Themia.Conversations.ConversationTarget.Deconstruct(out string! TenantId, out System.Guid? ConversationId, out Themia.Conversations.ConversationSubject? Subject) -> void
+Themia.Conversations.ConversationTarget.Equals(Themia.Conversations.ConversationTarget? other) -> bool
+Themia.Conversations.DrainOptions.<Clone>$() -> Themia.Conversations.DrainOptions!
+Themia.Conversations.DrainOptions.Deconstruct(out int BatchSize) -> void
+Themia.Conversations.DrainOptions.Equals(Themia.Conversations.DrainOptions? other) -> bool
+Themia.Conversations.DrainResult.<Clone>$() -> Themia.Conversations.DrainResult!
+Themia.Conversations.DrainResult.Deconstruct(out Themia.Conversations.DrainOutcome Outcome, out int Delivered, out int Skipped, out int Failed, out int LeaseLost) -> void
+Themia.Conversations.DrainResult.Equals(Themia.Conversations.DrainResult? other) -> bool
+Themia.Conversations.ErasureResult.<Clone>$() -> Themia.Conversations.ErasureResult!
+Themia.Conversations.ErasureResult.Deconstruct(out Themia.Conversations.ErasureOutcome Outcome, out int Conversations, out int MessagesRedacted, out int AttachmentsDeleted, out System.Collections.Generic.IReadOnlyList<System.Guid>! DeferredConversationIds, out System.Collections.Generic.IReadOnlyList<System.Guid>! FailedConversationIds) -> void
+Themia.Conversations.ErasureResult.Equals(Themia.Conversations.ErasureResult? other) -> bool
+Themia.Conversations.GuestInvite.<Clone>$() -> Themia.Conversations.GuestInvite!
+Themia.Conversations.GuestInvite.Deconstruct(out Themia.Conversations.GuestInviteOutcome Outcome, out System.Guid? ParticipantId, out Themia.Conversations.GuestLinkToken? Token, out System.DateTimeOffset? ExpiresAt) -> void
+Themia.Conversations.GuestInvite.Equals(Themia.Conversations.GuestInvite? other) -> bool
+Themia.Conversations.GuestSessionResult.<Clone>$() -> Themia.Conversations.GuestSessionResult!
+Themia.Conversations.GuestSessionResult.Deconstruct(out Themia.Conversations.GuestExchangeOutcome Outcome, out System.Guid? ConversationId, out Themia.Conversations.GuestSessionKey? SessionKey, out System.DateTimeOffset? ExpiresAt) -> void
+Themia.Conversations.GuestSessionResult.Equals(Themia.Conversations.GuestSessionResult? other) -> bool
+Themia.Conversations.HoldResult.<Clone>$() -> Themia.Conversations.HoldResult!
+Themia.Conversations.HoldResult.Deconstruct(out Themia.Conversations.HoldOutcome Outcome) -> void
+Themia.Conversations.HoldResult.Equals(Themia.Conversations.HoldResult? other) -> bool
+Themia.Conversations.JoinResult.<Clone>$() -> Themia.Conversations.JoinResult!
+Themia.Conversations.JoinResult.Deconstruct(out Themia.Conversations.JoinOutcome Outcome, out System.Guid? ParticipantId) -> void
+Themia.Conversations.JoinResult.Equals(Themia.Conversations.JoinResult? other) -> bool
+Themia.Conversations.MarkReadResult.<Clone>$() -> Themia.Conversations.MarkReadResult!
+Themia.Conversations.MarkReadResult.Deconstruct(out Themia.Conversations.MarkReadOutcome Outcome, out long LastReadSeq) -> void
+Themia.Conversations.MarkReadResult.Equals(Themia.Conversations.MarkReadResult? other) -> bool
+Themia.Conversations.MessagePage.<Clone>$() -> Themia.Conversations.MessagePage!
+Themia.Conversations.MessagePage.Deconstruct(out Themia.Conversations.ListOutcome Outcome, out System.Collections.Generic.IReadOnlyList<Themia.Conversations.ConversationMessage!>! Messages) -> void
+Themia.Conversations.MessagePage.Equals(Themia.Conversations.MessagePage? other) -> bool
+Themia.Conversations.OpenAttachmentResult.<Clone>$() -> Themia.Conversations.OpenAttachmentResult!
+Themia.Conversations.OpenAttachmentResult.Deconstruct(out Themia.Conversations.OpenAttachmentOutcome Outcome, out System.Uri? Url, out Themia.Conversations.AttachmentInfo? Attachment) -> void
+Themia.Conversations.OpenAttachmentResult.Equals(Themia.Conversations.OpenAttachmentResult? other) -> bool
+Themia.Conversations.OpenResult.<Clone>$() -> Themia.Conversations.OpenResult!
+Themia.Conversations.OpenResult.Deconstruct(out Themia.Conversations.OpenOutcome Outcome, out System.Guid? ConversationId) -> void
+Themia.Conversations.OpenResult.Equals(Themia.Conversations.OpenResult? other) -> bool
+Themia.Conversations.OversightOpenResult.<Clone>$() -> Themia.Conversations.OversightOpenResult!
+Themia.Conversations.OversightOpenResult.Deconstruct(out Themia.Conversations.OversightOpenOutcome Outcome, out System.Uri? Url, out Themia.Conversations.AttachmentInfo? Attachment) -> void
+Themia.Conversations.OversightOpenResult.Equals(Themia.Conversations.OversightOpenResult? other) -> bool
+Themia.Conversations.OversightPage.<Clone>$() -> Themia.Conversations.OversightPage!
+Themia.Conversations.OversightPage.Deconstruct(out Themia.Conversations.OversightReadOutcome Outcome, out System.Collections.Generic.IReadOnlyList<Themia.Conversations.ConversationMessage!>! Messages) -> void
+Themia.Conversations.OversightPage.Equals(Themia.Conversations.OversightPage? other) -> bool
+Themia.Conversations.OversightRead.<Clone>$() -> Themia.Conversations.OversightRead!
+Themia.Conversations.OversightRead.Deconstruct(out string! TenantId, out System.Guid ConversationId, out Themia.Conversations.ConversationActorKind ActorKind, out string! ActorUserRef, out int Count, out System.DateTimeOffset ReadAt) -> void
+Themia.Conversations.OversightRead.Equals(Themia.Conversations.OversightRead? other) -> bool
+Themia.Conversations.PersonAttachment.<Clone>$() -> Themia.Conversations.PersonAttachment!
+Themia.Conversations.PersonAttachment.Deconstruct(out System.Guid ConversationId, out System.Guid AttachmentId, out long MessageSeq, out string! FileName, out string! ContentType, out long Size, out string! Sha256, out string! StorageKey) -> void
+Themia.Conversations.PersonAttachment.Equals(Themia.Conversations.PersonAttachment? other) -> bool
+Themia.Conversations.PersonAttachmentsResult.<Clone>$() -> Themia.Conversations.PersonAttachmentsResult!
+Themia.Conversations.PersonAttachmentsResult.Deconstruct(out Themia.Conversations.PersonAttachmentsOutcome Outcome, out System.Collections.Generic.IReadOnlyList<Themia.Conversations.PersonAttachment!>! Attachments) -> void
+Themia.Conversations.PersonAttachmentsResult.Equals(Themia.Conversations.PersonAttachmentsResult? other) -> bool
+Themia.Conversations.PersonMessage.<Clone>$() -> Themia.Conversations.PersonMessage!
+Themia.Conversations.PersonMessage.Deconstruct(out System.Guid ConversationId, out long Seq, out System.DateTimeOffset CreatedAt, out string! Body) -> void
+Themia.Conversations.PersonMessage.Equals(Themia.Conversations.PersonMessage? other) -> bool
+Themia.Conversations.PersonMessagesPage.<Clone>$() -> Themia.Conversations.PersonMessagesPage!
+Themia.Conversations.PersonMessagesPage.Deconstruct(out string? Cursor, out int Limit) -> void
+Themia.Conversations.PersonMessagesPage.Equals(Themia.Conversations.PersonMessagesPage? other) -> bool
+Themia.Conversations.PersonMessagesResult.<Clone>$() -> Themia.Conversations.PersonMessagesResult!
+Themia.Conversations.PersonMessagesResult.Deconstruct(out Themia.Conversations.PersonMessagesOutcome Outcome, out System.Collections.Generic.IReadOnlyList<Themia.Conversations.PersonMessage!>! Messages, out string? NextCursor) -> void
+Themia.Conversations.PersonMessagesResult.Equals(Themia.Conversations.PersonMessagesResult? other) -> bool
+Themia.Conversations.PersonRef.<Clone>$() -> Themia.Conversations.PersonRef!
+Themia.Conversations.PersonRef.Equals(Themia.Conversations.PersonRef? other) -> bool
+Themia.Conversations.PostMessage.<Clone>$() -> Themia.Conversations.PostMessage!
+Themia.Conversations.PostMessage.Deconstruct(out string! ClientMessageId, out string! Body) -> void
+Themia.Conversations.PostMessage.Equals(Themia.Conversations.PostMessage? other) -> bool
+Themia.Conversations.PostResult.<Clone>$() -> Themia.Conversations.PostResult!
+Themia.Conversations.PostResult.Deconstruct(out Themia.Conversations.PostOutcome Outcome, out System.Guid? MessageId, out long? Seq) -> void
+Themia.Conversations.PostResult.Equals(Themia.Conversations.PostResult? other) -> bool
+Themia.Conversations.SweepOptions.<Clone>$() -> Themia.Conversations.SweepOptions!
+Themia.Conversations.SweepOptions.Deconstruct(out int BatchSize) -> void
+Themia.Conversations.SweepOptions.Equals(Themia.Conversations.SweepOptions? other) -> bool
+Themia.Conversations.SweepResult.<Clone>$() -> Themia.Conversations.SweepResult!
+Themia.Conversations.SweepResult.Deconstruct(out Themia.Conversations.SweepOutcome Outcome, out int Expired, out int Purged, out int HeldSkipped, out int Failed) -> void
+Themia.Conversations.SweepResult.Equals(Themia.Conversations.SweepResult? other) -> bool
+override Themia.Conversations.AttachmentInfo.Equals(object? obj) -> bool
+override Themia.Conversations.AttachmentInfo.GetHashCode() -> int
+override Themia.Conversations.AttachmentInfo.ToString() -> string!
+override Themia.Conversations.AttachmentUpload.Equals(object? obj) -> bool
+override Themia.Conversations.AttachmentUpload.GetHashCode() -> int
+override Themia.Conversations.AttachmentUpload.ToString() -> string!
+override Themia.Conversations.CloseResult.Equals(object? obj) -> bool
+override Themia.Conversations.CloseResult.GetHashCode() -> int
+override Themia.Conversations.CloseResult.ToString() -> string!
+override Themia.Conversations.ConversationActor.Equals(object? obj) -> bool
+override Themia.Conversations.ConversationActor.GetHashCode() -> int
+override Themia.Conversations.ConversationActor.ToString() -> string!
+override Themia.Conversations.ConversationEvent.Equals(object? obj) -> bool
+override Themia.Conversations.ConversationEvent.GetHashCode() -> int
+override Themia.Conversations.ConversationEvent.ToString() -> string!
+override Themia.Conversations.ConversationLifecycleEvent.Equals(object? obj) -> bool
+override Themia.Conversations.ConversationLifecycleEvent.GetHashCode() -> int
+override Themia.Conversations.ConversationLifecycleEvent.ToString() -> string!
+override Themia.Conversations.ConversationMessage.Equals(object? obj) -> bool
+override Themia.Conversations.ConversationMessage.GetHashCode() -> int
+override Themia.Conversations.ConversationMessage.ToString() -> string!
+override Themia.Conversations.ConversationNotification.Equals(object? obj) -> bool
+override Themia.Conversations.ConversationNotification.GetHashCode() -> int
+override Themia.Conversations.ConversationNotification.ToString() -> string!
+override Themia.Conversations.ConversationPurgeResult.Equals(object? obj) -> bool
+override Themia.Conversations.ConversationPurgeResult.GetHashCode() -> int
+override Themia.Conversations.ConversationPurgeResult.ToString() -> string!
+override Themia.Conversations.ConversationSubject.Equals(object? obj) -> bool
+override Themia.Conversations.ConversationSubject.GetHashCode() -> int
+override Themia.Conversations.ConversationSubject.ToString() -> string!
+override Themia.Conversations.ConversationTarget.Equals(object? obj) -> bool
+override Themia.Conversations.ConversationTarget.GetHashCode() -> int
+override Themia.Conversations.ConversationTarget.ToString() -> string!
+override Themia.Conversations.DrainOptions.Equals(object? obj) -> bool
+override Themia.Conversations.DrainOptions.GetHashCode() -> int
+override Themia.Conversations.DrainOptions.ToString() -> string!
+override Themia.Conversations.DrainResult.Equals(object? obj) -> bool
+override Themia.Conversations.DrainResult.GetHashCode() -> int
+override Themia.Conversations.DrainResult.ToString() -> string!
+override Themia.Conversations.ErasureResult.Equals(object? obj) -> bool
+override Themia.Conversations.ErasureResult.GetHashCode() -> int
+override Themia.Conversations.ErasureResult.ToString() -> string!
+override Themia.Conversations.GuestInvite.Equals(object? obj) -> bool
+override Themia.Conversations.GuestInvite.GetHashCode() -> int
+override Themia.Conversations.GuestInvite.ToString() -> string!
+override Themia.Conversations.GuestSessionResult.Equals(object? obj) -> bool
+override Themia.Conversations.GuestSessionResult.GetHashCode() -> int
+override Themia.Conversations.GuestSessionResult.ToString() -> string!
+override Themia.Conversations.HoldResult.Equals(object? obj) -> bool
+override Themia.Conversations.HoldResult.GetHashCode() -> int
+override Themia.Conversations.HoldResult.ToString() -> string!
+override Themia.Conversations.JoinResult.Equals(object? obj) -> bool
+override Themia.Conversations.JoinResult.GetHashCode() -> int
+override Themia.Conversations.JoinResult.ToString() -> string!
+override Themia.Conversations.MarkReadResult.Equals(object? obj) -> bool
+override Themia.Conversations.MarkReadResult.GetHashCode() -> int
+override Themia.Conversations.MarkReadResult.ToString() -> string!
+override Themia.Conversations.MessagePage.Equals(object? obj) -> bool
+override Themia.Conversations.MessagePage.GetHashCode() -> int
+override Themia.Conversations.MessagePage.ToString() -> string!
+override Themia.Conversations.OpenAttachmentResult.Equals(object? obj) -> bool
+override Themia.Conversations.OpenAttachmentResult.GetHashCode() -> int
+override Themia.Conversations.OpenAttachmentResult.ToString() -> string!
+override Themia.Conversations.OpenResult.Equals(object? obj) -> bool
+override Themia.Conversations.OpenResult.GetHashCode() -> int
+override Themia.Conversations.OpenResult.ToString() -> string!
+override Themia.Conversations.OversightOpenResult.Equals(object? obj) -> bool
+override Themia.Conversations.OversightOpenResult.GetHashCode() -> int
+override Themia.Conversations.OversightOpenResult.ToString() -> string!
+override Themia.Conversations.OversightPage.Equals(object? obj) -> bool
+override Themia.Conversations.OversightPage.GetHashCode() -> int
+override Themia.Conversations.OversightPage.ToString() -> string!
+override Themia.Conversations.OversightRead.Equals(object? obj) -> bool
+override Themia.Conversations.OversightRead.GetHashCode() -> int
+override Themia.Conversations.OversightRead.ToString() -> string!
+override Themia.Conversations.PersonAttachment.Equals(object? obj) -> bool
+override Themia.Conversations.PersonAttachment.GetHashCode() -> int
+override Themia.Conversations.PersonAttachment.ToString() -> string!
+override Themia.Conversations.PersonAttachmentsResult.Equals(object? obj) -> bool
+override Themia.Conversations.PersonAttachmentsResult.GetHashCode() -> int
+override Themia.Conversations.PersonAttachmentsResult.ToString() -> string!
+override Themia.Conversations.PersonMessage.Equals(object? obj) -> bool
+override Themia.Conversations.PersonMessage.GetHashCode() -> int
+override Themia.Conversations.PersonMessage.ToString() -> string!
+override Themia.Conversations.PersonMessagesPage.Equals(object? obj) -> bool
+override Themia.Conversations.PersonMessagesPage.GetHashCode() -> int
+override Themia.Conversations.PersonMessagesPage.ToString() -> string!
+override Themia.Conversations.PersonMessagesResult.Equals(object? obj) -> bool
+override Themia.Conversations.PersonMessagesResult.GetHashCode() -> int
+override Themia.Conversations.PersonMessagesResult.ToString() -> string!
+override Themia.Conversations.PersonRef.Equals(object? obj) -> bool
+override Themia.Conversations.PersonRef.GetHashCode() -> int
+override Themia.Conversations.PersonRef.ToString() -> string!
+override Themia.Conversations.PostMessage.Equals(object? obj) -> bool
+override Themia.Conversations.PostMessage.GetHashCode() -> int
+override Themia.Conversations.PostMessage.ToString() -> string!
+override Themia.Conversations.PostResult.Equals(object? obj) -> bool
+override Themia.Conversations.PostResult.GetHashCode() -> int
+override Themia.Conversations.PostResult.ToString() -> string!
+override Themia.Conversations.SweepOptions.Equals(object? obj) -> bool
+override Themia.Conversations.SweepOptions.GetHashCode() -> int
+override Themia.Conversations.SweepOptions.ToString() -> string!
+override Themia.Conversations.SweepResult.Equals(object? obj) -> bool
+override Themia.Conversations.SweepResult.GetHashCode() -> int
+override Themia.Conversations.SweepResult.ToString() -> string!
+static Themia.Conversations.AttachmentInfo.operator !=(Themia.Conversations.AttachmentInfo? left, Themia.Conversations.AttachmentInfo? right) -> bool
+static Themia.Conversations.AttachmentInfo.operator ==(Themia.Conversations.AttachmentInfo? left, Themia.Conversations.AttachmentInfo? right) -> bool
+static Themia.Conversations.AttachmentUpload.operator !=(Themia.Conversations.AttachmentUpload? left, Themia.Conversations.AttachmentUpload? right) -> bool
+static Themia.Conversations.AttachmentUpload.operator ==(Themia.Conversations.AttachmentUpload? left, Themia.Conversations.AttachmentUpload? right) -> bool
+static Themia.Conversations.CloseResult.operator !=(Themia.Conversations.CloseResult? left, Themia.Conversations.CloseResult? right) -> bool
+static Themia.Conversations.CloseResult.operator ==(Themia.Conversations.CloseResult? left, Themia.Conversations.CloseResult? right) -> bool
+static Themia.Conversations.ConversationActor.operator !=(Themia.Conversations.ConversationActor? left, Themia.Conversations.ConversationActor? right) -> bool
+static Themia.Conversations.ConversationActor.operator ==(Themia.Conversations.ConversationActor? left, Themia.Conversations.ConversationActor? right) -> bool
+static Themia.Conversations.ConversationEvent.operator !=(Themia.Conversations.ConversationEvent? left, Themia.Conversations.ConversationEvent? right) -> bool
+static Themia.Conversations.ConversationEvent.operator ==(Themia.Conversations.ConversationEvent? left, Themia.Conversations.ConversationEvent? right) -> bool
+static Themia.Conversations.ConversationLifecycleEvent.operator !=(Themia.Conversations.ConversationLifecycleEvent? left, Themia.Conversations.ConversationLifecycleEvent? right) -> bool
+static Themia.Conversations.ConversationLifecycleEvent.operator ==(Themia.Conversations.ConversationLifecycleEvent? left, Themia.Conversations.ConversationLifecycleEvent? right) -> bool
+static Themia.Conversations.ConversationMessage.operator !=(Themia.Conversations.ConversationMessage? left, Themia.Conversations.ConversationMessage? right) -> bool
+static Themia.Conversations.ConversationMessage.operator ==(Themia.Conversations.ConversationMessage? left, Themia.Conversations.ConversationMessage? right) -> bool
+static Themia.Conversations.ConversationNotification.operator !=(Themia.Conversations.ConversationNotification? left, Themia.Conversations.ConversationNotification? right) -> bool
+static Themia.Conversations.ConversationNotification.operator ==(Themia.Conversations.ConversationNotification? left, Themia.Conversations.ConversationNotification? right) -> bool
+static Themia.Conversations.ConversationPurgeResult.operator !=(Themia.Conversations.ConversationPurgeResult? left, Themia.Conversations.ConversationPurgeResult? right) -> bool
+static Themia.Conversations.ConversationPurgeResult.operator ==(Themia.Conversations.ConversationPurgeResult? left, Themia.Conversations.ConversationPurgeResult? right) -> bool
+static Themia.Conversations.ConversationSubject.operator !=(Themia.Conversations.ConversationSubject? left, Themia.Conversations.ConversationSubject? right) -> bool
+static Themia.Conversations.ConversationSubject.operator ==(Themia.Conversations.ConversationSubject? left, Themia.Conversations.ConversationSubject? right) -> bool
+static Themia.Conversations.ConversationTarget.operator !=(Themia.Conversations.ConversationTarget? left, Themia.Conversations.ConversationTarget? right) -> bool
+static Themia.Conversations.ConversationTarget.operator ==(Themia.Conversations.ConversationTarget? left, Themia.Conversations.ConversationTarget? right) -> bool
+static Themia.Conversations.DrainOptions.operator !=(Themia.Conversations.DrainOptions? left, Themia.Conversations.DrainOptions? right) -> bool
+static Themia.Conversations.DrainOptions.operator ==(Themia.Conversations.DrainOptions? left, Themia.Conversations.DrainOptions? right) -> bool
+static Themia.Conversations.DrainResult.operator !=(Themia.Conversations.DrainResult? left, Themia.Conversations.DrainResult? right) -> bool
+static Themia.Conversations.DrainResult.operator ==(Themia.Conversations.DrainResult? left, Themia.Conversations.DrainResult? right) -> bool
+static Themia.Conversations.ErasureResult.operator !=(Themia.Conversations.ErasureResult? left, Themia.Conversations.ErasureResult? right) -> bool
+static Themia.Conversations.ErasureResult.operator ==(Themia.Conversations.ErasureResult? left, Themia.Conversations.ErasureResult? right) -> bool
+static Themia.Conversations.GuestInvite.operator !=(Themia.Conversations.GuestInvite? left, Themia.Conversations.GuestInvite? right) -> bool
+static Themia.Conversations.GuestInvite.operator ==(Themia.Conversations.GuestInvite? left, Themia.Conversations.GuestInvite? right) -> bool
+static Themia.Conversations.GuestSessionResult.operator !=(Themia.Conversations.GuestSessionResult? left, Themia.Conversations.GuestSessionResult? right) -> bool
+static Themia.Conversations.GuestSessionResult.operator ==(Themia.Conversations.GuestSessionResult? left, Themia.Conversations.GuestSessionResult? right) -> bool
+static Themia.Conversations.HoldResult.operator !=(Themia.Conversations.HoldResult? left, Themia.Conversations.HoldResult? right) -> bool
+static Themia.Conversations.HoldResult.operator ==(Themia.Conversations.HoldResult? left, Themia.Conversations.HoldResult? right) -> bool
+static Themia.Conversations.JoinResult.operator !=(Themia.Conversations.JoinResult? left, Themia.Conversations.JoinResult? right) -> bool
+static Themia.Conversations.JoinResult.operator ==(Themia.Conversations.JoinResult? left, Themia.Conversations.JoinResult? right) -> bool
+static Themia.Conversations.MarkReadResult.operator !=(Themia.Conversations.MarkReadResult? left, Themia.Conversations.MarkReadResult? right) -> bool
+static Themia.Conversations.MarkReadResult.operator ==(Themia.Conversations.MarkReadResult? left, Themia.Conversations.MarkReadResult? right) -> bool
+static Themia.Conversations.MessagePage.operator !=(Themia.Conversations.MessagePage? left, Themia.Conversations.MessagePage? right) -> bool
+static Themia.Conversations.MessagePage.operator ==(Themia.Conversations.MessagePage? left, Themia.Conversations.MessagePage? right) -> bool
+static Themia.Conversations.OpenAttachmentResult.operator !=(Themia.Conversations.OpenAttachmentResult? left, Themia.Conversations.OpenAttachmentResult? right) -> bool
+static Themia.Conversations.OpenAttachmentResult.operator ==(Themia.Conversations.OpenAttachmentResult? left, Themia.Conversations.OpenAttachmentResult? right) -> bool
+static Themia.Conversations.OpenResult.operator !=(Themia.Conversations.OpenResult? left, Themia.Conversations.OpenResult? right) -> bool
+static Themia.Conversations.OpenResult.operator ==(Themia.Conversations.OpenResult? left, Themia.Conversations.OpenResult? right) -> bool
+static Themia.Conversations.OversightOpenResult.operator !=(Themia.Conversations.OversightOpenResult? left, Themia.Conversations.OversightOpenResult? right) -> bool
+static Themia.Conversations.OversightOpenResult.operator ==(Themia.Conversations.OversightOpenResult? left, Themia.Conversations.OversightOpenResult? right) -> bool
+static Themia.Conversations.OversightPage.operator !=(Themia.Conversations.OversightPage? left, Themia.Conversations.OversightPage? right) -> bool
+static Themia.Conversations.OversightPage.operator ==(Themia.Conversations.OversightPage? left, Themia.Conversations.OversightPage? right) -> bool
+static Themia.Conversations.OversightRead.operator !=(Themia.Conversations.OversightRead? left, Themia.Conversations.OversightRead? right) -> bool
+static Themia.Conversations.OversightRead.operator ==(Themia.Conversations.OversightRead? left, Themia.Conversations.OversightRead? right) -> bool
+static Themia.Conversations.PersonAttachment.operator !=(Themia.Conversations.PersonAttachment? left, Themia.Conversations.PersonAttachment? right) -> bool
+static Themia.Conversations.PersonAttachment.operator ==(Themia.Conversations.PersonAttachment? left, Themia.Conversations.PersonAttachment? right) -> bool
+static Themia.Conversations.PersonAttachmentsResult.operator !=(Themia.Conversations.PersonAttachmentsResult? left, Themia.Conversations.PersonAttachmentsResult? right) -> bool
+static Themia.Conversations.PersonAttachmentsResult.operator ==(Themia.Conversations.PersonAttachmentsResult? left, Themia.Conversations.PersonAttachmentsResult? right) -> bool
+static Themia.Conversations.PersonMessage.operator !=(Themia.Conversations.PersonMessage? left, Themia.Conversations.PersonMessage? right) -> bool
+static Themia.Conversations.PersonMessage.operator ==(Themia.Conversations.PersonMessage? left, Themia.Conversations.PersonMessage? right) -> bool
+static Themia.Conversations.PersonMessagesPage.operator !=(Themia.Conversations.PersonMessagesPage? left, Themia.Conversations.PersonMessagesPage? right) -> bool
+static Themia.Conversations.PersonMessagesPage.operator ==(Themia.Conversations.PersonMessagesPage? left, Themia.Conversations.PersonMessagesPage? right) -> bool
+static Themia.Conversations.PersonMessagesResult.operator !=(Themia.Conversations.PersonMessagesResult? left, Themia.Conversations.PersonMessagesResult? right) -> bool
+static Themia.Conversations.PersonMessagesResult.operator ==(Themia.Conversations.PersonMessagesResult? left, Themia.Conversations.PersonMessagesResult? right) -> bool
+static Themia.Conversations.PersonRef.operator !=(Themia.Conversations.PersonRef? left, Themia.Conversations.PersonRef? right) -> bool
+static Themia.Conversations.PersonRef.operator ==(Themia.Conversations.PersonRef? left, Themia.Conversations.PersonRef? right) -> bool
+static Themia.Conversations.PostMessage.operator !=(Themia.Conversations.PostMessage? left, Themia.Conversations.PostMessage? right) -> bool
+static Themia.Conversations.PostMessage.operator ==(Themia.Conversations.PostMessage? left, Themia.Conversations.PostMessage? right) -> bool
+static Themia.Conversations.PostResult.operator !=(Themia.Conversations.PostResult? left, Themia.Conversations.PostResult? right) -> bool
+static Themia.Conversations.PostResult.operator ==(Themia.Conversations.PostResult? left, Themia.Conversations.PostResult? right) -> bool
+static Themia.Conversations.SweepOptions.operator !=(Themia.Conversations.SweepOptions? left, Themia.Conversations.SweepOptions? right) -> bool
+static Themia.Conversations.SweepOptions.operator ==(Themia.Conversations.SweepOptions? left, Themia.Conversations.SweepOptions? right) -> bool
+static Themia.Conversations.SweepResult.operator !=(Themia.Conversations.SweepResult? left, Themia.Conversations.SweepResult? right) -> bool
+static Themia.Conversations.SweepResult.operator ==(Themia.Conversations.SweepResult? left, Themia.Conversations.SweepResult? right) -> bool

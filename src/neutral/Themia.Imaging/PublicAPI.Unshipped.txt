@@ -33,3 +33,11 @@ Themia.Imaging.SkiaImageProcessor
 Themia.Imaging.SkiaImageProcessor.SkiaImageProcessor(Microsoft.Extensions.Options.IOptions<Themia.Imaging.ImageProcessingOptions!>! options) -> void
 Themia.Imaging.SkiaImageProcessor.ProcessAsync(System.IO.Stream! source, Themia.Imaging.ImageProcessingOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Themia.Imaging.ProcessedImage!>!
 static Themia.Imaging.ServiceCollectionExtensions.AddThemiaImaging(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Themia.Imaging.ImageProcessingOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Themia.Imaging.ProcessedImage.<Clone>$() -> Themia.Imaging.ProcessedImage!
+Themia.Imaging.ProcessedImage.Deconstruct(out System.IO.Stream! Content, out string! Extension, out int Width, out int Height) -> void
+Themia.Imaging.ProcessedImage.Equals(Themia.Imaging.ProcessedImage? other) -> bool
+override Themia.Imaging.ProcessedImage.Equals(object? obj) -> bool
+override Themia.Imaging.ProcessedImage.GetHashCode() -> int
+override Themia.Imaging.ProcessedImage.ToString() -> string!
+static Themia.Imaging.ProcessedImage.operator !=(Themia.Imaging.ProcessedImage? left, Themia.Imaging.ProcessedImage? right) -> bool
+static Themia.Imaging.ProcessedImage.operator ==(Themia.Imaging.ProcessedImage? left, Themia.Imaging.ProcessedImage? right) -> bool

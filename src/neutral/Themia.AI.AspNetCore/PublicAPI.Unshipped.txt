@@ -43,3 +43,27 @@ Themia.AI.AspNetCore.AiProbeOptions.Authorize.set -> void
 const Themia.AI.AspNetCore.AiProbeEndpoints.MaxPromptLength = 500 -> int
 const Themia.AI.AspNetCore.AiProbeEndpoints.MaxProviderStatusLength = 200 -> int
 static Themia.AI.AspNetCore.AiProbeEndpoints.MapThemiaAiProbe(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! endpoints, string! path = "/ai/probe", System.Action<Themia.AI.AspNetCore.AiProbeOptions!>? configure = null) -> Microsoft.AspNetCore.Routing.RouteGroupBuilder!
+Themia.AI.AspNetCore.AiProbeCallReport.<Clone>$() -> Themia.AI.AspNetCore.AiProbeCallReport!
+Themia.AI.AspNetCore.AiProbeCallReport.Deconstruct(out Themia.AI.AiOutcome Outcome, out string? Model, out Themia.AI.AiUsage? Usage, out System.TimeSpan Elapsed, out string? ProviderStatus) -> void
+Themia.AI.AspNetCore.AiProbeCallReport.Equals(Themia.AI.AspNetCore.AiProbeCallReport? other) -> bool
+Themia.AI.AspNetCore.AiProbeConfigurationReport.<Clone>$() -> Themia.AI.AspNetCore.AiProbeConfigurationReport!
+Themia.AI.AspNetCore.AiProbeConfigurationReport.Deconstruct(out System.Collections.Generic.IReadOnlyList<string!>! RegisteredProviders, out System.Collections.Generic.IReadOnlyList<Themia.AI.AspNetCore.AiProbeFailoverEntry!>! Failover, out int MaxRetriesPerProvider, out System.TimeSpan TotalBudget, out bool AllowNoProvider) -> void
+Themia.AI.AspNetCore.AiProbeConfigurationReport.Equals(Themia.AI.AspNetCore.AiProbeConfigurationReport? other) -> bool
+Themia.AI.AspNetCore.AiProbeFailoverEntry.<Clone>$() -> Themia.AI.AspNetCore.AiProbeFailoverEntry!
+Themia.AI.AspNetCore.AiProbeFailoverEntry.Deconstruct(out string! Key, out bool Registered, out string! CompletionModel, out string! TranslationModel, out System.TimeSpan Timeout) -> void
+Themia.AI.AspNetCore.AiProbeFailoverEntry.Equals(Themia.AI.AspNetCore.AiProbeFailoverEntry? other) -> bool
+override Themia.AI.AspNetCore.AiProbeCallReport.Equals(object? obj) -> bool
+override Themia.AI.AspNetCore.AiProbeCallReport.GetHashCode() -> int
+override Themia.AI.AspNetCore.AiProbeCallReport.ToString() -> string!
+override Themia.AI.AspNetCore.AiProbeConfigurationReport.Equals(object? obj) -> bool
+override Themia.AI.AspNetCore.AiProbeConfigurationReport.GetHashCode() -> int
+override Themia.AI.AspNetCore.AiProbeConfigurationReport.ToString() -> string!
+override Themia.AI.AspNetCore.AiProbeFailoverEntry.Equals(object? obj) -> bool
+override Themia.AI.AspNetCore.AiProbeFailoverEntry.GetHashCode() -> int
+override Themia.AI.AspNetCore.AiProbeFailoverEntry.ToString() -> string!
+static Themia.AI.AspNetCore.AiProbeCallReport.operator !=(Themia.AI.AspNetCore.AiProbeCallReport? left, Themia.AI.AspNetCore.AiProbeCallReport? right) -> bool
+static Themia.AI.AspNetCore.AiProbeCallReport.operator ==(Themia.AI.AspNetCore.AiProbeCallReport? left, Themia.AI.AspNetCore.AiProbeCallReport? right) -> bool
+static Themia.AI.AspNetCore.AiProbeConfigurationReport.operator !=(Themia.AI.AspNetCore.AiProbeConfigurationReport? left, Themia.AI.AspNetCore.AiProbeConfigurationReport? right) -> bool
+static Themia.AI.AspNetCore.AiProbeConfigurationReport.operator ==(Themia.AI.AspNetCore.AiProbeConfigurationReport? left, Themia.AI.AspNetCore.AiProbeConfigurationReport? right) -> bool
+static Themia.AI.AspNetCore.AiProbeFailoverEntry.operator !=(Themia.AI.AspNetCore.AiProbeFailoverEntry? left, Themia.AI.AspNetCore.AiProbeFailoverEntry? right) -> bool
+static Themia.AI.AspNetCore.AiProbeFailoverEntry.operator ==(Themia.AI.AspNetCore.AiProbeFailoverEntry? left, Themia.AI.AspNetCore.AiProbeFailoverEntry? right) -> bool

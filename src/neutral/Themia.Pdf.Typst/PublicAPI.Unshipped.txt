@@ -35,3 +35,19 @@ Themia.Pdf.Typst.TypstRenderResult.RendererVersion.get -> string!
 Themia.Pdf.Typst.TypstRenderResult.RendererVersion.init -> void
 Themia.Pdf.Typst.TypstRenderResult.TypstRenderResult(byte[]! Pdf, string! RendererVersion) -> void
 static Themia.Pdf.Typst.ThemiaTypstServiceCollectionExtensions.AddThemiaTypst(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Themia.Pdf.Typst.ThemiaTypstOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Themia.Pdf.Typst.TypstDocument.<Clone>$() -> Themia.Pdf.Typst.TypstDocument!
+Themia.Pdf.Typst.TypstDocument.Deconstruct(out string! MainSource, out string! DataJson, out System.DateTimeOffset CreationTimestampUtc, out System.Collections.Generic.IReadOnlyDictionary<string!, byte[]!>? Files) -> void
+Themia.Pdf.Typst.TypstDocument.Equals(Themia.Pdf.Typst.TypstDocument? other) -> bool
+Themia.Pdf.Typst.TypstRenderResult.<Clone>$() -> Themia.Pdf.Typst.TypstRenderResult!
+Themia.Pdf.Typst.TypstRenderResult.Deconstruct(out byte[]! Pdf, out string! RendererVersion) -> void
+Themia.Pdf.Typst.TypstRenderResult.Equals(Themia.Pdf.Typst.TypstRenderResult? other) -> bool
+override Themia.Pdf.Typst.TypstDocument.Equals(object? obj) -> bool
+override Themia.Pdf.Typst.TypstDocument.GetHashCode() -> int
+override Themia.Pdf.Typst.TypstDocument.ToString() -> string!
+override Themia.Pdf.Typst.TypstRenderResult.Equals(object? obj) -> bool
+override Themia.Pdf.Typst.TypstRenderResult.GetHashCode() -> int
+override Themia.Pdf.Typst.TypstRenderResult.ToString() -> string!
+static Themia.Pdf.Typst.TypstDocument.operator !=(Themia.Pdf.Typst.TypstDocument? left, Themia.Pdf.Typst.TypstDocument? right) -> bool
+static Themia.Pdf.Typst.TypstDocument.operator ==(Themia.Pdf.Typst.TypstDocument? left, Themia.Pdf.Typst.TypstDocument? right) -> bool
+static Themia.Pdf.Typst.TypstRenderResult.operator !=(Themia.Pdf.Typst.TypstRenderResult? left, Themia.Pdf.Typst.TypstRenderResult? right) -> bool
+static Themia.Pdf.Typst.TypstRenderResult.operator ==(Themia.Pdf.Typst.TypstRenderResult? left, Themia.Pdf.Typst.TypstRenderResult? right) -> bool

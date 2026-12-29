@@ -18,3 +18,25 @@ Themia.MultiTenancy.TenantGuardVerdict.Unauthenticated = 0 -> Themia.MultiTenanc
 Themia.MultiTenancy.TenantGuardVerdict.NoTenant = 1 -> Themia.MultiTenancy.TenantGuardVerdict
 Themia.MultiTenancy.TenantGuardVerdict.Allow = 2 -> Themia.MultiTenancy.TenantGuardVerdict
 static Themia.MultiTenancy.TenantGuard.Evaluate(System.Security.Claims.ClaimsPrincipal? principal, Themia.MultiTenancy.Abstractions.TenantInfo? currentTenant, bool skipRequested, System.Collections.Generic.IReadOnlyCollection<string!>! privilegedRoles) -> Themia.MultiTenancy.TenantGuardVerdict
+Themia.MultiTenancy.Abstractions.TenantInfo.<Clone>$() -> Themia.MultiTenancy.Abstractions.TenantInfo!
+Themia.MultiTenancy.Abstractions.TenantInfo.Deconstruct(out string! Id, out string! Identifier, out string? Name, out string? Environment, out string? ConnectionString, out System.Collections.Generic.IReadOnlyDictionary<string!, string!>? Properties) -> void
+Themia.MultiTenancy.Abstractions.TenantInfo.Equals(Themia.MultiTenancy.Abstractions.TenantInfo? other) -> bool
+Themia.MultiTenancy.Abstractions.TenantResolutionContext.<Clone>$() -> Themia.MultiTenancy.Abstractions.TenantResolutionContext!
+Themia.MultiTenancy.Abstractions.TenantResolutionContext.Deconstruct(out string? Host, out string? Path, out System.Collections.Generic.IReadOnlyDictionary<string!, string!>! Headers, out System.Collections.Generic.IReadOnlyDictionary<string!, string!>! Claims) -> void
+Themia.MultiTenancy.Abstractions.TenantResolutionContext.Equals(Themia.MultiTenancy.Abstractions.TenantResolutionContext? other) -> bool
+Themia.MultiTenancy.Abstractions.TenantResolutionResult.<Clone>$() -> Themia.MultiTenancy.Abstractions.TenantResolutionResult!
+Themia.MultiTenancy.Abstractions.TenantResolutionResult.Equals(Themia.MultiTenancy.Abstractions.TenantResolutionResult? other) -> bool
+override Themia.MultiTenancy.Abstractions.TenantInfo.Equals(object? obj) -> bool
+override Themia.MultiTenancy.Abstractions.TenantInfo.GetHashCode() -> int
+override Themia.MultiTenancy.Abstractions.TenantResolutionContext.Equals(object? obj) -> bool
+override Themia.MultiTenancy.Abstractions.TenantResolutionContext.GetHashCode() -> int
+override Themia.MultiTenancy.Abstractions.TenantResolutionContext.ToString() -> string!
+override Themia.MultiTenancy.Abstractions.TenantResolutionResult.Equals(object? obj) -> bool
+override Themia.MultiTenancy.Abstractions.TenantResolutionResult.GetHashCode() -> int
+override Themia.MultiTenancy.Abstractions.TenantResolutionResult.ToString() -> string!
+static Themia.MultiTenancy.Abstractions.TenantInfo.operator !=(Themia.MultiTenancy.Abstractions.TenantInfo? left, Themia.MultiTenancy.Abstractions.TenantInfo? right) -> bool
+static Themia.MultiTenancy.Abstractions.TenantInfo.operator ==(Themia.MultiTenancy.Abstractions.TenantInfo? left, Themia.MultiTenancy.Abstractions.TenantInfo? right) -> bool
+static Themia.MultiTenancy.Abstractions.TenantResolutionContext.operator !=(Themia.MultiTenancy.Abstractions.TenantResolutionContext? left, Themia.MultiTenancy.Abstractions.TenantResolutionContext? right) -> bool
+static Themia.MultiTenancy.Abstractions.TenantResolutionContext.operator ==(Themia.MultiTenancy.Abstractions.TenantResolutionContext? left, Themia.MultiTenancy.Abstractions.TenantResolutionContext? right) -> bool
+static Themia.MultiTenancy.Abstractions.TenantResolutionResult.operator !=(Themia.MultiTenancy.Abstractions.TenantResolutionResult? left, Themia.MultiTenancy.Abstractions.TenantResolutionResult? right) -> bool
+static Themia.MultiTenancy.Abstractions.TenantResolutionResult.operator ==(Themia.MultiTenancy.Abstractions.TenantResolutionResult? left, Themia.MultiTenancy.Abstractions.TenantResolutionResult? right) -> bool

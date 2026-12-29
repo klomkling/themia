@@ -177,3 +177,27 @@ Themia.Modules.Export.Requests.ExportRunView.CreatedAt.get -> System.DateTimeOff
 Themia.Modules.Export.Requests.ExportRunView.CreatedAt.init -> void
 Themia.Modules.Export.Requests.ExportRunView.CompletedAt.get -> System.DateTimeOffset?
 Themia.Modules.Export.Requests.ExportRunView.CompletedAt.init -> void
+Themia.Modules.Export.Requests.ExportRunView.<Clone>$() -> Themia.Modules.Export.Requests.ExportRunView!
+Themia.Modules.Export.Requests.ExportRunView.Deconstruct(out System.Guid Id, out string! DefinitionKey, out Themia.Modules.Export.ExportFormat Format, out Themia.Modules.Export.ExportRunStatus Status, out string? StorageKey, out long? SizeBytes, out System.DateTimeOffset? ExpiresAt, out string? Error, out System.DateTimeOffset CreatedAt, out System.DateTimeOffset? CompletedAt) -> void
+Themia.Modules.Export.Requests.ExportRunView.Equals(Themia.Modules.Export.Requests.ExportRunView? other) -> bool
+Themia.Modules.Export.Requests.ExportScheduleRequest.<Clone>$() -> Themia.Modules.Export.Requests.ExportScheduleRequest!
+Themia.Modules.Export.Requests.ExportScheduleRequest.Deconstruct(out string! DefinitionKey, out string! Cron, out Themia.Modules.Export.ExportFormat Format, out string? ParametersJson, out bool IncludeSoftDeleted, out string? UserId) -> void
+Themia.Modules.Export.Requests.ExportScheduleRequest.Equals(Themia.Modules.Export.Requests.ExportScheduleRequest? other) -> bool
+Themia.Modules.Export.Requests.ExportSubmission.<Clone>$() -> Themia.Modules.Export.Requests.ExportSubmission!
+Themia.Modules.Export.Requests.ExportSubmission.Deconstruct(out string! DefinitionKey, out string? ParametersJson, out Themia.Modules.Export.ExportFormat Format, out string? FileName, out bool IncludeSoftDeleted, out string? UserId) -> void
+Themia.Modules.Export.Requests.ExportSubmission.Equals(Themia.Modules.Export.Requests.ExportSubmission? other) -> bool
+override Themia.Modules.Export.Requests.ExportRunView.Equals(object? obj) -> bool
+override Themia.Modules.Export.Requests.ExportRunView.GetHashCode() -> int
+override Themia.Modules.Export.Requests.ExportRunView.ToString() -> string!
+override Themia.Modules.Export.Requests.ExportScheduleRequest.Equals(object? obj) -> bool
+override Themia.Modules.Export.Requests.ExportScheduleRequest.GetHashCode() -> int
+override Themia.Modules.Export.Requests.ExportScheduleRequest.ToString() -> string!
+override Themia.Modules.Export.Requests.ExportSubmission.Equals(object? obj) -> bool
+override Themia.Modules.Export.Requests.ExportSubmission.GetHashCode() -> int
+override Themia.Modules.Export.Requests.ExportSubmission.ToString() -> string!
+static Themia.Modules.Export.Requests.ExportRunView.operator !=(Themia.Modules.Export.Requests.ExportRunView? left, Themia.Modules.Export.Requests.ExportRunView? right) -> bool
+static Themia.Modules.Export.Requests.ExportRunView.operator ==(Themia.Modules.Export.Requests.ExportRunView? left, Themia.Modules.Export.Requests.ExportRunView? right) -> bool
+static Themia.Modules.Export.Requests.ExportScheduleRequest.operator !=(Themia.Modules.Export.Requests.ExportScheduleRequest? left, Themia.Modules.Export.Requests.ExportScheduleRequest? right) -> bool
+static Themia.Modules.Export.Requests.ExportScheduleRequest.operator ==(Themia.Modules.Export.Requests.ExportScheduleRequest? left, Themia.Modules.Export.Requests.ExportScheduleRequest? right) -> bool
+static Themia.Modules.Export.Requests.ExportSubmission.operator !=(Themia.Modules.Export.Requests.ExportSubmission? left, Themia.Modules.Export.Requests.ExportSubmission? right) -> bool
+static Themia.Modules.Export.Requests.ExportSubmission.operator ==(Themia.Modules.Export.Requests.ExportSubmission? left, Themia.Modules.Export.Requests.ExportSubmission? right) -> bool

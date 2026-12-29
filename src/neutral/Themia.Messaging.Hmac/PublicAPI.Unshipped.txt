@@ -78,3 +78,18 @@ Themia.Messaging.Hmac.ThemiaHmacV1
 Themia.Messaging.MessagingIdentity
 Themia.Messaging.MessagingIdentity.MessagingIdentity(string! origin) -> void
 Themia.Messaging.MessagingIdentity.Origin.get -> string!
+Themia.Messaging.Hmac.HmacHeaderNames.<Clone>$() -> Themia.Messaging.Hmac.HmacHeaderNames!
+Themia.Messaging.Hmac.HmacHeaderNames.Deconstruct(out string! Prefix) -> void
+Themia.Messaging.Hmac.HmacHeaderNames.Equals(Themia.Messaging.Hmac.HmacHeaderNames? other) -> bool
+Themia.Messaging.Hmac.HmacVerificationResult.Deconstruct(out Themia.Messaging.Hmac.HmacVerdict Verdict, out string? MatchedKeyId, out System.TimeSpan? Skew) -> void
+Themia.Messaging.Hmac.HmacVerificationResult.Equals(Themia.Messaging.Hmac.HmacVerificationResult other) -> bool
+override Themia.Messaging.Hmac.HmacHeaderNames.Equals(object? obj) -> bool
+override Themia.Messaging.Hmac.HmacHeaderNames.GetHashCode() -> int
+override Themia.Messaging.Hmac.HmacHeaderNames.ToString() -> string!
+override Themia.Messaging.Hmac.HmacVerificationResult.GetHashCode() -> int
+static Themia.Messaging.Hmac.HmacHeaderNames.operator !=(Themia.Messaging.Hmac.HmacHeaderNames? left, Themia.Messaging.Hmac.HmacHeaderNames? right) -> bool
+static Themia.Messaging.Hmac.HmacHeaderNames.operator ==(Themia.Messaging.Hmac.HmacHeaderNames? left, Themia.Messaging.Hmac.HmacHeaderNames? right) -> bool
+static Themia.Messaging.Hmac.HmacVerificationResult.operator !=(Themia.Messaging.Hmac.HmacVerificationResult left, Themia.Messaging.Hmac.HmacVerificationResult right) -> bool
+static Themia.Messaging.Hmac.HmacVerificationResult.operator ==(Themia.Messaging.Hmac.HmacVerificationResult left, Themia.Messaging.Hmac.HmacVerificationResult right) -> bool
+~override Themia.Messaging.Hmac.HmacVerificationResult.Equals(object obj) -> bool
+~override Themia.Messaging.Hmac.HmacVerificationResult.ToString() -> string

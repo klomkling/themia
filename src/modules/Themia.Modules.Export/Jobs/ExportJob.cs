@@ -27,7 +27,7 @@ internal sealed class ExportJob(
 {
     public const string RunIdKey = "runId";
 
-    public async Task Execute(IJobExecutionContext context)
+    public async ValueTask Execute(IJobExecutionContext context, CancellationToken cancellationToken = default)
     {
         // GetString returns null for a missing key, so a single TryParse covers both missing and malformed.
         var runIdValue = context.MergedJobDataMap.GetString(RunIdKey);
@@ -38,7 +38,7 @@ internal sealed class ExportJob(
                 $"Export job invoked with missing or malformed '{RunIdKey}' job data ('{runIdValue}').");
         }
 
-        var run = await store.GetByIdIgnoringTenantAsync(runId, context.CancellationToken).ConfigureAwait(false);
+        var run = await store.GetByIdIgnoringTenantAsync(runId, cancellationToken).ConfigureAwait(false);
         if (run is null)
         {
             logger.LogWarning("Export run {RunId} not found; skipping.", runId);
@@ -50,7 +50,7 @@ internal sealed class ExportJob(
         try
         {
             run.MarkRunning(DateTimeOffset.UtcNow);
-            await store.UpdateAsync(run, context.CancellationToken).ConfigureAwait(false);
+            await store.UpdateAsync(run, cancellationToken).ConfigureAwait(false);
 
             var definition = registry.Find(run.DefinitionKey)
                 ?? throw new InvalidOperationException($"No export definition registered for key '{run.DefinitionKey}'.");
@@ -66,18 +66,18 @@ internal sealed class ExportJob(
             };
 
             var result = run.IncludeSoftDeleted && definition.AllowsIncludeSoftDeleted
-                ? await RunWithSoftDeleteAsync(definition, exportContext, context.CancellationToken).ConfigureAwait(false)
-                : await definition.ExportAsync(exportContext, context.CancellationToken).ConfigureAwait(false);
+                ? await RunWithSoftDeleteAsync(definition, exportContext, cancellationToken).ConfigureAwait(false)
+                : await definition.ExportAsync(exportContext, cancellationToken).ConfigureAwait(false);
 
             key = $"exports/{run.TenantId?.Value ?? "global"}/{run.Id:N}{Extension(run.Format)}";
             using (var ms = new MemoryStream(result.Content))
             {
-                await storage.PutAsync(key, ms, new StoragePutOptions(result.ContentType), context.CancellationToken).ConfigureAwait(false);
+                await storage.PutAsync(key, ms, new StoragePutOptions(result.ContentType), cancellationToken).ConfigureAwait(false);
             }
 
             var now = DateTimeOffset.UtcNow;
             run.MarkSucceeded(key, result.FileName, result.Content.LongLength, now + options.Value.Retention, now);
-            await store.UpdateAsync(run, context.CancellationToken).ConfigureAwait(false);
+            await store.UpdateAsync(run, cancellationToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -95,7 +95,7 @@ internal sealed class ExportJob(
         // status — log it once and move on.
         try
         {
-            await NotifyAsync(run, key, succeeded: true, context.CancellationToken).ConfigureAwait(false);
+            await NotifyAsync(run, key, succeeded: true, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

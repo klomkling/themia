@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using Quartz;
-using Quartz.Impl.Matchers;
 using Themia.Quartz;
 using Themia.Quartz.Dashboard.Helpers;
 using Themia.Quartz.Dashboard.Models;
@@ -18,10 +17,11 @@ namespace Themia.Quartz.Dashboard.Controllers
         public async Task<IActionResult> Index()
         {
             var histStore = Scheduler.Context.GetExecutionHistoryStore();
-            var metadata = await Scheduler.GetMetaData();
+            var metadata = await Scheduler.GetMetadata();
+            var isShutdown = metadata.Status == SchedulerStatus.Shutdown;
             IReadOnlyCollection<JobKey> jobKeys = null;
             IReadOnlyCollection<TriggerKey> triggerKeys = null;
-            if (!Scheduler.IsShutdown)
+            if (!isShutdown)
             {
                 try
                 {
@@ -30,11 +30,11 @@ namespace Themia.Quartz.Dashboard.Controllers
                 }
                 catch (NotImplementedException) { }
             }
-            var currentlyExecutingJobs = await Scheduler.GetCurrentlyExecutingJobs();
+            var currentlyExecutingJobs = await Scheduler.QueryFireInstances(new FireInstanceQuery());
             IEnumerable<object> pausedJobGroups = null;
             IEnumerable<object> pausedTriggerGroups = null;
             IEnumerable<ExecutionHistoryEntry> execHistory = null;
-            if (!Scheduler.IsShutdown)
+            if (!isShutdown)
             {
                 try
                 {
@@ -50,7 +50,7 @@ namespace Themia.Quartz.Dashboard.Controllers
             }
 
             int? failedJobs = null;
-            var executedJobs = metadata.NumberOfJobsExecuted;
+            var executedJobs = metadata.JobsExecuted;
 
             if (histStore != null)
             {
@@ -66,14 +66,29 @@ namespace Themia.Quartz.Dashboard.Controllers
             return View(new
             {
                 History = histogram,
-                MetaData = metadata,
+                MetaData = new
+                {
+                    InStandbyMode = metadata.Status == SchedulerStatus.Standby,
+                    Shutdown = metadata.Status == SchedulerStatus.Shutdown,
+                    Started = metadata.Status == SchedulerStatus.Running,
+                    metadata.SchedulerName,
+                    metadata.SchedulerInstanceId,
+                    SchedulerRemote = metadata.IsProxy,
+                    SchedulerType = new { AssemblyQualifiedName = metadata.SchedulerTypeName },
+                    metadata.Version,
+                    metadata.JobStoreClustered,
+                    JobStoreSupportsPersistence = metadata.JobStorePersistent,
+                    JobStoreType = new { AssemblyQualifiedName = metadata.JobStoreTypeName },
+                    metadata.ThreadPoolSize,
+                    ThreadPoolType = new { AssemblyQualifiedName = metadata.ThreadPoolTypeName },
+                },
                 RunningSince = metadata.RunningSince?.UtcDateTime.ToDefaultFormat() ?? "N / A",
                 UtcLabel = DateTimeSettings.UseLocalTime ? string.Empty : "UTC",
                 Environment.MachineName,
                 Application = Environment.CommandLine,
                 JobsCount = jobKeys?.Count ?? 0,
                 TriggerCount = triggerKeys?.Count ?? 0,
-                ExecutingJobs = currentlyExecutingJobs.Count,
+                ExecutingJobs = currentlyExecutingJobs.Items.Count,
                 ExecutedJobs = executedJobs,
                 FailedJobs = failedJobs?.ToString(CultureInfo.InvariantCulture) ?? "N / A",
                 JobGroups = pausedJobGroups,
@@ -122,9 +137,9 @@ namespace Themia.Quartz.Dashboard.Controllers
                     else
                     {
                         if (args.Groups == "trigger-groups")
-                            await Scheduler.PauseTriggers(GroupMatcher<TriggerKey>.GroupEquals(args.Name));
+                            await Scheduler.PauseTriggerGroups(GroupMatcher<TriggerKey>.GroupEquals(args.Name));
                         else if (args.Groups == "job-groups")
-                            await Scheduler.PauseJobs(GroupMatcher<JobKey>.GroupEquals(args.Name));
+                            await Scheduler.PauseJobGroups(GroupMatcher<JobKey>.GroupEquals(args.Name));
                         else
                             throw new InvalidOperationException("Invalid groups: " + args.Groups);
                     }
@@ -137,9 +152,9 @@ namespace Themia.Quartz.Dashboard.Controllers
                     else
                     {
                         if (args.Groups == "trigger-groups")
-                            await Scheduler.ResumeTriggers(GroupMatcher<TriggerKey>.GroupEquals(args.Name));
+                            await Scheduler.ResumeTriggerGroups(GroupMatcher<TriggerKey>.GroupEquals(args.Name));
                         else if (args.Groups == "job-groups")
-                            await Scheduler.ResumeJobs(GroupMatcher<JobKey>.GroupEquals(args.Name));
+                            await Scheduler.ResumeJobGroups(GroupMatcher<JobKey>.GroupEquals(args.Name));
                         else
                             throw new InvalidOperationException("Invalid groups: " + args.Groups);
                     }

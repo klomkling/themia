@@ -11,6 +11,10 @@
     <PackageReference Include="Serilog.Sinks.Console" />
     <PackageReference Include="Serilog.Sinks.File" />
     <PackageReference Include="Serilog.Settings.Configuration" />
+    <!-- Serilog.Settings.Configuration 11.0.1 depends on Microsoft.Extensions.DependencyModel >= 11.0.0,
+         which pulls System.Text.Json 11.0.0 (NU1903). Raising it directly keeps Themia.Framework clean
+         even with CentralPackageTransitivePinningEnabled=false. -->
+    <PackageReference Include="Microsoft.Extensions.DependencyModel" />
     <PackageReference Include="Serilog.Enrichers.Thread" />
     <PackageReference Include="Serilog.Enrichers.Environment" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" />

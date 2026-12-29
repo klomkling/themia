@@ -39,3 +39,11 @@ Themia.Totp.TotpVerification.Succeeded.get -> bool
 Themia.Totp.TotpVerification.TotpVerification(Themia.Totp.TotpOutcome Outcome, long MatchedStep) -> void
 Themia.Totp.ServiceCollectionExtensions
 static Themia.Totp.ServiceCollectionExtensions.AddThemiaTotp<TReplayStore>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Themia.Totp.TotpOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Themia.Totp.TotpVerification.<Clone>$() -> Themia.Totp.TotpVerification!
+Themia.Totp.TotpVerification.Deconstruct(out Themia.Totp.TotpOutcome Outcome, out long MatchedStep) -> void
+Themia.Totp.TotpVerification.Equals(Themia.Totp.TotpVerification? other) -> bool
+override Themia.Totp.TotpVerification.Equals(object? obj) -> bool
+override Themia.Totp.TotpVerification.GetHashCode() -> int
+override Themia.Totp.TotpVerification.ToString() -> string!
+static Themia.Totp.TotpVerification.operator !=(Themia.Totp.TotpVerification? left, Themia.Totp.TotpVerification? right) -> bool
+static Themia.Totp.TotpVerification.operator ==(Themia.Totp.TotpVerification? left, Themia.Totp.TotpVerification? right) -> bool

@@ -44,11 +44,12 @@ public sealed class DashboardSmokeTests
     {
         // Uniquely-named scheduler (not the process-global default) so concurrently-running test
         // classes don't share scheduler state.
-        var factory = new StdSchedulerFactory(new NameValueCollection
-        {
-            ["quartz.scheduler.instanceName"] = $"SmokeTestScheduler_{Guid.NewGuid():N}",
-        });
-        var scheduler = await factory.GetScheduler();
+        var scheduler = await QuartzSchedulerBuilder.Create()
+            .UseProperties(new NameValueCollection
+            {
+                ["quartz.scheduler.instanceName"] = $"SmokeTestScheduler_{Guid.NewGuid():N}",
+            })
+            .BuildScheduler();
         await scheduler.Start();
 
         var host = await new HostBuilder()

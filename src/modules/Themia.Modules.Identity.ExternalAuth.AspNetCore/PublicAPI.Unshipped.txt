@@ -85,3 +85,11 @@ Themia.Modules.Identity.ExternalAuth.AspNetCore.External.OidcProviderConfig.Trus
 Themia.Modules.Identity.ExternalAuth.AspNetCore.External.OidcProviderConfig.TrustsFederatedMfa.init -> void
 Themia.Modules.Identity.ExternalAuth.AspNetCore.External.OidcProviderConfig.FederatedMfaMaxAge.get -> System.TimeSpan
 Themia.Modules.Identity.ExternalAuth.AspNetCore.External.OidcProviderConfig.FederatedMfaMaxAge.init -> void
+Themia.Modules.Identity.ExternalAuth.AspNetCore.Endpoints.ExternalLoginRequest.<Clone>$() -> Themia.Modules.Identity.ExternalAuth.AspNetCore.Endpoints.ExternalLoginRequest!
+Themia.Modules.Identity.ExternalAuth.AspNetCore.Endpoints.ExternalLoginRequest.Deconstruct(out string! Code, out string! RedirectUri, out string? CodeVerifier, out string? Nonce) -> void
+Themia.Modules.Identity.ExternalAuth.AspNetCore.Endpoints.ExternalLoginRequest.Equals(Themia.Modules.Identity.ExternalAuth.AspNetCore.Endpoints.ExternalLoginRequest? other) -> bool
+override Themia.Modules.Identity.ExternalAuth.AspNetCore.Endpoints.ExternalLoginRequest.Equals(object? obj) -> bool
+override Themia.Modules.Identity.ExternalAuth.AspNetCore.Endpoints.ExternalLoginRequest.GetHashCode() -> int
+override Themia.Modules.Identity.ExternalAuth.AspNetCore.Endpoints.ExternalLoginRequest.ToString() -> string!
+static Themia.Modules.Identity.ExternalAuth.AspNetCore.Endpoints.ExternalLoginRequest.operator !=(Themia.Modules.Identity.ExternalAuth.AspNetCore.Endpoints.ExternalLoginRequest? left, Themia.Modules.Identity.ExternalAuth.AspNetCore.Endpoints.ExternalLoginRequest? right) -> bool
+static Themia.Modules.Identity.ExternalAuth.AspNetCore.Endpoints.ExternalLoginRequest.operator ==(Themia.Modules.Identity.ExternalAuth.AspNetCore.Endpoints.ExternalLoginRequest? left, Themia.Modules.Identity.ExternalAuth.AspNetCore.Endpoints.ExternalLoginRequest? right) -> bool

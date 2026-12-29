@@ -37,7 +37,7 @@ internal sealed class ExportRequestService(
     {
         ArgumentNullException.ThrowIfNull(request);
         EnsureRunnable(request.DefinitionKey, request.IncludeSoftDeleted);
-        if (!CronExpression.IsValidExpression(request.Cron))
+        if (!CronExpression.TryParse(request.Cron, out _))
         {
             throw new InvalidOperationException($"'{request.Cron}' is not a valid Quartz cron expression.");
         }
@@ -65,7 +65,7 @@ internal sealed class ExportRequestService(
                 .UsingJobData(ExportScheduleJob.ScheduleIdKey, schedule.Id.ToString())
                 .Build();
             var trigger = TriggerBuilder.Create().WithCronSchedule(schedule.Cron).Build();
-            await scheduler.ScheduleJob(job, trigger, cancellationToken).ConfigureAwait(false);
+            await scheduler.ScheduleJob(job, trigger, default, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -116,7 +116,7 @@ internal sealed class ExportRequestService(
                 .UsingJobData(ExportJob.RunIdKey, run.Id.ToString())
                 .Build();
             var trigger = TriggerBuilder.Create().StartNow().Build();
-            await scheduler.ScheduleJob(job, trigger, cancellationToken).ConfigureAwait(false);
+            await scheduler.ScheduleJob(job, trigger, default, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
