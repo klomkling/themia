@@ -97,6 +97,15 @@ public interface IUserLifecycleHooks
         Guid userId, CancellationToken cancellationToken = default)
         => ValueTask.FromResult(UserMutationDecision.Allow());
 
+    /// <summary>Called before the user's login name is changed.</summary>
+    /// <param name="userId">The user.</param>
+    /// <param name="userName">The trimmed new user name.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>Whether to proceed.</returns>
+    ValueTask<UserMutationDecision> OnBeforeRenameAsync(
+        Guid userId, string userName, CancellationToken cancellationToken = default)
+        => ValueTask.FromResult(UserMutationDecision.Allow());
+
     /// <summary>Called before the account is anonymised.</summary>
     /// <param name="userId">The user.</param>
     /// <param name="cancellationToken">The cancellation token.</param>

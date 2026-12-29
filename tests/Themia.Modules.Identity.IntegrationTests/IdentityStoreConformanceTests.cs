@@ -2992,6 +2992,67 @@ public abstract class IdentityStoreConformanceTests
             Assert.False(second.WasLinked);
         }
     }
+
+    [Fact] // coord #0268: RenameAsync isolates tenant vs platform names and keeps EF ChangeTracker clean on Duplicate
+    public async Task RenameAsync_isolates_tenant_from_platform_and_recovers_after_duplicate()
+    {
+        await ResetAsync();
+
+        await using (var system = NewScope(tenant: null))
+        {
+            Assert.True((await system.Users.CreateAsync("shared-name", "pw")).Succeeded);
+        }
+
+        Guid aliceId;
+        await using (var acme = NewScope(new TenantId("acme")))
+        {
+            aliceId = (await acme.Users.CreateAsync("alice", "pw")).UserId!.Value;
+            Assert.True((await acme.Users.CreateAsync("bob", "pw")).Succeeded);
+
+            // Soft-deleted user still holds "deleted-bob" in ux_users_tenant_user_name (unfiltered by is_deleted).
+            var deletedBobId = (await acme.Users.CreateAsync("deleted-bob", "pw")).UserId!.Value;
+            Assert.Equal(UserMutationOutcome.Success, (await acme.Users.DeleteAsync(deletedBobId)).Outcome);
+
+            // 1. Live duplicate in same tenant -> Duplicate.
+            Assert.Equal(UserMutationOutcome.Duplicate, (await acme.Users.RenameAsync(aliceId, "BOB")).Outcome);
+
+            // 2. Soft-deleted collision hits ux_users_tenant_user_name -> Duplicate without poisoning EF ChangeTracker.
+            Assert.Equal(UserMutationOutcome.Duplicate, (await acme.Users.RenameAsync(aliceId, "deleted-bob")).Outcome);
+
+            // 3. Name held by a platform user must NOT trigger a false-positive Duplicate on EF Core.
+            var renameToPlatformShape = await acme.Users.RenameAsync(aliceId, "shared-name");
+            Assert.Equal(UserMutationOutcome.Success, renameToPlatformShape.Outcome);
+
+            var reloaded = await acme.Users.FindByIdAsync(aliceId);
+            Assert.NotNull(reloaded);
+            Assert.Equal("shared-name", reloaded!.UserName);
+            Assert.Equal("SHARED-NAME", reloaded.NormalizedUserName);
+        }
+    }
+
+    [Fact] // coord #0268: IExternalUserNamePolicy overrides default via TryAdd and adjusts before uniqueness probe
+    public async Task ExternalLoginService_consults_registered_IExternalUserNamePolicy()
+    {
+        await ResetAsync();
+
+        await using var sp = BuildProvider(
+            new TenantId("acme"),
+            extra: s => s.AddScoped<IExternalUserNamePolicy>(_ => new PrefixExternalUserNamePolicy("ext_")));
+        await using var scope = sp.CreateAsyncScope();
+        var externalLogins = scope.ServiceProvider.GetRequiredService<IExternalLoginService>();
+
+        var result = await externalLogins.ResolveOrProvisionAsync(
+            new ExternalIdentity("LINE", "sub-policy-1", "ezyassets-2-3@example.com", false, null));
+
+        Assert.True(result.WasCreated);
+        Assert.Equal("ext_ezyassets-2-3", result.User.UserName);
+        Assert.Equal("EXT_EZYASSETS-2-3", result.User.NormalizedUserName);
+    }
+
+    private sealed class PrefixExternalUserNamePolicy(string prefix) : IExternalUserNamePolicy
+    {
+        public string Adjust(string provider, ExternalIdentity identity, string candidate) => $"{prefix}{candidate}";
+    }
 }
 
 /// <summary>Test-only DI helper: replaces a registered <typeparamref name="T"/> with a decorator.</summary>
@@ -3081,6 +3142,8 @@ file sealed class RaceWinnerUserService(
         => inner.VerifyPasswordAsync(userName, password, cancellationToken);
     public Task<UserMutationResult> SetActiveAsync(Guid userId, bool isActive, CancellationToken cancellationToken = default)
         => inner.SetActiveAsync(userId, isActive, cancellationToken);
+    public Task<UserMutationResult> RenameAsync(Guid userId, string userName, CancellationToken cancellationToken = default)
+        => inner.RenameAsync(userId, userName, cancellationToken);
     public Task<UserMutationResult> DeleteAsync(Guid userId, CancellationToken cancellationToken = default)
         => inner.DeleteAsync(userId, cancellationToken);
 }
@@ -3149,6 +3212,8 @@ file sealed class RaceWinnerNameUserService(
         => inner.VerifyPasswordAsync(userName, password, cancellationToken);
     public Task<UserMutationResult> SetActiveAsync(Guid userId, bool isActive, CancellationToken cancellationToken = default)
         => inner.SetActiveAsync(userId, isActive, cancellationToken);
+    public Task<UserMutationResult> RenameAsync(Guid userId, string userName, CancellationToken cancellationToken = default)
+        => inner.RenameAsync(userId, userName, cancellationToken);
     public Task<UserMutationResult> DeleteAsync(Guid userId, CancellationToken cancellationToken = default)
         => inner.DeleteAsync(userId, cancellationToken);
 }

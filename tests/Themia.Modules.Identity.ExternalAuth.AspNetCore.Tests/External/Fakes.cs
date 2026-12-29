@@ -38,6 +38,7 @@ internal class FakeUserStore : IUserService
     public Task<UserMutationResult> SetPasswordAsync(Guid userId, string password, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     public Task<PasswordVerificationResult> VerifyPasswordAsync(string userName, string password, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     public Task<UserMutationResult> SetActiveAsync(Guid userId, bool isActive, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    public Task<UserMutationResult> RenameAsync(Guid userId, string userName, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     public Task<UserMutationResult> DeleteAsync(Guid userId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 }
 

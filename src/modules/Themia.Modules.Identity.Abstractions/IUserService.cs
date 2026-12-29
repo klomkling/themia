@@ -136,6 +136,13 @@ public interface IUserService
     /// <returns><see langword="true"/> when the user was found and updated.</returns>
     Task<UserMutationResult> SetActiveAsync(Guid userId, bool isActive, CancellationToken cancellationToken = default);
 
+    /// <summary>Changes a user's login name, updating its normalized form and rotating the security stamp.</summary>
+    /// <param name="userId">The user id.</param>
+    /// <param name="userName">The new login name.</param>
+    /// <param name="cancellationToken">A cancellation token.</param>
+    /// <returns>The outcome — see <see cref="UserMutationResult"/>.</returns>
+    Task<UserMutationResult> RenameAsync(Guid userId, string userName, CancellationToken cancellationToken = default);
+
     /// <summary>Soft-deletes a user.</summary>
     /// <param name="userId">The user id.</param>
     /// <param name="cancellationToken">A cancellation token.</param>

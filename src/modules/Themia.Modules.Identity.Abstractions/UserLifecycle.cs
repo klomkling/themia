@@ -172,4 +172,7 @@ public enum UserMutation
 
     /// <summary>The account was anonymised.</summary>
     Anonymised = 512,
+
+    /// <summary>The user name was changed.</summary>
+    UserName = 1024,
 }

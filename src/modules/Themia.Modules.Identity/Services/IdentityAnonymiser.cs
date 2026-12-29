@@ -16,7 +16,7 @@ namespace Themia.Modules.Identity.Services;
 /// save.</summary>
 public sealed class IdentityAnonymiser : IIdentityAnonymiser
 {
-    private const string TombstonePrefix = "anonymised-";
+    internal const string TombstonePrefix = "anonymised-";
 
     private readonly IRepository<User, Guid> users;
     private readonly IRepository<RefreshToken, Guid> refreshTokens;
@@ -160,6 +160,11 @@ public sealed class IdentityAnonymiser : IIdentityAnonymiser
     /// <summary>True for a row this service has erased. Other mutators refuse it: a late reset or invite
     /// redemption must not write a password, address or active flag back onto an erased user.</summary>
     internal static bool IsTombstone(User user) => user.UserName == TombstoneName(user.Id);
+
+    /// <summary>True when a candidate user name uses the reserved erasure prefix, which would make a live user
+    /// indistinguishable from an erased tombstone if paired with its own id.</summary>
+    internal static bool IsReservedTombstoneName(string userName) =>
+        userName.StartsWith(TombstonePrefix, StringComparison.OrdinalIgnoreCase);
 
     private static void Scrub(User user, string tombstone)
     {
