@@ -37,8 +37,8 @@
     <PackageVersion Include="xunit" Version="2.9.3" />
     <PackageVersion Include="xunit.assert" Version="2.9.3" />
     <PackageVersion Include="xunit.extensibility.core" Version="2.9.3" />
-    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
-    <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.9" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
     <!-- Identity external login (0.5.2): OIDC discovery/JWKS for Google. The whole Microsoft.IdentityModel.*
          family is pinned to ONE version (8.19.1) — it must be version-consistent, and JwtBearer 10.0.9 only
          pulls 8.0.1 transitively, so we override the family explicitly (bump these together). 8.19 rate-limits
@@ -46,14 +46,14 @@
          direct one-shot metadata/JWKS fetch on a rotation signature-failure instead (see that class). Bump as
          a unit; see MIGRATION.md 0.6.5. (Microsoft.Extensions.Http / IHttpClientFactory comes from the
          Microsoft.AspNetCore.App framework reference — no extra pin.) -->
-    <PackageVersion Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.19.1" />
-    <PackageVersion Include="Microsoft.IdentityModel.Protocols" Version="8.19.1" />
-    <PackageVersion Include="Microsoft.IdentityModel.Tokens" Version="8.19.1" />
-    <PackageVersion Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.19.1" />
-    <PackageVersion Include="Microsoft.IdentityModel.Logging" Version="8.19.1" />
-    <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.19.1" />
-    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.9" />
-    <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="10.0.9" />
+    <PackageVersion Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.26.0" />
+    <PackageVersion Include="Microsoft.IdentityModel.Protocols" Version="8.26.0" />
+    <PackageVersion Include="Microsoft.IdentityModel.Tokens" Version="8.26.0" />
+    <PackageVersion Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.26.0" />
+    <PackageVersion Include="Microsoft.IdentityModel.Logging" Version="8.26.0" />
+    <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.26.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="10.0.16" />
     <!-- Microsoft.Extensions.* aligned at 10.0.16. -->
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
@@ -85,7 +85,7 @@
     <!-- Framework.Data.Dapper: SqlKata query builder -->
     <PackageVersion Include="SqlKata" Version="4.0.1" />
     <!-- Exceptional (0.3.0): raw Npgsql driver + FluentMigrator schema + System.Text.Json store -->
-    <PackageVersion Include="Npgsql" Version="10.0.3" />
+    <PackageVersion Include="Npgsql" Version="10.0.4" />
     <PackageVersion Include="FluentMigrator" Version="8.0.1" />
     <!-- Reference only the provider runner Themia supports (PostgreSQL) instead of the
          FluentMigrator.Runner meta-package: it drags in unused providers (Db2/Oracle/Hana/…), and the
@@ -104,9 +104,9 @@
     <PackageVersion Include="StackExchange.Redis" Version="3.0.0" />
     <PackageVersion Include="MessagePack" Version="3.1.9" />
     <!-- Logging (Serilog) -->
-    <PackageVersion Include="Serilog" Version="4.4.0" />
+    <PackageVersion Include="Serilog" Version="4.4.2" />
     <PackageVersion Include="Serilog.Extensions.Logging" Version="10.0.0" />
-    <PackageVersion Include="Serilog.Sinks.Console" Version="6.1.1" />
+    <PackageVersion Include="Serilog.Sinks.Console" Version="6.1.2" />
     <PackageVersion Include="Serilog.Sinks.File" Version="7.0.0" />
     <PackageVersion Include="Serilog.Settings.Configuration" Version="10.0.1" />
     <PackageVersion Include="Serilog.Enrichers.Thread" Version="4.0.0" />
@@ -129,12 +129,12 @@
     <PackageVersion Include="Verify.SourceGenerators" Version="2.5.0" />
     <PackageVersion Include="coverlet.collector" Version="10.0.1" />
     <!-- Framework.Data.EFCore (Tier 3): EF Core 10 + Npgsql provider + snake_case naming -->
-    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.9" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.9" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.9" />
-    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.16" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
     <PackageVersion Include="EFCore.NamingConventions" Version="10.0.1" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.9" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
     <!-- WebAuthn / passkeys (coord: passkey work). MIT — verified on the PUBLISHED package, not just
          the GitHub LICENSE file: licenseExpression=MIT on 4.0.1 and every 5.0.0-preview. Re-check on
          bump; ImageSharp v4 kept an Apache-2.0 repo while the NuGet package went commercial (#0101).
@@ -144,15 +144,15 @@
     <!-- SecondFactor: server-side TOTP enrol QR (SVG string, no network); netstandard2.0, MIT -->
     <PackageVersion Include="QRCoder" Version="1.6.0" />
     <!-- Integration tests: real PostgreSQL via Testcontainers -->
-    <PackageVersion Include="Testcontainers.PostgreSql" Version="4.13.0" />
+    <PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" />
     <!-- Storage (Themia.Modules.Storage.S3): AWS S3 SDK (also drives Cloudflare R2 via a configured ServiceUrl) -->
-    <PackageVersion Include="AWSSDK.S3" Version="4.0.100" />
+    <PackageVersion Include="AWSSDK.S3" Version="4.1.100.2" />
     <!-- Transitive AWSSDK.Core pinned to the patched 4.0.3.3 (CVE-2026-22611 / GHSA-9cvc-h2w8-phrp):
          AWSSDK.S3 4.0.6 resolves Core 4.0.0.16, which NuGetAudit flags (TreatWarningsAsErrors). -->
-    <PackageVersion Include="AWSSDK.Core" Version="4.0.100" />
+    <PackageVersion Include="AWSSDK.Core" Version="4.1.100.4" />
     <!-- Storage integration tests: S3-compatible server (Garage) via a generic Testcontainers container. MinIO
          was used until its images stopped being publicly pullable; Garage has no Testcontainers module. -->
-    <PackageVersion Include="Testcontainers" Version="4.13.0" />
+    <PackageVersion Include="Testcontainers" Version="4.17.0" />
     <!-- Identity (Themia.Modules.Identity): argon2id password hashing -->
     <PackageVersion Include="Konscious.Security.Cryptography.Argon2" Version="1.3.1" />
     <!-- Identity tests: controllable clock -->
