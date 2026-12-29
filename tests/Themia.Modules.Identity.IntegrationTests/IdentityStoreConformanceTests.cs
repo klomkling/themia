@@ -3030,18 +3030,20 @@ public abstract class IdentityStoreConformanceTests
         }
     }
 
-    [Fact] // coord #0268: IExternalUserNamePolicy overrides default via TryAdd and adjusts before uniqueness probe
+    [Fact] // coord #0268: IExternalUserNamePolicy overrides default and adjusts before uniqueness probe
     public async Task ExternalLoginService_consults_registered_IExternalUserNamePolicy()
     {
         await ResetAsync();
 
-        await using var sp = BuildProvider(
+        await using var s = NewScope(
             new TenantId("acme"),
-            extra: s => s.AddScoped<IExternalUserNamePolicy>(_ => new PrefixExternalUserNamePolicy("ext_")));
-        await using var scope = sp.CreateAsyncScope();
-        var externalLogins = scope.ServiceProvider.GetRequiredService<IExternalLoginService>();
+            configureServices: services =>
+            {
+                services.RemoveAll<IExternalUserNamePolicy>();
+                services.AddScoped<IExternalUserNamePolicy>(_ => new PrefixExternalUserNamePolicy("ext_"));
+            });
 
-        var result = await externalLogins.ResolveOrProvisionAsync(
+        var result = await s.ExternalLogins.ResolveOrProvisionAsync(
             new ExternalIdentity("LINE", "sub-policy-1", "ezyassets-2-3@example.com", false, null));
 
         Assert.True(result.WasCreated);
