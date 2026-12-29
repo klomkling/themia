@@ -97,4 +97,43 @@ public sealed class DashboardCspTests
         Assert.Equal(JsonValueKind.Object, parsed.RootElement.ValueKind);
         Assert.DoesNotContain("<img src=x", body, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task BundledUiScripts_ShouldNotWriteStyleAttributesDirectly_UnderStrictStyleSrc()
+    {
+        await using var scope = await DashboardSmokeTests.StartHostAsync(authorize: _ => Task.FromResult(true));
+        var client = scope.CreateClient();
+
+        foreach (var path in (string[])[
+            "/jobs/Content/Lib/semanticui/semantic.min.js",
+            "/jobs/Content/Lib/semanticui/calendar.min.js",
+            "/jobs/Content/Scripts/global.js",
+        ])
+        {
+            var js = await client.GetStringAsync(path);
+            Assert.DoesNotMatch(@"attr\s*\(\s*[""']style[""']\s*,", js);
+            Assert.DoesNotMatch(@"setAttribute\s*\(\s*[""']style[""']\s*,", js);
+        }
+
+        var semantic = await client.GetStringAsync("/jobs/Content/Lib/semanticui/semantic.min.js");
+        Assert.Contains("style.setProperty(\"display\",n,\"important\")", semantic, StringComparison.Ordinal);
+
+        var siteCss = await client.GetStringAsync("/jobs/Content/Site.css");
+        Assert.Contains(".tq-s25", siteCss, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ErrorView_ShouldUseStylesheetClass_WithoutInlineStyleTagOrAttribute()
+    {
+        var assembly = typeof(ThemiaQuartzOptions).Assembly;
+        using var stream = assembly.GetManifestResourceStream("Themia.Quartz.Dashboard.Views.Error.hbs")
+            ?? throw new InvalidOperationException("Embedded Error.hbs resource not found.");
+        using var reader = new StreamReader(stream);
+        var html = reader.ReadToEnd();
+
+        Assert.DoesNotContain("<style", html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotMatch(StyleAttribute, QuotedValue.Replace(html, "\"\""));
+        Assert.Contains("Content/Site.css", html, StringComparison.Ordinal);
+        Assert.Contains("tq-s25", html, StringComparison.Ordinal);
+    }
 }
