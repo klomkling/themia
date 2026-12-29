@@ -29,6 +29,7 @@ public sealed class ExternalLoginService : IExternalLoginService
     private readonly TimeProvider timeProvider;
     private readonly IDataFilterScope filterScope;
     private readonly IdentityModuleOptions options;
+    private readonly IExternalUserNamePolicy? userNamePolicy;
 
     /// <summary>Creates the service.</summary>
     /// <param name="users">The user repository.</param>
@@ -46,6 +47,28 @@ public sealed class ExternalLoginService : IExternalLoginService
         TimeProvider timeProvider,
         IDataFilterScope filterScope,
         IdentityModuleOptions options)
+        : this(users, links, userService, unitOfWork, timeProvider, filterScope, options, null)
+    {
+    }
+
+    /// <summary>Creates the service with an optional user-name policy hook.</summary>
+    /// <param name="users">The user repository.</param>
+    /// <param name="links">The external-login-link repository.</param>
+    /// <param name="userService">The user service used to provision password-less users.</param>
+    /// <param name="unitOfWork">The unit of work.</param>
+    /// <param name="timeProvider">The time provider.</param>
+    /// <param name="filterScope">The data filter scope used for platform-aware writes.</param>
+    /// <param name="options">The Identity module options (for the platform-login fallback).</param>
+    /// <param name="userNamePolicy">Optional policy that adjusts or vetoes the derived base user name before uniqueness probing.</param>
+    public ExternalLoginService(
+        IRepository<User, Guid> users,
+        IRepository<ExternalLoginLink, Guid> links,
+        IUserService userService,
+        IUnitOfWork unitOfWork,
+        TimeProvider timeProvider,
+        IDataFilterScope filterScope,
+        IdentityModuleOptions options,
+        IExternalUserNamePolicy? userNamePolicy = null)
     {
         ArgumentNullException.ThrowIfNull(users);
         ArgumentNullException.ThrowIfNull(links);
@@ -61,6 +84,7 @@ public sealed class ExternalLoginService : IExternalLoginService
         this.timeProvider = timeProvider;
         this.filterScope = filterScope;
         this.options = options;
+        this.userNamePolicy = userNamePolicy;
     }
 
     /// <inheritdoc />
@@ -219,7 +243,20 @@ public sealed class ExternalLoginService : IExternalLoginService
     private async Task<string> DeriveUniqueUserNameAsync(
         string provider, ExternalIdentity identity, CancellationToken cancellationToken)
     {
-        var baseName = DeriveBaseUserName(provider, identity);
+        var derived = DeriveBaseUserName(provider, identity);
+        var baseName = userNamePolicy is null
+            ? derived
+            : userNamePolicy.Adjust(provider, identity, derived);
+
+        ArgumentException.ThrowIfNullOrWhiteSpace(baseName);
+        baseName = baseName.Trim();
+        if (IdentityAnonymiser.IsReservedTombstoneName(baseName))
+        {
+            throw new ArgumentException($"Derived user name cannot start with '{IdentityAnonymiser.TombstonePrefix}'.");
+        }
+
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(baseName.Length, UserService.MaxUserNameLength);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(IdentityScope.Normalize(baseName).Length, UserService.MaxUserNameLength);
 
         var candidate = baseName;
         for (var attempt = 0; attempt < MaxDisambiguationAttempts; attempt++)
@@ -229,12 +266,36 @@ public sealed class ExternalLoginService : IExternalLoginService
                 return candidate;
             }
 
-            candidate = $"{baseName}_{Guid.NewGuid():N}"[..(baseName.Length + 1 + DisambiguatorLength)];
+            candidate = WithSuffix(baseName, $"_{Guid.NewGuid():N}"[..(1 + DisambiguatorLength)]);
         }
 
         // Every short suffix collided: fall back once to a full UUIDv7 suffix. CreateExternalUserAsync
         // re-checks uniqueness, so this is authoritative even against a concurrent insert.
-        return $"{baseName}_{Guid.CreateVersion7():N}";
+        return WithSuffix(baseName, $"_{Guid.CreateVersion7():N}");
+    }
+
+    private static string WithSuffix(string baseName, string suffix)
+    {
+        var maxPrefix = UserService.MaxUserNameLength - suffix.Length;
+        var len = Math.Min(baseName.Length, maxPrefix);
+        while (len > 0)
+        {
+            if (char.IsHighSurrogate(baseName[len - 1]))
+            {
+                len--;
+                continue;
+            }
+
+            var candidate = baseName[..len] + suffix;
+            if (IdentityScope.Normalize(candidate).Length <= UserService.MaxUserNameLength)
+            {
+                return candidate;
+            }
+
+            len--;
+        }
+
+        return suffix;
     }
 
     private static string DeriveBaseUserName(string provider, ExternalIdentity identity)
@@ -242,8 +303,11 @@ public sealed class ExternalLoginService : IExternalLoginService
         if (!string.IsNullOrWhiteSpace(identity.Email))
         {
             var atIndex = identity.Email.IndexOf('@', StringComparison.Ordinal);
-            var localPart = atIndex > 0 ? identity.Email[..atIndex] : identity.Email;
-            if (!string.IsNullOrWhiteSpace(localPart))
+            var localPart = (atIndex > 0 ? identity.Email[..atIndex] : identity.Email).Trim();
+            if (!string.IsNullOrWhiteSpace(localPart)
+                && !IdentityAnonymiser.IsReservedTombstoneName(localPart)
+                && localPart.Length <= UserService.MaxUserNameLength
+                && IdentityScope.Normalize(localPart).Length <= UserService.MaxUserNameLength)
             {
                 return localPart;
             }
@@ -254,4 +318,10 @@ public sealed class ExternalLoginService : IExternalLoginService
             : identity.Subject[..SubjectFallbackLength];
         return $"{provider}_{subjectPrefix}";
     }
+}
+
+/// <summary>Default <see cref="IExternalUserNamePolicy"/>: leaves the derived base user name unchanged.</summary>
+internal sealed class IdentityExternalUserNamePolicy : IExternalUserNamePolicy
+{
+    public string Adjust(string provider, ExternalIdentity identity, string candidate) => candidate;
 }

@@ -34,6 +34,14 @@ internal sealed class UserByNormalizedNameSpec : Specification<User>
         Where(u => u.NormalizedUserName == normalizedUserName);
 }
 
+/// <summary>Finds a user by normalized user name within a specific non-null tenant, excluding platform rows
+/// even when EF Core global-record inclusion is enabled.</summary>
+internal sealed class TenantUserByNormalizedNameSpec : Specification<User>
+{
+    public TenantUserByNormalizedNameSpec(TenantId tenantId, string normalizedUserName) =>
+        Where(u => u.TenantId == tenantId && u.NormalizedUserName == normalizedUserName);
+}
+
 /// <summary>Finds a platform (global) user by normalized user name, bypassing the tenant filter.</summary>
 internal sealed class PlatformUserByNormalizedNameSpec : Specification<User>
 {

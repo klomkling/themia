@@ -518,6 +518,9 @@ public sealed class UserService : IUserService, IPlatformUserReader, IUserPasswo
     /// <summary>Column width of <c>password_hash</c> (see IdentitySchemaMigration).</summary>
     private const int MaxPasswordHashLength = 1024;
 
+    /// <summary>Column width of <c>user_name</c> and <c>normalized_user_name</c> (see IdentitySchemaMigration).</summary>
+    internal const int MaxUserNameLength = 256;
+
     /// <inheritdoc />
     public Task<UserMutationResult> SetPasswordHashAsync(Guid userId, string? passwordHash, CancellationToken cancellationToken = default)
     {
@@ -796,6 +799,73 @@ public sealed class UserService : IUserService, IPlatformUserReader, IUserPasswo
 
         SecurityStampCache.Evict(stampCache, [user.Id]);
         await NotifyMutatedAsync(user, UserMutation.Active, cancellationToken).ConfigureAwait(false);
+        return UserMutationResult.Success();
+    }
+
+    /// <inheritdoc />
+    public Task<UserMutationResult> RenameAsync(Guid userId, string userName, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(userName);
+        var trimmed = userName.Trim();
+        if (IdentityAnonymiser.IsReservedTombstoneName(trimmed))
+        {
+            throw new ArgumentException($"User name cannot start with '{IdentityAnonymiser.TombstonePrefix}'.", nameof(userName));
+        }
+
+        var normalized = IdentityScope.Normalize(trimmed);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(trimmed.Length, MaxUserNameLength, nameof(userName));
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(normalized.Length, MaxUserNameLength, nameof(userName));
+
+        return RetryOnConflictAsync(() => RenamePassAsync(userId, trimmed, normalized, cancellationToken));
+    }
+
+    private async Task<UserMutationResult> RenamePassAsync(
+        Guid userId, string trimmed, string normalized, CancellationToken cancellationToken)
+    {
+        var user = await IdentityScope.ResolveUserAsync(users, userId, cancellationToken).ConfigureAwait(false);
+        if (user is null || IdentityAnonymiser.IsTombstone(user))
+        {
+            return UserMutationResult.UserNotFound();
+        }
+
+        var decision = await hooks.OnBeforeRenameAsync(userId, trimmed, cancellationToken).ConfigureAwait(false);
+        if (!decision.IsAllowed)
+        {
+            await RaiseAsync((o, ct) => o.OnUserMutationRefusedAsync(userId, UserMutation.UserName, decision.Reason!, ct), cancellationToken).ConfigureAwait(false);
+            return UserMutationResult.Refused(decision.Reason!, decision.Code);
+        }
+
+        var holder = user.TenantId is { } tenant
+            ? await users.FirstOrDefaultAsync(new TenantUserByNormalizedNameSpec(tenant, normalized), cancellationToken).ConfigureAwait(false)
+            : await users.FirstOrDefaultAsync(new PlatformUserByNormalizedNameSpec(normalized), cancellationToken).ConfigureAwait(false);
+        if (holder is not null && holder.Id != user.Id)
+        {
+            return UserMutationResult.Duplicate();
+        }
+
+        user.UserName = trimmed;
+        user.NormalizedUserName = normalized;
+        user.SecurityStamp = SecurityStampCache.NewStamp();
+
+        try
+        {
+            await unitOfWork.ExecuteInTransactionAsync(async ct =>
+            {
+                users.Update(user);
+                await IdentityScope.SaveScopedAsync(unitOfWork, filterScope, user.TenantId is null, ct).ConfigureAwait(false);
+            }, cancellationToken).ConfigureAwait(false);
+        }
+        catch (ConcurrencyException)
+        {
+            return UserMutationResult.Conflict();
+        }
+        catch (UniqueConstraintException)
+        {
+            return UserMutationResult.Duplicate();
+        }
+
+        SecurityStampCache.Evict(stampCache, [user.Id]);
+        await NotifyMutatedAsync(user, UserMutation.UserName, cancellationToken).ConfigureAwait(false);
         return UserMutationResult.Success();
     }
 

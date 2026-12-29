@@ -19,3 +19,20 @@ public interface IExternalLoginService
     /// <returns>The resolve-or-provision result.</returns>
     Task<ExternalLoginResult> ResolveOrProvisionAsync(ExternalIdentity identity, CancellationToken cancellationToken = default);
 }
+
+/// <summary>Adjusts or vetoes a candidate user name derived during external-login provisioning before
+/// uniqueness probing.</summary>
+/// <remarks>
+/// Registered via <c>TryAddScoped</c> with a pass-through default, so a host that reserves synthetic
+/// user-name shapes can rewrite or reject an email local-part before <see cref="IExternalLoginService"/>
+/// probes or creates the account.
+/// </remarks>
+public interface IExternalUserNamePolicy
+{
+    /// <summary>Returns the base user name to probe and provision for <paramref name="identity"/>.</summary>
+    /// <param name="provider">The lower-cased provider key.</param>
+    /// <param name="identity">The normalized external identity.</param>
+    /// <param name="candidate">The module's derived base user name.</param>
+    /// <returns>A non-empty user name within the module's length bounds.</returns>
+    string Adjust(string provider, ExternalIdentity identity, string candidate);
+}

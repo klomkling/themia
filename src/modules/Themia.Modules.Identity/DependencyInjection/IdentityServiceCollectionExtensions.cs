@@ -132,6 +132,7 @@ public static class IdentityServiceCollectionExtensions
         services.TryAddScoped<ISecurityStampValidator, SecurityStampValidator>();
         services.TryAddScoped<ISessionRevoker, RefreshTokenService>();
         services.TryAddScoped<IExternalLoginService, ExternalLoginService>();
+        services.TryAddScoped<IExternalUserNamePolicy, IdentityExternalUserNamePolicy>();
         services.TryAddScoped<IExternalLoginLinkService, ExternalLoginLinkService>();
         services.TryAddScoped<IClaimsPrincipalFactory, ClaimsPrincipalFactory>();
 

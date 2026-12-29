@@ -74,6 +74,7 @@ internal sealed class FakeUserService : IUserService, IPlatformUserReader
     public Task<UserCreationResult> CreateExternalUserAsync(string userName, string? email, bool emailVerified, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     public Task<UserMutationResult> SetPasswordAsync(Guid userId, string password, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     public Task<UserMutationResult> SetActiveAsync(Guid userId, bool isActive, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    public Task<UserMutationResult> RenameAsync(Guid userId, string userName, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     public Task<UserMutationResult> DeleteAsync(Guid userId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 }
 

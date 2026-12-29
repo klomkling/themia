@@ -19,6 +19,7 @@ internal sealed class RecordingUserLifecycleHooks : IUserLifecycleHooks
     public string? RefuseSetPassword { get; set; }
     public string? RefuseSetActive { get; set; }
     public string? RefuseDelete { get; set; }
+    public string? RefuseRename { get; set; }
     public string? RefuseAnonymise { get; set; }
 
     /// <summary>The machine code every refusal carries; null refuses with a reason only.</summary>
@@ -41,6 +42,9 @@ internal sealed class RecordingUserLifecycleHooks : IUserLifecycleHooks
 
     /// <summary>The last state proposed to <see cref="IUserLifecycleHooks.OnBeforeSetActiveAsync"/>.</summary>
     public bool? LastProposedActive { get; private set; }
+
+    /// <summary>The last user name proposed to <see cref="IUserLifecycleHooks.OnBeforeRenameAsync"/>.</summary>
+    public string? LastProposedUserName { get; private set; }
 
     public ValueTask<UserMutationDecision> OnBeforeSetEmailAsync(
         Guid userId, string? email, CancellationToken cancellationToken = default)
@@ -92,6 +96,14 @@ internal sealed class RecordingUserLifecycleHooks : IUserLifecycleHooks
     {
         Asked.Add(nameof(OnBeforeDeleteAsync));
         return Decide(RefuseDelete);
+    }
+
+    public ValueTask<UserMutationDecision> OnBeforeRenameAsync(
+        Guid userId, string userName, CancellationToken cancellationToken = default)
+    {
+        Asked.Add(nameof(OnBeforeRenameAsync));
+        LastProposedUserName = userName;
+        return Decide(RefuseRename);
     }
 
     public ValueTask<UserMutationDecision> OnBeforeAnonymiseAsync(
