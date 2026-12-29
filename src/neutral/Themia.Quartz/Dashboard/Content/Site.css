@@ -573,5 +573,6 @@ table#history-list > tbody > tr:hover + tr.error-row {
 .tq-s22.tq-s22.tq-s22 { margin-top:1em; }
 .tq-s23.tq-s23.tq-s23 { float:right;  cursor:pointer;  display:none; }
 .tq-s24.tq-s24.tq-s24 { color:#e6b800; }
+.tq-s25.tq-s25.tq-s25 { margin-top:3em;  margin-bottom:1em; }
 .main.container.with-footer { min-height: calc(100% - 173px); }
 .cron-example { white-space: nowrap; font-family: monospace; font-weight: bold; background-color: #fff; border: 1px solid #e3e3e8; padding: 2px 4px; }

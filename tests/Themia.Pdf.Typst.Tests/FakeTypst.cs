@@ -1,4 +1,6 @@
+using System.ComponentModel;
 using System.Diagnostics;
+using System.Text;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Themia.Pdf.Typst.Tests;
@@ -20,10 +22,13 @@ internal sealed class FakeTypst : IDisposable
 
     public static FakeTypst Succeeding() => Writing($"printf '%s' '{MinimalPdf}' > \"$out\"");
 
+    private const int Etxtbsy = 26;
+    private static readonly Encoding Utf8NoBom = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+
     public FakeTypst WithBody(string compileBody)
     {
         // $1 = compile, $2 = main.typ, $3 = out.pdf. The log lives outside the render's own temp dir so it survives cleanup.
-        File.WriteAllText(Script, $$"""
+        var content = $$"""
             #!/bin/sh
             if [ "$1" = "--version" ]; then echo "{{Version}}"; exit 0; fi
             out="$3"
@@ -37,9 +42,63 @@ internal sealed class FakeTypst : IDisposable
             done
             /usr/bin/env | sed 's/^/env=/' >> "$log"
             {{compileBody}}
-            """);
-        File.SetUnixFileMode(Script, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            """;
+
+        // Write to a sibling temp file, fsync, chmod, and atomically rename so no reader/executor sees a partially
+        // written or un-chmodded script (or fails with ETXTBSY if a prior copy is still running).
+        var tmp = Path.Combine(_home.FullName, $"typst.{Guid.NewGuid():N}.tmp");
+        try
+        {
+            using (var fs = new FileStream(tmp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                using (var writer = new StreamWriter(fs, Utf8NoBom, leaveOpen: true))
+                    writer.Write(content);
+                fs.Flush(flushToDisk: true);
+            }
+
+            File.SetUnixFileMode(tmp, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            File.Move(tmp, Script, overwrite: true);
+        }
+        catch
+        {
+            if (File.Exists(tmp))
+                File.Delete(tmp);
+            throw;
+        }
+
+        // On Linux, a concurrent Process.Start() in another test thread can briefly inherit tmp's open fd across fork()
+        // before execve(), causing ETXTBSY on this inode. Once --version execs after our fd is closed, no process can
+        // hold a writable fd to it again.
+        WaitUntilExecutableReady();
         return this;
+    }
+
+    private void WaitUntilExecutableReady()
+    {
+        var psi = new ProcessStartInfo(Script)
+        {
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            CreateNoWindow = true,
+        };
+        psi.ArgumentList.Add("--version");
+
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                using var process = Process.Start(psi)
+                    ?? throw new InvalidOperationException($"Failed to start fake typst at '{Script}'.");
+                process.StandardOutput.ReadToEnd();
+                process.WaitForExit();
+                return;
+            }
+            catch (Win32Exception ex) when (ex.NativeErrorCode == Etxtbsy && attempt < 25)
+            {
+                Thread.Sleep(10);
+            }
+        }
     }
 
     public ThemiaTypstOptions Options(TimeSpan? timeout = null, int concurrency = 2) => new()
