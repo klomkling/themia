@@ -27,6 +27,25 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+## [0.84.0] - 2026-12-29
+
+### Added
+- `Themia.Modules.Identity`: added `IExternalUserNamePolicy` and `IUserService.RenameAsync` (coord `#0268`, #633).
+- `Themia.Scheduling`: added idempotent PostgreSQL migration `Quartz4SchemaUpgradeMigration` (`202612290001`) upgrading `quartz.qrtz_*` from Quartz 3.18.1 to 4.10.1 (#636).
+
+### Changed
+- **(breaking)** Upgraded **Quartz** to `4.10.1` across `Themia.Quartz`, `Themia.Scheduling`, `Themia.Modules.Scheduling`, and `Themia.Modules.Export` (#636): `IJob.Execute` and `ExecutionHistoryPlugin` lifecycle methods now return `ValueTask` with `CancellationToken`.
+- Upgraded `Microsoft.Extensions.*` to `11.0.1`, `Serilog` to `11.0.1` (`Serilog.Sinks.File` `8.0.0`), and `Microsoft.CodeAnalysis.PublicApiAnalyzers` to `5.6.0` (#636).
+- Combined safe `net10.0` dependency updates: `aspnetcore` `10.0.16`, `IdentityModel` `8.26.0`, `efcore` `10.0.16`, `Npgsql` `10.0.4`, `AWSSDK.S3` `4.1.100.2` / `AWSSDK.Core` `4.1.100.4`, `Testcontainers` `4.17.0`, `xunit.runner.visualstudio` `4.0.2`, `Serilog` `4.4.2`, `Serilog.Sinks.Console` `6.1.2` (#634).
+
+### Fixed
+- `Themia.Quartz`: avoided inline `style` attribute writes under CSP `style-src 'self'` (coord `#0274`, #632).
+- `Themia.Pdf.Typst.Tests`: wrote `FakeTypst` script atomically via temp file + fsync + rename to eliminate Linux `ETXTBSY` flake (#631).
+- CI: listed explicit `PackageReference` items in Dependabot manifest (#620) and added `Microsoft.Extensions.DependencyModel` coverage (#636).
+
+### Security
+- Pinned `System.Text.Json` `11.0.1` and `Microsoft.Extensions.DependencyModel` `11.0.1` (direct ref in `Themia.Logging.csproj`) to clear `GHSA-mr7c-36pq-2g89` and `GHSA-jhxf-6qff-p2jg` (#636).
+
 ## [0.83.0] - 2026-12-27
 
 ### Removed
