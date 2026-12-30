@@ -27,6 +27,11 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+## [0.84.1] - 2026-12-30
+
+### Fixed
+- `Themia.Scheduling`: `AddThemiaScheduling` now sets `GenerateInstanceId = true` when `options.InstanceId` is `"AUTO"` (case-insensitive) instead of binding literal `"AUTO"` on Quartz 4.10.1, preventing clustered nodes from colliding on `quartz.qrtz_scheduler_state` (coord `#0281`, #638).
+
 ## [0.84.0] - 2026-12-29
 
 ### Added
