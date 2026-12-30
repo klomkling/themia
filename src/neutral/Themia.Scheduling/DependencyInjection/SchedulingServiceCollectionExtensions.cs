@@ -66,7 +66,17 @@ public static class SchedulingServiceCollectionExtensions
             q.ConfigureScheduler(s =>
             {
                 s.InstanceName = options.SchedulerName;
-                s.InstanceId = options.InstanceId;
+                if (string.Equals(options.InstanceId, "AUTO", StringComparison.OrdinalIgnoreCase))
+                {
+                    // Quartz 4.10+ only invokes IInstanceIdGenerator when GenerateInstanceId is true;
+                    // assigning literal "AUTO" leaves GenerateInstanceId false and bypasses
+                    // ClusteredInstanceId.GenerateUnlessChosen (coord #0281).
+                    s.GenerateInstanceId = true;
+                }
+                else
+                {
+                    s.InstanceId = options.InstanceId;
+                }
             });
 
             q.UsePersistentStore(store =>
@@ -133,7 +143,7 @@ public static class SchedulingServiceCollectionExtensions
             // advisory's remarks. Clustering on is the supported configuration and says nothing.
             services.AddHostedService<UnclusteredPersistenceAdvisory>();
         }
-        else if (!string.Equals(options.InstanceId, "AUTO", StringComparison.Ordinal))
+        else if (!string.Equals(options.InstanceId, "AUTO", StringComparison.OrdinalIgnoreCase))
         {
             // A duplicate instance id across nodes corrupts scheduler state rather than failing cleanly,
             // and no process can see another process's id. The configuration that PERMITS the fault is
