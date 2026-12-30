@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 using Quartz;
 using Themia.Data.Migrations;
 using Themia.Scheduling.DependencyInjection;
@@ -173,6 +174,39 @@ public class SchedulingRegistrationTests
         // AUTO is what makes a duplicate id unrepresentable rather than a deployment detail somebody has
         // to get right on every node forever.
         Assert.Equal("AUTO", new SchedulingOptions().InstanceId);
+    }
+
+    [Theory]
+    [InlineData("AUTO")]
+    [InlineData("auto")]
+    public void Auto_instance_id_enables_GenerateInstanceId_without_binding_literal_AUTO(string instanceId)
+    {
+        var services = new ServiceCollection();
+        services.AddThemiaScheduling(
+            MigrationEngine.Postgres, ConnectionString,
+            o => { o.UseClustering = true; o.InstanceId = instanceId; });
+
+        using var sp = services.BuildServiceProvider();
+        var options = sp.GetRequiredService<IOptions<QuartzSchedulerOptions>>().Value;
+
+        Assert.True(options.GenerateInstanceId);
+        Assert.NotEqual("AUTO", options.InstanceId, StringComparer.OrdinalIgnoreCase);
+        Assert.DoesNotContain(services, d => d.ImplementationType == typeof(ExplicitInstanceIdAdvisory));
+    }
+
+    [Fact]
+    public void Explicit_instance_id_leaves_GenerateInstanceId_off()
+    {
+        var services = new ServiceCollection();
+        services.AddThemiaScheduling(
+            MigrationEngine.Postgres, ConnectionString,
+            o => { o.UseClustering = true; o.InstanceId = "node-1"; });
+
+        using var sp = services.BuildServiceProvider();
+        var options = sp.GetRequiredService<IOptions<QuartzSchedulerOptions>>().Value;
+
+        Assert.False(options.GenerateInstanceId);
+        Assert.Equal("node-1", options.InstanceId);
     }
 
     [Fact]
