@@ -165,7 +165,7 @@ public static class IdentityAspNetCoreServiceCollectionExtensions
                 {
                     AddLongClaims(context);
                     await RefuseStaleSecurityStampAsync(context).ConfigureAwait(false);
-                    if (context.Result?.Failure is not null)
+                    if (context.Result is not null)
                     {
                         return;
                     }
@@ -194,10 +194,19 @@ public static class IdentityAspNetCoreServiceCollectionExtensions
         var subject = context.Principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
         var stamp = context.Principal?.FindFirst(IdentityClaimTypes.SecurityStamp)?.Value;
         var validator = services.GetRequiredService<ISecurityStampValidator>();
-        if (!Guid.TryParse(subject, out var userId)
-            || !await validator.IsCurrentAsync(userId, stamp, context.HttpContext.RequestAborted).ConfigureAwait(false))
+        try
         {
-            context.Fail("The access token is no longer valid.");
+            if (!Guid.TryParse(subject, out var userId)
+                || !await validator.IsCurrentAsync(userId, stamp, context.HttpContext.RequestAborted).ConfigureAwait(false))
+            {
+                context.Fail("The access token is no longer valid.");
+            }
+        }
+        catch (OperationCanceledException) when (context.HttpContext.RequestAborted.IsCancellationRequested)
+        {
+            // Client disconnected while validating the security stamp. Fail closed with NoResult so JwtBearerHandler
+            // neither authenticates the request nor logs an unhandled Error exception.
+            context.NoResult();
         }
     }
 

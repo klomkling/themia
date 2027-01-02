@@ -52,6 +52,9 @@ public sealed class ExceptionalSerilogSink : ILogEventSink
         if (logEvent.Exception is null || logEvent.Level < LogEventLevel.Error)
             return;
 
+        if (logEvent.Exception is OperationCanceledException && accessor?.HttpContext?.RequestAborted.IsCancellationRequested == true)
+            return;
+
         try
         {
             var entry = ExceptionEntryFactory.FromException(logEvent.Exception, options.ApplicationName, null, options.MaskCredentialValues);

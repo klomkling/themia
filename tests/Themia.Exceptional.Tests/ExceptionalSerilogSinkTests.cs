@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http;
 using Serilog.Events;
 using Serilog.Parsing;
 using Themia.Exceptional;
@@ -91,5 +92,75 @@ public class ExceptionalSerilogSinkTests
 
         Assert.Single(store.Logged);
         Assert.Equal("payload", store.Logged[0].RequestBody);
+    }
+
+    [Fact]
+    public void Emit_Ignores_OperationCanceledException_WhenRequestAborted()
+    {
+        var store = new CapturingStore();
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+        var accessor = new HttpContextAccessor { HttpContext = new DefaultHttpContext { RequestAborted = cts.Token } };
+        var sink = new ExceptionalSerilogSink(store, new ExceptionalOptions { ApplicationName = "App" }, accessor);
+
+        sink.Emit(Event(LogEventLevel.Error, new OperationCanceledException(cts.Token)));
+
+        Assert.Empty(store.Logged);
+    }
+
+    [Fact]
+    public void Emit_Ignores_TaskCanceledException_WhenRequestAborted()
+    {
+        var store = new CapturingStore();
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+        var accessor = new HttpContextAccessor { HttpContext = new DefaultHttpContext { RequestAborted = cts.Token } };
+        var sink = new ExceptionalSerilogSink(store, new ExceptionalOptions { ApplicationName = "App" }, accessor);
+
+        sink.Emit(Event(LogEventLevel.Error, new TaskCanceledException("aborted")));
+
+        Assert.Empty(store.Logged);
+    }
+
+    [Fact]
+    public void Emit_Stores_OperationCanceledException_WhenRequestNotAborted()
+    {
+        var store = new CapturingStore();
+        using var cts = new CancellationTokenSource();
+        var accessor = new HttpContextAccessor { HttpContext = new DefaultHttpContext { RequestAborted = cts.Token } };
+        var sink = new ExceptionalSerilogSink(store, new ExceptionalOptions { ApplicationName = "App" }, accessor);
+
+        sink.Emit(Event(LogEventLevel.Error, new OperationCanceledException("timeout")));
+
+        Assert.Single(store.Logged);
+    }
+
+    [Fact]
+    public void Emit_Stores_OperationCanceledException_WhenAccessorOrHttpContextIsNull()
+    {
+        var storeNoAccessor = new CapturingStore();
+        var sinkNoAccessor = new ExceptionalSerilogSink(storeNoAccessor, new ExceptionalOptions { ApplicationName = "App" });
+        sinkNoAccessor.Emit(Event(LogEventLevel.Error, new OperationCanceledException("timeout")));
+        Assert.Single(storeNoAccessor.Logged);
+
+        var storeNullContext = new CapturingStore();
+        var accessor = new HttpContextAccessor { HttpContext = null };
+        var sinkNullContext = new ExceptionalSerilogSink(storeNullContext, new ExceptionalOptions { ApplicationName = "App" }, accessor);
+        sinkNullContext.Emit(Event(LogEventLevel.Error, new OperationCanceledException("timeout")));
+        Assert.Single(storeNullContext.Logged);
+    }
+
+    [Fact]
+    public void Emit_Stores_OtherException_WhenRequestAborted()
+    {
+        var store = new CapturingStore();
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+        var accessor = new HttpContextAccessor { HttpContext = new DefaultHttpContext { RequestAborted = cts.Token } };
+        var sink = new ExceptionalSerilogSink(store, new ExceptionalOptions { ApplicationName = "App" }, accessor);
+
+        sink.Emit(Event(LogEventLevel.Error, new InvalidOperationException("boom")));
+
+        Assert.Single(store.Logged);
     }
 }
