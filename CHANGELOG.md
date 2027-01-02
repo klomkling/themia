@@ -27,6 +27,11 @@ Breaking changes are prefixed **(breaking)** and cross-referenced in [MIGRATION.
 
 ## [Unreleased]
 
+## [0.84.2] - 2027-01-02
+
+### Fixed
+- `Themia.Exceptional` & `Themia.Modules.Identity.AspNetCore`: ignore client-aborted `OperationCanceledException` / `TaskCanceledException` (`HttpContext.RequestAborted.IsCancellationRequested`) in `ExceptionalSerilogSink.Emit` and fail closed with `context.NoResult()` in `RefuseStaleSecurityStampAsync` instead of letting `JwtBearerHandler` log `Error` alerts (#640).
+
 ## [0.84.1] - 2026-12-30
 
 ### Fixed
